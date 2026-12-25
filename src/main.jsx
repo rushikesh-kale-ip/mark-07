@@ -2,6 +2,7 @@ import React, {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import lines from './affirmations'
 import './style.css'
+import { login, handleCallback } from './services/authService';
 
 const prefix = 'mark07:reflection:'
 function stored(key) {
@@ -57,7 +58,7 @@ function Journal({day}){
   </section>
 }
 
-function App(){
+function Dashboard(){
   const [day,setDay]=useState(()=>dateFormat.format(new Date()))
   const [line,setLine]=useState(initial)
   useEffect(()=>{
@@ -79,6 +80,62 @@ function App(){
       <Journal key={day} day={day}/>
     </div>
   </main>
+}
+function App() {
+
+    const [authenticated, setAuthenticated] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+
+        async function initializeAuth() {
+            try {
+                const success = await handleCallback();
+                setAuthenticated(success);
+            } catch (err) {
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        initializeAuth();
+
+    }, []);
+
+    if (loading) {
+        return <p>Loading MARK 07...</p>;
+    }
+
+    if (authenticated) {
+        return <Dashboard />;
+    }
+
+    return (
+        <main>
+            <header>
+                <h1>
+                    Welcome, Rushikesh
+                    <span>to Mark 07</span>
+                </h1>
+
+                <Landscape />
+            </header>
+
+            <div className="inner">
+                <h2>Every day is a fresh start.</h2>
+
+                <button onClick={() => login().catch(
+                    err => setError(err.message)
+                )}>
+                    Login with Salesforce
+                </button>
+
+                {error && <p role="alert">{error}</p>}
+            </div>
+        </main>
+    );
 }
 createRoot(document.getElementById('root')).render(<App/>)
 if(import.meta.env.PROD && 'serviceWorker' in navigator){

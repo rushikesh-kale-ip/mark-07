@@ -23,7 +23,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - name: Build MARK 07
+        run: npm run build
+        env:
+          VITE_SF_DOMAIN: ${{ secrets.VITE_SF_DOMAIN }}
+          VITE_SF_CLIENT_ID: ${{ secrets.VITE_SF_CLIENT_ID }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
