@@ -1,0 +1,111 @@
+/* MARK 07 • Salesforce My Domain right frame only */
+:root {
+  color-scheme: dark;
+  --night: #020617;
+  --ice: #74dcff;
+  --silver: #f1f6ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--silver);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+main {
+  min-height: 100vh;
+  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+  padding: 6vh 5vw;
+  background:
+    radial-gradient(ellipse at 50% 44%, #09245880, transparent 57%),
+    linear-gradient(165deg, var(--night), #030921 77%, #062157);
+}
+/* A distant, gently illuminated horizon */
+main::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 200%;
+  height: 56%;
+  top: 93%;
+  border-radius: 50%;
+  border-top: 1px solid #579aff;
+  background: linear-gradient(#0a3274, var(--night) 11%);
+  box-shadow: 0 -3px 15px #287bffa8, 0 -12px 68px #1252dc77;
+}
+header {
+  font-size: clamp(13px, 2.6vmin, 21px);
+  font-weight: 750;
+  letter-spacing: .31em;
+  padding-left: .31em;
+}
+header span { color: var(--ice); }
+.sky {
+  width: min(77vw, 48vh, 490px);
+  aspect-ratio: 1;
+  position: relative;
+  margin: 1vh auto;
+  display: grid;
+  place-items: center;
+}
+.sky img {
+  width: 94%;
+  height: auto;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(black 53%, transparent 70%);
+}
+.orbit {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  border: 1px solid #4e96ff45;
+  transform: rotate(-35deg);
+  animation: orbit 55s linear infinite;
+}
+.orbit::before, .orbit::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 6px var(--ice), 0 0 18px 4px #008cff;
+}
+.orbit::after { left: 0; width: 4px; height: 4px; }
+@keyframes orbit { to { transform: rotate(325deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .orbit { animation: none; }
+}
+h1 {
+  margin: 0;
+  font-size: clamp(24px, 7.8vmin, 64px);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+em { color: var(--ice); font-style: normal; }
+p {
+  font-size: clamp(14px, 2.5vmin, 19px);
+  color: #b5c6e1;
+  margin: 1em 0 5vh;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+@media (max-height: 400px) {
+  main { padding: 3vh 5vw 8vh; }
+  .sky { width: min(62vw, 40vh); }
+  p { margin: .5em 0; }
+}
