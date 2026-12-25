@@ -1,3 +1,4 @@
+import EclipseLogin from './EclipseLogin'
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import lines from './affirmations'
@@ -156,7 +157,7 @@ function App() {
         if (await handleCallback()) {
 
           const saved = location.hash.slice(1) ||
-              sessionStorage.getItem(returnKey)
+            sessionStorage.getItem(returnKey)
 
           sessionStorage.removeItem(returnKey);
 
@@ -207,24 +208,24 @@ function App() {
     }
   }
 
-  if (loading) return <p role="status">Loading MARK 07...</p>
+  if (loading) {
+    return (
+      <main className="e7" role="status" aria-label="Loading MARK 07">
+        <div className="e7-art" aria-hidden="true">
+          <div className="e7-circle" />
+          <img
+            src={import.meta.env.BASE_URL + '512.png'}
+            alt=""
+          />
+        </div>
+      </main>
+    )
+  }
   if (authenticated) {
     return <HashRouter><AuthenticatedApp /></HashRouter>
   }
 
-  return (
-    <main>
-      <header>
-        <h1>Welcome, Rushikesh<span>to Mark 07</span></h1>
-        <Landscape />
-      </header>
-      <div className="inner">
-        <h2>Every day is a fresh start.</h2>
-        <button onClick={startLogin}>Login with Salesforce</button>
-        {error && <p role="alert">{error}</p>}
-      </div>
-    </main>
-  )
+  return <EclipseLogin loading={loading} onLogin={startLogin} error={error} />
 }
 
 createRoot(document.getElementById('root')).render(<App />)
