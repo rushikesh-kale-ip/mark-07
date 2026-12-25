@@ -7,6 +7,7 @@ const files=readdirSync('dist',{recursive:true,withFileTypes:true})
 const hash=createHash('sha256')
 for(const f of files)hash.update(readFileSync('dist/'+f))
 writeFileSync('dist/sw.js',`
+importScripts('./session-bridge.js')
 const root=self.registration.scope
 const prefix='mark07:'+root+':'
 const current=prefix+'${hash.digest('hex').slice(0,16)}'
