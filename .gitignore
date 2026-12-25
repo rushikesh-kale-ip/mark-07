@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+*.local
+*.log
+*.pem
+*.key
+credentials*
+secrets/
+.sf/
+.sfdx/

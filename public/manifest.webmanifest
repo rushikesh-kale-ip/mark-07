@@ -1,0 +1,5 @@
+{
+"name":"MARK 07","short_name":"MARK 07","id":"./","scope":"./","start_url":"./",
+"display":"standalone","background_color":"#fff5de","theme_color":"#fff5de",
+"icons":[{"src":"192.png","type":"image/png","sizes":"192x192"},{"src":"512.png","type":"image/png","sizes":"512x512"}]
+}
