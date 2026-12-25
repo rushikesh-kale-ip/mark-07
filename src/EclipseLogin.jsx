@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react'
-import './eclipse-login.css'
+import { Wordmark } from './components/layout/Brand'
+import ThemeToggle from './components/layout/ThemeToggle'
+import BackgroundScene from './components/layout/BackgroundScene'
 import greetings from './greetings.json'
 
 function pickGreeting() {
@@ -37,24 +39,24 @@ export default function EclipseLogin({ onLogin, error, loading }) {
     try { await onLogin() } finally { setPending(false) }
   }
   return (
-    <main className="e7">
-      <div className="e7-name">MARK <span>07</span></div>
-      <div className="e7-art" aria-hidden="true">
-        <div className="e7-circle" />
-        <img src={import.meta.env.BASE_URL + '512.png'} alt="" />
-      </div>
-      <div className="e7-copy">
-        <h1>Welcome, Rushikesh<br/><i>to MARK-07</i></h1>
+    <main className="glass-app entry-screen">
+      <BackgroundScene />
+      <header className="entry-header">
+        <div className="wordmark"><Wordmark /></div>
+        <ThemeToggle />
+      </header>
+      <section className="glass-card sign-in">
+        <h1>Welcome, Rushikesh</h1>
         <p>{greeting}</p>
-      </div>
-      <div className="e7-action">
-        <button type="button" onClick={connect} disabled={loading || pending} aria-describedby="e7-hint">
-          <Fingerprint />
-          {loading ? 'Checking session…' : pending ? 'Connecting…' : 'Verify your identity'}
-        </button>
-        <small id="e7-hint">Continue securely with Salesforce</small>
-        {error && <p role="alert">{error}</p>}
-      </div>
+        <div className="e7-action">
+          <button type="button" onClick={connect} disabled={loading || pending} aria-describedby="e7-hint">
+            <Fingerprint />
+            {loading ? 'Checking session\u2026' : pending ? 'Connecting\u2026' : 'Continue with Salesforce'}
+          </button>
+          <small id="e7-hint">Tap the fingerprint to sign in</small>
+          {error && <p role="alert">{error}</p>}
+        </div>
+      </section>
     </main>
   )
 }

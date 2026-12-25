@@ -1,0 +1,74 @@
+.insights { display:grid; grid-template-columns:minmax(0,1.37fr) minmax(0,1fr); gap:var(--gap-lg); text-align:left }
+.insights > small { grid-column:1/-1 }
+.insights a { color:var(--accent); font:var(--font-link); text-decoration:none }
+.insights :is(select, input:not([type=checkbox])), .calendar button {
+  padding:7px 10px; border-radius:10px; border:var(--divider); background:var(--hover);
+  font:var(--font-small); min-width:0; max-width:100%;
+}
+.insights option { background:var(--sheet); color:var(--ink) }
+.plot { height:161px; position:relative; margin:22px 10px 24px 34px }
+.plot svg { width:100%; height:100%; overflow:visible; position:relative; color:var(--accent); pointer-events:none }
+.gridline { position:absolute; width:100%; border-top:1px dashed var(--rule) }
+.axis,.gridline span { position:absolute; font-size:11px; color:var(--sub) }
+.axis { top:calc(100% + 8px); transform:translateX(-50%) }
+.gridline span { right:calc(100% + 10px); transform:translateY(-50%) }
+.plot .point { position:absolute; width:clamp(16px, 7%, 28px); height:28px; transform:translate(-50%,-50%); border-radius:50% }
+.plot:not(:has(.point:nth-of-type(8))) .point { width:28px }
+.plot .point:enabled:active { transform:translate(-50%,-50%) }
+.point::after { content:""; display:block; width:7px; height:7px; background:var(--accent); border:2px solid var(--sheet); border-radius:50%; margin:auto }
+.point:is(:hover,:focus)::before {
+  position:absolute; bottom:100%; left:50%; transform:translateX(-50%); z-index:1; content:attr(aria-label);
+  white-space:nowrap; padding:5px 9px; border-radius:8px; font:var(--font-small); background:var(--ink); color:var(--sheet);
+}
+.point:nth-of-type(-n+3)::before { transform:translateX(-25%) }
+.point:nth-last-of-type(-n+3)::before { transform:translateX(-80%) }
+.development { display:flex; align-items:center; gap:12px; margin-top:15px; font:var(--font-nav) }
+.development > div { flex:1 }
+.development small { font-size:11px; margin-left:4px }
+.development .phase-track { margin-top:6px }
+.development progress::-webkit-progress-value { background:var(--metric-color) }
+.development progress::-moz-progress-bar { background:var(--metric-color) }
+.insights h3 { margin:20px 0 10px }
+.badges span { display:inline-flex; align-items:center; gap:7px; margin:4px; padding:10px; border:var(--edge-border); border-radius:13px; background:var(--panel); font:var(--font-nav) }
+.badges svg { color:var(--gold) }
+.badges:last-child svg { color:var(--sub) }
+.dates { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; margin:20px 0; gap:4px }
+.dates button { padding:0; border:1px solid transparent; background:transparent; min-height:49px; font:var(--font-nav) }
+.dates button[aria-current] { border-color:var(--accent) }
+.dates button[aria-pressed=true],.calendar form button[type=submit] { background:var(--action-fill); color:var(--action-ink) }
+.calendar i { width:7px; height:7px; border-radius:50%; background:var(--sub); display:inline-block }
+.dates i { display:block; margin:4px auto 0 }
+.calendar .rest { background:var(--accent) }
+.calendar .partial { background:var(--gold) }
+.calendar .missed { background:var(--pink) }
+.calendar .achieved { background:var(--green) }
+.legend,.calendar form { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:14px 0 }
+.calendar form input[name=name] { width:100% }
+.daily-detail { border-bottom:var(--divider); padding:8px 0; overflow-wrap:anywhere; font:var(--font-nav) }
+.calendar .glass-card { min-width:0 }
+.calendar .calendar-controls button { min-height:38px; min-width:36px }
+.calendar .dates .partial, .legend .partial { border-radius:1px; transform:rotate(45deg) }
+.calendar .dates .rest, .legend .rest { height:4px; border-radius:2px; margin-block:5px 1px }
+.calendar .dates .missed, .legend .missed { border-radius:0 }
+.calendar .dates .missing, .legend .missing { background:none; border:1px solid var(--sub) }
+@media (pointer: coarse) {
+  .insights select, .calendar form :is(input:not([type=checkbox]),select) { font-size:16px; min-height:44px }
+  .calendar .calendar-controls button, .calendar form button, .daily-detail button { min-height:44px; min-width:44px }
+}
+@media(max-width:1180px) { .insights { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) } }
+@media(max-width:840px) { .insights { grid-template-columns:minmax(0,1fr) } }
+@media(max-width:510px) {
+  .plot { height:135px; margin-left:25px }
+  .axis,.gridline span { font-size:10px }
+  .development .row { gap:4px }
+  .calendar .calendar-controls {
+    display:grid;
+    grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 44px;
+    gap:8px;
+  }
+  .calendar-controls h2 { grid-column:span 2; text-align:center }
+  .calendar-controls select, .calendar-controls button:last-of-type { grid-column:span 2 }
+  .dates { gap:1px }
+  .development small { display:block; margin:0 }
+  .calendar form input[name=name] { font-size:16px }
+}

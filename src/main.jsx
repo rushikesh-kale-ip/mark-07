@@ -1,9 +1,37 @@
 import EclipseLogin from './EclipseLogin'
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Insights, Rewards, SystemInsights } from './components/dashboard/Insights'
+import Calendar from './components/dashboard/Calendar'
+import Dashboard from './components/dashboard/Dashboard'
+import { greeting } from './components/dashboard/summary'
+import { Tasks, CheckIn, Schedule } from './components/dashboard/Daily'
+import { seedHistory, saveMetric } from './components/dashboard/tracking'
+import { dateKey } from './components/dashboard/dates'
+import { dashboardPreview, dailyHistory, sampleTasks, notices, reading } from './mocks/api1'
+import Personal from './components/pages/Personal'
+import Library from './components/pages/Library.jsx'
+import { homeLines } from './components/pages/library.js'
 import lines from './affirmations'
+import ThemeProvider from './theme/ThemeProvider'
+import { watchMinute } from './components/layout/clock'
+import AppShell from './components/layout/AppShell'
+import { DailyNavigation } from './components/layout/Navigation'
+import { pages, personalPages } from './config/navigation'
+import GlassCard from './components/common/GlassCard'
+import './styles/tokens.css'
+import './styles/typography.css'
+import './styles/background.css'
+import './styles/glass.css'
 import './style.css'
-import { HashRouter, Routes, Route, Navigate, NavLink } from "react-router"
+import './styles/layout.css'
+import './styles/dashboard.css'
+import './styles/insights.css'
+import './styles/daily.css'
+import './styles/pages.css'
+import './eclipse-login.css'
+import './styles/tracking.css'
+import { HashRouter, Routes, Route, Navigate, useLocation } from "react-router"
 import { login, handleCallback } from "./services/authService"
 
 const prefix = 'mark07:reflection:'
@@ -19,23 +47,6 @@ function choose(previous) {
 const initial = choose(stored('last'))
 const dateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
-function Landscape() {
-  return <div className="scene" aria-hidden="true">
-    <div className="sun" />
-    <svg viewBox="0 0 1000 240" preserveAspectRatio="none">
-      <path fill="#ed9971" d="M0 35L125 65 155 61 310 103 365 94 445 115 535 87 582 92 665 61 714 68 829 16 990 35 1000 35V240H0Z" />
-      <path fill="#c07661" d="M0 14L72 35 175 30 330 98 380 101 550 145 703 115 885 70 1000 54V240H0Z" />
-      <path fill="#805b60" d="M0 114L188 99 380 143 480 153 690 100 774 90 950 28 1000 20V240H0Z" />
-      <path fill="#424958" d="M0 55Q120 70 212 115T420 163L660 193 1000 102V240H0Z" />
-      <path fill="#253b4b" d="M0 165L210 180 410 194Q660 165 790 120L1000 65V240H0Z" />
-      <path fill="#102b39" d="M0 110Q95 125 200 162T530 202Q795 185 1000 127V240H0Z" />
-    </svg>
-    <svg className="birds" viewBox="0 0 90 48" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-      <path d="M5 30q7 -1 11 5q2 -7 10 -9M33 10q10 0 14 6q4 -8 14 -9M64 32q6 0 9 4q3 -6 10 -6" />
-    </svg>
-  </div>
-}
-
 function Journal({ day }) {
   const [saved, setSaved] = useState(() => stored(day))
   const [value, setValue] = useState(saved || '')
@@ -49,93 +60,101 @@ function Journal({ day }) {
       setError('')
     } catch { setError('Unable to save. Check browser storage.') }
   }
-  return <section>
+  return <GlassCard className="journal">
     <label htmlFor="note">What’s on your mind, Rushi?</label>
     <div className="box">
-      <textarea id="note" rows="2" placeholder="One thought for today…" value={value} onChange={e => setValue(e.target.value)} />
+      <textarea id="note" rows="6" placeholder="One thought for today…" value={value} onChange={e => setValue(e.target.value)} />
       <div className="row"><small role="status">{error || (saved && saved === value ? 'Saved on this device' : 'Only on this device')}</small>
         {saved && saved === value ? <button className="remove" onClick={() => save('')}>Delete</button> :
           <button disabled={!value.trim()} onClick={() => save(value.trim())}>Save thought</button>}</div>
     </div>
-  </section>
+  </GlassCard>
 }
 
-const pages = {
-  '/dashboard': 'Dashboard',
-  '/tasks': 'Tasks',
-  '/journal': 'Journal'
-}
 const returnKey = 'mark07:returnPath'
 
-function Navigation() {
-  return (
-    <nav aria-label="Main navigation" style={{ padding: '12px 0 0', gap: 4 }}>
-      {Object.entries(pages).map(([path, label]) =>
-        <NavLink key={path} to={path} style={({ isActive }) => ({
-          padding: '12px 8px', flex: 1, borderRadius: 24, fontSize: 14,
-          fontWeight: 600, textDecoration: 'none',
-          color: isActive ? '#102b39' : '#fff5de',
-          background: isActive ? '#ffbd89' : 'transparent'
-        })}>{label}</NavLink>
-      )}
-    </nav>
-  )
-}
-
-function Dashboard({ line, setLine }) {
-  return <>
-    <div className="eyebrow">Daily affirmation</div>
-    <blockquote key={line} aria-live="polite">{line}</blockquote>
-    <button className="next" onClick={() => setLine(choose(line))}>
-      <span aria-hidden="true">↻</span> Another affirmation
-    </button>
-  </>
-}
-
-function Tasks() {
-  return <>
-    <h2>Tasks</h2>
-    <p>Task tracking is coming soon.</p>
-  </>
-}
-
-function HomePage({ day, line, setLine, journalOnly = false }) {
-  return <>
-    {!journalOnly && <Dashboard line={line} setLine={setLine} />}
-    <Journal key={day} day={day} />
-  </>
-}
-
 function AuthenticatedApp() {
-  const [day, setDay] = useState(() => dateFormat.format(new Date()))
+  const [now, setNow] = useState(() => new Date())
+  const day = dateFormat.format(now)
+  const [plans, setPlans] = useState(() => sampleTasks(dateKey(now)))
+  const [checkIn, setCheckIn] = useState(null)
+  const [records, setRecords] = useState(() => seedHistory(now, dailyHistory))
+  const today = dateKey(now)
+  const data = { ...dashboardPreview, metrics: records[today]?.metrics || {} }
+  const save = (id, fields) => setRecords(previous => ({
+    ...previous, [today]: saveMetric(previous[today], id, fields)
+  }))
+  const taskProps = { now, plans, setPlans }
+  const checkProps = {
+    entry: checkIn?.day === day ? checkIn : null,
+    onSave: entry => setCheckIn({ day, ...entry })
+  }
+  const pathname = useLocation().pathname
+  const home = pathname === '/dashboard'
   const [line, setLine] = useState(initial)
+  const [items, setItems] = useState(reading)
+  const [options, setOptions] = useState({ reduce: false, clock24: false, indicator: true, links: true })
+  const [read, setRead] = useState([])
+  const inbox = { read, setRead, indicator: options.indicator && read.length < notices.length }
 
-  useEffect(() => {
-    const update = () => setDay(dateFormat.format(new Date()))
-    const timer = setInterval(update, 15000)
-    document.addEventListener('visibilitychange', update)
-    return () => {
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', update)
-    }
-  }, [])
+  function refresh(entries, previous) {
+    const selected = homeLines(entries)
+    if (!selected.length) return setLine(choose(previous))
+    const other = selected.filter(text => text !== previous)
+    setLine(other[Math.floor(Math.random() * other.length)] || selected[0])
+  }
 
-  return <main>
-    <header>
-      <nav><strong>MARK <b>07</b></strong><time>{day}</time></nav>
-      <h1>Welcome, Rushikesh<span>to Mark 07</span></h1>
-      <Landscape />
-    </header>
-    <div className="inner">
-      <Routes>
-        <Route path="/dashboard" element={<HomePage day={day} line={line} setLine={setLine} />} />
-        <Route path="/tasks" element={<Tasks />} />
-        <Route path="/journal" element={<HomePage day={day} journalOnly />} />
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
-      <Navigation />
-    </div>
-  </main>
+  function updateLibrary(entries) {
+    const selected = homeLines(entries)
+    if (selected.length && !selected.includes(line)) refresh(entries, line)
+    if (!selected.length && homeLines(items).length) setLine(initial)
+    setItems(entries)
+  }
+
+  useEffect(() => watchMinute(next => {
+    setNow(current => Math.floor(next.getTime() / 60000) === Math.floor(current.getTime() / 60000) ? current : next)
+  }), [])
+
+  return (
+      <AppShell inbox={inbox} motion={options.reduce ? "reduce" : "system"} phase={dashboardPreview.phase}>
+        <div className="page-intro">
+          <div>
+            <h1 id="page-title" tabIndex={-1}>{home ? greeting(now.getHours()) + ', Rushikesh' : pages[pathname]}</h1>
+            <time>{day}{home && <span className="daily-clock">{now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: !options.clock24 })}</span>}</time>
+          </div>
+          {options.links && <DailyNavigation />}
+        </div>
+        <div className="reflection-page">
+          <Routes>
+            <Route path="/dashboard" element={<>
+              <Dashboard key={today} day={day} onSave={save} data={data} line={line} onRefresh={() => refresh(items, line)} />
+              <div className="daily-grid" key={day}>
+                <Tasks {...taskProps} compact />
+                <Schedule now={now} plans={plans} />
+              </div>
+              <SystemInsights now={now} records={records} />
+              <div className="daily-grid">
+                <CheckIn key={day} {...checkProps} compact />
+                <Journal key={day + '-thought'} day={day} />
+              </div>
+            </>} />
+            <Route path="/tasks" element={<Tasks key={day} {...taskProps} />} />
+            <Route path="/journal" element={<>
+              <CheckIn key={day} {...checkProps} />
+              <Journal key={day + "-note"} day={day} />
+            </>} />
+            <Route path="/progress" element={<Insights now={now} records={records} metrics={data.metrics} />} />
+            <Route path="/rewards" element={<Rewards />} />
+            <Route path="/calendar" element={<Calendar records={records} now={now} plans={plans} setPlans={setPlans} />} />
+            <Route path="/library" element={<Library items={items} onChange={updateLibrary} />} />
+            {[...Object.keys(personalPages), '/settings', '/notifications'].map(path =>
+              <Route key={path} path={path} element={<Personal path={path} inbox={inbox} options={options} setOptions={setOptions} />} />
+            )}
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+        </div>
+      </AppShell>
+  )
 }
 
 // Keep OAuth on the registered callback URL. Restore only a known internal
@@ -210,14 +229,8 @@ function App() {
 
   if (loading) {
     return (
-      <main className="e7" role="status" aria-label="Loading MARK 07">
-        <div className="e7-art" aria-hidden="true">
-          <div className="e7-circle" />
-          <img
-            src={import.meta.env.BASE_URL + '512.png'}
-            alt=""
-          />
-        </div>
+      <main className="launch" role="status" aria-label="Loading MARK 07">
+        <span aria-hidden="true" />
       </main>
     )
   }
@@ -228,7 +241,7 @@ function App() {
   return <EclipseLogin loading={loading} onLogin={startLogin} error={error} />
 }
 
-createRoot(document.getElementById('root')).render(<App />)
+createRoot(document.getElementById('root')).render(<ThemeProvider><App /></ThemeProvider>)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => console.warn('Offline mode unavailable'))
 }

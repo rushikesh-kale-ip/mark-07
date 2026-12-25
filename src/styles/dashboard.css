@@ -1,0 +1,105 @@
+.daily-clock {
+  margin-left: var(--gap-md);
+  padding-left: var(--gap-md);
+  border-left: var(--divider);
+  font-weight: 600;
+}
+.daily-phase { text-align: left; font: var(--font-nav); margin-bottom: var(--gap-xs) }
+.daily-phase small { margin-right: auto }
+.phase .phase-track { margin-bottom: 6px }
+.phase-track {
+  display: block;
+  appearance: none;
+  border: 0;
+  height: 5px;
+  width: 100%;
+  margin-top: var(--gap-sm);
+  border-radius: 30px;
+  overflow: hidden;
+  background: var(--rule);
+}
+.phase-track::-webkit-progress-bar { background: transparent }
+.phase-track::-webkit-progress-value { background: var(--accent); border-radius: 30px }
+.phase-track::-moz-progress-bar { background: var(--accent); border-radius: 30px }
+
+.affirmation { position: relative; text-align: left; padding-right: 78px }
+.affirmation blockquote { margin-top: var(--gap-sm); overflow-wrap: anywhere }
+.affirmation .next { position: absolute; top: 50%; right: var(--card-padding); margin-top: -21px; color: var(--accent) }
+.next svg { transition: transform var(--theme-time) }
+.next:hover svg { transform: rotate(90deg) }
+.performance { margin-block: var(--gap-xs) }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap-lg);
+  margin-top: var(--gap-md);
+}
+.glass-app .metric {
+  position: relative;
+  text-align: left;
+  background: var(--panel);
+  border: var(--edge-border);
+  padding: 18px;
+  overflow: hidden;
+}
+.metric-name, .symbol { display: flex; align-items: center }
+.metric-name { font: var(--font-nav); font-weight: 550; gap: 9px }
+.symbol {
+  width: 33px;
+  height: 33px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--metric-color) 13%, transparent);
+  color: var(--metric-color);
+  justify-content: center;
+}
+.metric-value {
+  display: block;
+  font-size: clamp(27px, 2.3vw, 37px);
+  font-weight: 625;
+  letter-spacing: -.048em;
+  line-height: 1.23;
+  margin: 13px 0 4px;
+}
+.metric-caption { color: var(--metric-color); font: var(--font-small); font-weight: 620; float: right; margin-top: 3px }
+[data-theme="light"] .metric-caption { color: color-mix(in srgb, var(--metric-color) 65%, var(--ink)) }
+.glass-app .metric-skills {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xl);
+  padding-block: var(--gap-md);
+}
+.metric-skills .metric-value { margin: 0 0 0 auto; font-size: 23px }
+.metric-skills .metric-caption { margin: 0 }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .metric:enabled:hover { transform: translateY(-3px) }
+}
+@media (max-width: 1180px) {
+  .glass-app .metric { padding: 14px }
+  .metric small, .metric-caption { font-size: 11px }
+}
+@media (max-width: 840px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .glass-app .metric { padding: 16px }
+}
+@media (max-width: 510px) {
+  .metrics { gap: var(--gap-row) }
+  .glass-app .metric { padding: 13px }
+  .metric-name { font-size: 12px; gap: 6px }
+  .symbol { height: 28px; width: 28px; border-radius: 10px }
+  .metric-value { margin-top: 11px }
+  .metric small, .metric-caption { font-size: 10.5px }
+  .metric-skills small { display: none }
+  .glass-app .metric-skills { gap: var(--gap-sm) }
+  .daily-phase .row { gap: var(--gap-xs) }
+  .daily-phase small { order: 1; flex-basis: 100% }
+  .daily-phase { font-size: 12px }
+  .affirmation { padding-right: var(--card-padding) }
+  .affirmation .next { top: 5px; right: 6px; margin-top: 0; background: transparent; border: none }
+  .affirmation blockquote { margin-top: var(--gap-lg) }
+}
+@media (max-width: 370px) {
+  .glass-app .metric { padding: 10px }
+  .metric-value { font-size: 24px }
+  .metric small, .metric-caption { font-size: 10px }
+}

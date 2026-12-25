@@ -1,0 +1,38 @@
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/Inter-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+.glass-app {
+  font: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  color: var(--ink);
+  transition: color var(--theme-time);
+}
+
+.glass-app :is(button, input, select, textarea) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+.glass-app :is(h1, h2, h3, p, blockquote) { margin: 0 }
+.glass-app h1 { font: var(--font-title); letter-spacing: var(--tracking-title) }
+.glass-app h2, .app-header > .section-title { font: var(--font-section); letter-spacing: var(--tracking-section) }
+.glass-app blockquote {
+  font: var(--font-reflection);
+  letter-spacing: var(--tracking-reflection);
+  text-wrap: balance;
+}
+.glass-app :is(small, time) { font: var(--font-small); color: var(--sub) }
+.glass-app time { font-variant-numeric: tabular-nums }
+.glass-app .wordmark { font: var(--font-brand); letter-spacing: var(--tracking-brand); white-space: nowrap }
+.glass-app .eyebrow {
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  color: var(--sub);
+  text-transform: uppercase;
+}

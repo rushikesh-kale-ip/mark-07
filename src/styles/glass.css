@@ -1,0 +1,81 @@
+.glass-surface {
+  background: var(--shell);
+  border: var(--edge-border);
+  border-radius: var(--frame-radius);
+  -webkit-backdrop-filter: var(--frame-filter);
+  backdrop-filter: var(--frame-filter);
+  box-shadow: var(--frame-shadow);
+}
+
+/* Only the containing surface blurs the scene. Cards use translucent fills. */
+.glass-card {
+  min-width: 0;
+  background: var(--panel);
+  border: var(--edge-border);
+  border-radius: var(--card-radius);
+  padding: var(--card-padding);
+  box-shadow: var(--card-shadow);
+  animation: glass-arrive var(--arrive-time) backwards;
+}
+
+@keyframes glass-arrive {
+  from { opacity: 0; transform: translateY(10px) }
+}
+
+.glass-app :focus-visible { outline: var(--focus-outline); outline-offset: 2px }
+.glass-app :is(input, textarea)::placeholder { color: var(--sub); opacity: 1 }
+.glass-app :is(input, textarea, select):focus-visible { border-color: var(--accent) }
+.glass-app a, .glass-app button, .glass-app select { touch-action: manipulation }
+.glass-app :is(button, a) {
+  transition: transform var(--control-time), background-color var(--control-time), box-shadow var(--shadow-time);
+}
+.glass-app button { padding: 0; border: 0; background: none; cursor: pointer }
+.glass-app button:disabled { opacity: .6; cursor: default }
+.glass-app :is(button:enabled, a):hover { background-color: var(--hover) }
+.glass-app :is(button:enabled, a):active { transform: scale(.97) }
+
+.glass-app .round-control {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  border: var(--edge-border);
+  background: var(--panel);
+}
+.theme-toggle svg { animation: theme-icon var(--control-time) ease-out }
+@keyframes theme-icon {
+  from { opacity: 0; transform: rotate(-30deg) scale(.8) }
+}
+
+@media (max-width: 840px) {
+  .glass-surface {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-surface, .glass-card { background: var(--sheet) }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-surface, .glass-card {
+    background: var(--sheet);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-app, .glass-app *, .glass-app *::before, .glass-app *::after { animation: none !important; transition: none !important }
+}
+@media (forced-colors: active) {
+  .glass-scene { display: none }
+  .glass-app :is(button, a, input, select, textarea) { border: 1px solid ButtonText }
+  .glass-app :is([aria-current], [aria-pressed="true"]) { border: 2px solid Highlight; text-decoration: underline }
+  .glass-app :focus-visible { outline: 3px solid Highlight }
+  .plot svg { color: CanvasText }
+  .plot .point::after, .calendar i { background: CanvasText }
+}

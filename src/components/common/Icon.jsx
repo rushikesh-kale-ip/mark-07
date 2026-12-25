@@ -1,0 +1,31 @@
+import React from 'react'
+
+const paths = {
+  health: 'M12 21 3 12C-2 4 7 0 12 7 17 0 26 4 21 12ZM5 12H9L11 9 13 15 15 12H19',
+  career: 'M3 7H21V20H3ZM9 7V4H15V7M3 12Q12 16 21 12M12 12V15',
+  creativity: 'M10 3Q11 12 20 13 11 14 10 23 9 14 1 13 9 12 10 3ZM19 1V7M16 4H22',
+  happiness: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 14Q12 19 16 14M9 9V10M15 9V10',
+  skills: 'M12 21Q1 20 2 10 12 11 12 21ZM12 21Q13 11 22 10 23 20 12 21ZM7 11Q8 6 12 3 16 6 17 11',
+  refresh: 'M20 4V10H14M4 20V14H10M20 10A8 8 0 0 0 5 8M4 14A8 8 0 0 0 19 16',
+  home: 'M3 10 12 3 21 10V21H15V14H9V21H3Z',
+  library: 'M3 4H7V20H3ZM7 4H11V20H7ZM13 5L17 4L21 19L17 20Z',
+  progress: 'M4 20V12M12 20V4M20 20V8',
+  calendar: 'M3 6Q3 4 5 4H19Q21 4 21 6V19Q21 21 19 21H5Q3 21 3 19ZM3 10H21M8 2V6M16 2V6',
+  rewards: 'M6 3H18V9a6 6 0 1 1-12 0ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 15V21M7 21H17',
+  tasks: 'M9 6H21M9 12H21M9 18H21M2 5l2 2 3-4M2 11l2 2 3-4M2 17l2 2 3-4',
+  journal: 'M5 3H20V21H5Q2 19 5 17H20M3.5 19V5Q3.5 3 5 3M9 8H16',
+  bell: 'M18 9a6 6 0 0 0-12 0c0 5-2 6-3 8h18c-1-2-3-3-3-8M10 20a2.4 2.4 0 0 0 4 0M12 3V2',
+  settings: 'M10 2H14L15 5L17 6L20 5L22 9L19.5 11V13L22 15L20 19L17 18L15 19L14 22H10L9 19L7 18L4 19L2 15L4.5 13V11L2 9L4 5L7 6L9 5ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+  close: 'M6 6L18 18M18 6L6 18',
+  sun: 'M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M12 1V3M12 21V23M1 12H3M21 12H23M4 4L5.5 5.5M18.5 18.5L20 20M4 20L5.5 18.5M18.5 5.5L20 4',
+  moon: 'M21 14A9 9 0 0 1 10 3 9 9 0 1 0 21 14Z'
+}
+
+export default function Icon({ name, size = 20 }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" stroke="currentColor"
+      strokeWidth="1.75" fill="none" strokeLinejoin="round" strokeLinecap="round">
+      <path d={paths[name]} />
+    </svg>
+  )
+}

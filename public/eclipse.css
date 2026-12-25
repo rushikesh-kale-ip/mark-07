@@ -1,111 +1,36 @@
-/* MARK 07 • Salesforce My Domain right frame only */
-:root {
-  color-scheme: dark;
-  --night: #020617;
-  --ice: #74dcff;
-  --silver: #f1f6ff;
+/* Script-free Salesforce side panel. Keep the original dark titanium mark. */
+@font-face {
+  font-family: Inter;
+  src: url("./fonts/Inter-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
 }
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--night);
-  color: var(--silver);
-  font-family: "Segoe UI", system-ui, sans-serif;
-}
+* { box-sizing: border-box }
+body { margin:0; background:#17163a; color:#f7f8ff; font:450 16px/1.48 Inter, sans-serif }
 main {
-  min-height: 100vh;
-  min-height: 100svh;
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  text-align: center;
-  padding: 6vh 5vw;
-  background:
-    radial-gradient(ellipse at 50% 44%, #09245880, transparent 57%),
-    linear-gradient(165deg, var(--night), #030921 77%, #062157);
+  display:grid; place-items:center; min-height:100vh; min-height:100dvh;
+  padding:5vmin; text-align:center;
+  background:radial-gradient(circle at 100% 0,#ff987a,transparent 31%),
+    radial-gradient(circle at 0 105%,#268bff,transparent 46%),
+    linear-gradient(120deg,#191944,#353276 46%,#201840);
 }
-/* A distant, gently illuminated horizon */
-main::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 200%;
-  height: 56%;
-  top: 93%;
-  border-radius: 50%;
-  border-top: 1px solid #579aff;
-  background: linear-gradient(#0a3274, var(--night) 11%);
-  box-shadow: 0 -3px 15px #287bffa8, 0 -12px 68px #1252dc77;
+section {
+  width:min(100%,540px); padding:clamp(18px,5vmin,44px);
+  border:1px solid #d7e1ff2b; border-radius:32px; background:#1b1947a8;
+  box-shadow:0 25px 85px #10234b28,inset 0 1px #ffffff38;
 }
-header {
-  font-size: clamp(13px, 2.6vmin, 21px);
-  font-weight: 750;
-  letter-spacing: .31em;
-  padding-left: .31em;
+header { font-size:16px; font-weight:720; letter-spacing:.13em }
+header span, em { color:#77c7ff; font-style:normal }
+.sky { width:min(56vw,38vh,290px); margin:2vh auto; position:relative }
+.sky img { display:block; width:100%; height:auto; mix-blend-mode:screen; mask-image:radial-gradient(black 52%, transparent 71%) }
+.orbit { position:absolute; inset:8%; border-radius:50%; border:1px solid #77c7ff45 }
+.orbit::after {
+  content:""; position:absolute; left:50%; top:-4px; width:7px; height:7px;
+  border-radius:50%; background:white; box-shadow:0 0 12px #77c7ff;
 }
-header span { color: var(--ice); }
-.sky {
-  width: min(77vw, 48vh, 490px);
-  aspect-ratio: 1;
-  position: relative;
-  margin: 1vh auto;
-  display: grid;
-  place-items: center;
+@media(prefers-reduced-motion:no-preference) {
+  .orbit { animation:orbit 45s linear infinite }
+  @keyframes orbit { to { transform:rotate(360deg) } }
 }
-.sky img {
-  width: 94%;
-  height: auto;
-  border-radius: 50%;
-  mix-blend-mode: screen;
-  mask-image: radial-gradient(black 53%, transparent 70%);
-}
-.orbit {
-  position: absolute;
-  inset: 12%;
-  border-radius: 50%;
-  border: 1px solid #4e96ff45;
-  transform: rotate(-35deg);
-  animation: orbit 55s linear infinite;
-}
-.orbit::before, .orbit::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 100%;
-  width: 7px;
-  height: 7px;
-  transform: translate(-50%,-50%);
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 0 6px var(--ice), 0 0 18px 4px #008cff;
-}
-.orbit::after { left: 0; width: 4px; height: 4px; }
-@keyframes orbit { to { transform: rotate(325deg); } }
-@media (prefers-reduced-motion: reduce) {
-  .orbit { animation: none; }
-}
-h1 {
-  margin: 0;
-  font-size: clamp(24px, 7.8vmin, 64px);
-  line-height: 1.1;
-  font-weight: 650;
-  letter-spacing: -.05em;
-  text-wrap: balance;
-}
-em { color: var(--ice); font-style: normal; }
-p {
-  font-size: clamp(14px, 2.5vmin, 19px);
-  color: #b5c6e1;
-  margin: 1em 0 5vh;
-  line-height: 1.5;
-  text-wrap: balance;
-}
-@media (max-height: 400px) {
-  main { padding: 3vh 5vw 8vh; }
-  .sky { width: min(62vw, 40vh); }
-  p { margin: .5em 0; }
-}
+h1 { margin:0; font-size:clamp(23px,5vmin,38px); letter-spacing:-.045em; line-height:1.25 }
+p { margin:12px 0 0; color:#c4c8e8 }

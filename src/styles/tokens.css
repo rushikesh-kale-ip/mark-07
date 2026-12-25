@@ -1,0 +1,119 @@
+/* MARK 07 Glass. Only the authenticated experience consumes these tokens. */
+:root {
+  --ink: #f7f8ff;
+  --sub: #c4c8e8;
+  --accent: #77c7ff;
+  --purple: #c399ff;
+  --green: #5be2cf;
+  --pink: #ff8fb7;
+  --gold: #ffc283;
+  --edge: #d7e1ff2b;
+  --rule: #dae4ff24;
+  --sheet: #22234a;
+  --panel: linear-gradient(115deg, #d8eaff16, #a4b6ff08), #18183c80;
+  --shell: #1b1947a8;
+  --hover: #d8e8ff18;
+  --shadow: #02002726;
+  --theme-color: #17163a;
+  --sky: linear-gradient(120deg, #191944, #353276 46%, #201840);
+  --orb-blue: radial-gradient(at 50% 10%, #49d9fe, #535af8 42%, #3724bc);
+  --orb-coral: radial-gradient(at 20% 20%, #ffe6a1, #ff735e 38%, #df319e 66%, #6012cc);
+  --orb-violet: radial-gradient(at 47% 18%, #a6aaff, #9467f5 50%, #4033b4);
+  --orb-mist: radial-gradient(at 21% 12%, #d4ffff, #5cbcf9, #5486ef);
+  --orb-shadow: inset -18px -22px 50px #25026f30, inset 3px 3px 14px #ffffff65;
+  --frame-shadow: 0 25px 85px #10234b28, inset 0 1px #ffffff38;
+  --avatar-fill: linear-gradient(130deg, #426dee, #7247cf);
+  --brand-filter: drop-shadow(0 4px 6px #256cff38);
+  --dock-shadow: 0 14px 45px #09194333;
+  --modal-shadow: 0 28px 80px #10153044;
+  --modal-backdrop: #0b14384d;
+  --action-fill: linear-gradient(115deg, #206cee, #4055e6);
+  --action-ink: #fff;
+  --action-edge: #fff3;
+  --action-shadow: 0 6px 16px #276bff26;
+  --font: Inter, sans-serif;
+  --font-body: 450 14px/1.48 var(--font);
+  --font-title: 630 clamp(22px, 2vw, 31px)/1.25 var(--font);
+  --font-section: 620 17px/1.48 var(--font);
+  --font-reflection: 590 21px/1.28 var(--font);
+  --font-brand: 720 16px/1.48 var(--font);
+  --font-label: 650 10px/1.48 var(--font);
+  --font-small: 470 12px/1.48 var(--font);
+  --font-nav: 540 13px/1.48 var(--font);
+  --font-button: 560 13px/1.48 var(--font);
+  --font-link: 590 13px/1.48 var(--font);
+  --tracking-body: -.012em;
+  --tracking-title: -.045em;
+  --tracking-section: -.028em;
+  --tracking-brand: .13em;
+  --tracking-label: .14em;
+  --tracking-reflection: -.035em;
+  --gap-xs: 4px;
+  --gap-sm: 8px;
+  --gap-row: 10px;
+  --gap-md: 12px;
+  --gap-lg: 16px;
+  --gap-xl: 20px;
+  --page-padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  --sidebar-width: 202px;
+  --header-height: 84px;
+  --content-padding: clamp(19px, 2.2vw, 38px);
+  --card-padding: 21px;
+  --frame-radius: 32px;
+  --card-radius: 21px;
+  --control-radius: 13px;
+  --field-radius: 12px;
+  --nav-radius: 14px;
+  --dock-radius: 23px;
+  --modal-radius: 25px;
+  --frame-filter: blur(39px) saturate(123%);
+  --mobile-filter: blur(28px);
+  --dock-filter: blur(24px);
+  --theme-time: .35s;
+  --control-time: .22s;
+  --shadow-time: .2s;
+  --arrive-time: .55s;
+  --drift-time: 17s;
+}
+
+:root[data-theme="light"] {
+  --ink: #192843;
+  --sub: #50607b;
+  --accent: #1768dc;
+  --purple: #8654db;
+  --green: #00867f;
+  --pink: #d4447f;
+  --gold: #bd630c;
+  --edge: #ffffffb3;
+  --rule: #34579121;
+  --sheet: #f2f7ff;
+  --panel: linear-gradient(125deg, #ffffffa6, #ffffff63);
+  --shell: #f0f7ff94;
+  --hover: #ffffff80;
+  --shadow: #3258840c;
+  --theme-color: #e3eafb;
+  --sky: linear-gradient(135deg, #badefa, #e3eafb 46%, #ebeffe);
+  --orb-blue: radial-gradient(at 62% 12%, #9af2ff, #297bff 41%, #1f32ba 67%, #7b61ec);
+  --orb-coral: radial-gradient(at 30% 20%, #fff1bb, #ff987a 43%, #fc4d88 72%, #ae198c);
+}
+
+:root {
+  --edge-border: 1px solid var(--edge);
+  --divider: 1px solid var(--rule);
+  --card-shadow: 0 9px 28px var(--shadow), inset 0 1px #fff1;
+  --selected-shadow: 0 5px 20px var(--shadow);
+  --focus-outline: 3px solid var(--accent);
+}
+
+@media (max-width: 1180px) {
+  :root { --sidebar-width: 168px; --card-padding: 16px; --gap-lg: 12px }
+}
+@media (max-width: 840px) {
+  :root { --page-padding: 0 4.5vw; --card-radius: 19px }
+}
+@media (max-width: 510px) {
+  :root { --font-section: 620 16px/1.48 var(--font); --font-reflection: 590 19px/1.28 var(--font) }
+}
+@media (max-width: 370px) {
+  :root { --font-title: 630 19px/1.25 var(--font); --font-brand: 720 14px/1.48 var(--font) }
+}

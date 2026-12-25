@@ -1,0 +1,77 @@
+.glass-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--sky);
+}
+
+.glass-scene .orb {
+  position: absolute;
+  border-radius: 50%;
+  box-shadow: var(--orb-shadow);
+  animation: glass-drift var(--drift-time) ease-in-out alternate infinite;
+}
+
+.orb-blue {
+  width: 51vw;
+  height: 51vw;
+  left: -15vw;
+  bottom: -27vw;
+  background: var(--orb-blue);
+}
+.glass-scene .orb-coral {
+  width: 32vw;
+  height: 32vw;
+  right: -11vw;
+  top: -9vw;
+  background: var(--orb-coral);
+  animation-delay: -5s;
+}
+.glass-scene .orb-violet {
+  width: 32vw;
+  height: 32vw;
+  right: 9vw;
+  bottom: -16vw;
+  background: var(--orb-violet);
+  animation-delay: -12s;
+}
+.glass-scene .orb-mist {
+  width: 21vw;
+  height: 21vw;
+  left: 12vw;
+  top: 0;
+  background: var(--orb-mist);
+  animation-delay: -6s;
+  filter: blur(30px);
+  opacity: .6;
+}
+
+@keyframes glass-drift {
+  to { transform: translate(4%, 8%) scale(1.09) }
+}
+
+/* The reference moves the frost to the viewport on small screens. */
+@media (max-width: 840px) {
+  .glass-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--shell);
+    -webkit-backdrop-filter: var(--mobile-filter);
+    backdrop-filter: var(--mobile-filter);
+  }
+  .glass-scene :is(.orb-blue, .orb-coral, .orb-violet) { width: 70vw; height: 70vw }
+  .glass-scene .orb-blue { left: -30vw; bottom: 0 }
+  .glass-scene .orb-coral { right: -32vw }
+  .glass-scene .orb-violet { right: -30vw }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-scene .orb { animation: none }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-scene { background: var(--sheet) }
+  .glass-scene .orb, .glass-scene::after { display: none }
+}

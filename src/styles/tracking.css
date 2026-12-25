@@ -1,0 +1,69 @@
+.metric-update { display:block; color:var(--accent); font:var(--font-link); margin-top:9px }
+.metric-skills .metric-update { margin:0 }
+.tracking-modal { width:min(94%,720px); text-align:left }
+.tracking-form { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; margin-top:10px }
+.tracking-form summary { cursor:pointer; padding:9px 0 }
+.rating-section { padding:6px 16px; border:var(--divider); border-radius:var(--control-radius); background:var(--panel) }
+.rating-section[open] { padding-bottom:14px }
+.rating-section > summary { font:var(--font-section) }
+.rating-section > summary small { margin-left:8px }
+.rating-section h3 { font:var(--font-link); margin:14px 0 6px }
+.rating {
+  display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;
+  padding:7px 0; border-top:var(--divider); font:var(--font-nav);
+}
+.rating summary span { color:var(--accent) }
+.rating ol { color:var(--sub); font:var(--font-small); padding-left:20px; margin:0 0 10px }
+.rating [role=group] { display:flex; gap:5px; flex-wrap:wrap }
+.rating button, .date-switch button {
+  border:var(--divider); border-radius:11px; background:var(--hover);
+  padding:6px; min-height:37px; min-width:37px;
+}
+.rating button[aria-pressed=true] { background:var(--action-fill); color:white; box-shadow:var(--action-shadow) }
+.mood-scale button { font-size:20px }
+.tracking-form label { display:block; min-width:0; font:var(--font-nav); margin-block:5px }
+.tracking-form :is(input:not([type=checkbox]),textarea), .date-switch input {
+  border:var(--divider); background:var(--hover); border-radius:10px; padding:10px;
+  min-width:0; max-width:100%; font-size:16px;
+}
+.tracking-form :is(input:not([type=checkbox]),textarea) { width:100%; display:block; margin-top:5px }
+.tracking-form .tick-field { display:flex; align-items:center; min-height:32px; gap:5px }
+.tick-field input { accent-color:var(--accent); width:18px; height:18px; flex:none }
+.field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 14px }
+.tracking-result {
+  position:sticky; bottom:-25px; background:var(--sheet); border-top:var(--divider);
+  display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap;
+  padding:14px 0 25px; margin-bottom:-25px;
+}
+.tracking-modal { scroll-padding-bottom:120px }
+.tracking-result small { display:block; margin-top:4px }
+@media(max-width:510px) {
+  .tracking-modal .modal-body { padding:16px }
+  .rating-section { padding-inline:10px }
+  .tracking-result { bottom:-16px; padding:10px 0 16px; margin-bottom:-16px }
+  .rating button { min-height:39px; min-width:32px }
+  .metric-skills { flex-wrap:wrap }
+  .metric-skills .metric-update { font-size:11px }
+  .field-grid { grid-template-columns:1fr }
+}
+@media(max-height:480px) {
+  .tracking-result { position:static; margin-bottom:0; padding-bottom:0 }
+}
+
+.date-switch { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:16px }
+.date-switch input { font-size:14px }
+.performance-chart .date-switch { margin-top:15px }
+.performance-chart p { color:var(--sub); font-size:13px; margin:14px 0 }
+.performance-chart .empty-trend { padding:36px 0; text-align:center }
+.performance-chart .plot { margin-top:40px; margin-bottom:32px }
+.performance-chart .row select:first-of-type { margin-left:auto }
+.hour { display:grid; grid-template-columns:56px minmax(0,1fr); padding:9px 0; border-top:var(--divider); overflow-wrap:anywhere }
+.hour[aria-current] { color:var(--accent); border-top-color:currentColor }
+.hour .row { padding:5px; background:var(--hover); border-radius:10px }
+@media (max-width:510px) {
+  .performance-chart .row h2 { width:100% }
+  .performance-chart .row select:first-of-type { margin:0 }
+  .date-switch { gap:5px }
+  .date-switch button { min-width:34px }
+  .date-switch input { max-width:140px }
+}
