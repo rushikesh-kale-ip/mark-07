@@ -9,7 +9,8 @@ const html = read('index.html').toString()
 const init = html.match(/<script id="theme-init">([\s\S]*?)<\/script>/)[1]
 
 function initialTheme(saved, dark) {
-  const document = {documentElement: {dataset: {}}}
+  const meta = {content: html.match(/name="theme-color" content="([^"]+)"/)[1]}
+  const document = {documentElement: {dataset: {}}, querySelector: () => meta}
   const localStorage = {
     getItem(key) {
       assert.equal(key, 'mark07-theme')
@@ -22,12 +23,13 @@ function initialTheme(saved, dark) {
     return {matches: dark}
   }
   runInNewContext(init, { document, localStorage, matchMedia })
+  assert.equal(meta.content, document.documentElement.dataset.theme === 'dark' ? '#17163a' : '#e3eafb')
   return document.documentElement.dataset.theme
 }
 
-test('initial palette is set in the head before the application loads', () => {
+test('first visit opens light before the application loads, even on dark devices', () => {
   assert.ok(html.indexOf(init) < html.indexOf('</head>'))
-  assert.equal(initialTheme(null, true), 'dark')
+  assert.equal(initialTheme(null, true), 'light')
   assert.equal(initialTheme(null, false), 'light')
 })
 
@@ -36,9 +38,28 @@ test('the stored choice overrides system preference in both directions', () => {
   assert.equal(initialTheme('dark', false), 'dark')
 })
 
-test('unavailable storage and invalid settings fall back to the system', () => {
-  assert.equal(initialTheme(new Error('Blocked storage'), false), 'light')
-  assert.equal(initialTheme('invalid', true), 'dark')
+test('unavailable storage and invalid settings fall back to light', () => {
+  assert.equal(initialTheme(new Error('Blocked storage'), true), 'light')
+  assert.equal(initialTheme('invalid', true), 'light')
+})
+
+test('PWA opening colors match the default page and the side panel stays script-free', () => {
+  const manifest = JSON.parse(read('public/manifest.webmanifest'))
+  const side = read('public/eclipse.html').toString()
+  assert.equal(manifest.background_color, '#e3eafb')
+  assert.equal(manifest.theme_color, '#e3eafb')
+  assert.doesNotMatch(side, /<script\b/i)
+  for (const page of [html, side]) {
+    assert.match(page, /href="\.?\/eclipse\.css"/)
+  }
+  assert.match(side, /class="eclipse-art"/)
+})
+
+test('the initial loading indicator is accessible without a logo or JavaScript', () => {
+  assert.match(html, /class="launch" role="status" aria-label="Loading MARK 07"/)
+  assert.match(html, /<span aria-hidden="true"><\/span>/)
+  assert.doesNotMatch(html, /eclipse-art/)
+  assert.match(html, /href="\/src\/styles\/launch\.css"/)
 })
 
 test('the local font and license are the approved Inter assets', () => {

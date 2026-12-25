@@ -1,36 +1,78 @@
-/* Script-free Salesforce side panel. Keep the original dark titanium mark. */
+/* Shared by the app and the script-free Salesforce side panel. */
 @font-face {
   font-family: Inter;
   src: url("./fonts/Inter-Variable.woff2") format("woff2");
   font-weight: 100 900;
+  font-style: normal;
   font-display: swap;
 }
-* { box-sizing: border-box }
-body { margin:0; background:#17163a; color:#f7f8ff; font:450 16px/1.48 Inter, sans-serif }
-main {
-  display:grid; place-items:center; min-height:100vh; min-height:100dvh;
-  padding:5vmin; text-align:center;
-  background:radial-gradient(circle at 100% 0,#ff987a,transparent 31%),
-    radial-gradient(circle at 0 105%,#268bff,transparent 46%),
-    linear-gradient(120deg,#191944,#353276 46%,#201840);
+
+.eclipse-name {
+  font-size:16px;
+  font-weight:750;
+  letter-spacing:.36em;
+  padding-left:.36em;
 }
-section {
-  width:min(100%,540px); padding:clamp(18px,5vmin,44px);
-  border:1px solid #d7e1ff2b; border-radius:32px; background:#1b1947a8;
-  box-shadow:0 25px 85px #10234b28,inset 0 1px #ffffff38;
+.eclipse-name span, .eclipse-copy em { color:var(--accent); font-style:normal }
+.eclipse-art {
+  position:relative;
+  display:block;
+  width:min(72vw,32svh,350px);
+  aspect-ratio:1;
+  flex:none;
+  color:var(--accent);
+  border-radius:50%;
+  background:radial-gradient(circle, #4286ff42, transparent 70%);
 }
-header { font-size:16px; font-weight:720; letter-spacing:.13em }
-header span, em { color:#77c7ff; font-style:normal }
-.sky { width:min(56vw,38vh,290px); margin:2vh auto; position:relative }
-.sky img { display:block; width:100%; height:auto; mix-blend-mode:screen; mask-image:radial-gradient(black 52%, transparent 71%) }
-.orbit { position:absolute; inset:8%; border-radius:50%; border:1px solid #77c7ff45 }
-.orbit::after {
-  content:""; position:absolute; left:50%; top:-4px; width:7px; height:7px;
-  border-radius:50%; background:white; box-shadow:0 0 12px #77c7ff;
+.eclipse-art::before, .eclipse-art::after {
+  content:"";
+  position:absolute;
+  border-radius:50%;
 }
-@media(prefers-reduced-motion:no-preference) {
-  .orbit { animation:orbit 45s linear infinite }
-  @keyframes orbit { to { transform:rotate(360deg) } }
+.eclipse-art::before {
+  inset:11%;
+  background:#17163a url("./512.png") center / 114% no-repeat;
+  box-shadow:inset 0 0 0 1px #ffffff80, 0 0 0 5px #ffffff30, 0 10px 34px #244dba35;
 }
-h1 { margin:0; font-size:clamp(23px,5vmin,38px); letter-spacing:-.045em; line-height:1.25 }
-p { margin:12px 0 0; color:#c4c8e8 }
+.eclipse-art::after {
+  inset:6%;
+  border:1px solid color-mix(in srgb,currentColor 42%,transparent);
+  outline:1px solid color-mix(in srgb,currentColor 14%,transparent);
+  outline-offset:clamp(8px,1.8svh,22px);
+  background:radial-gradient(circle at 50% 4px, white 2px, #53dbff 3px, #368fff66 5px, transparent 13px);
+}
+.eclipse-copy { max-width:40rem; text-wrap:balance; overflow-wrap:anywhere }
+.entry-screen .eclipse-copy h1, .eclipse-side h1 { margin:0; font:680 clamp(25px,min(8.5vw,5svh),56px)/1.16 "Cascadia Code","Cascadia Mono",Consolas,monospace; letter-spacing:-.05em }
+.eclipse-copy p { color:var(--sub); font-size:clamp(14px,1.9svh,18px); margin:16px 0 0 }
+@media (prefers-reduced-motion:no-preference) {
+  .eclipse-art::after { animation:eclipse-orbit 50s linear infinite }
+  @keyframes eclipse-orbit { from { transform:rotate(52deg) } to { transform:rotate(412deg) } }
+  .eclipse-copy { animation:eclipse-in .55s ease-out both }
+  @keyframes eclipse-in { from { opacity:0; transform:translateY(8px) } }
+}
+
+.eclipse-side {
+  --sub:#405271;
+  --accent:#1768dc;
+  margin:0;
+  color:#192843;
+  font:450 16px/1.48 "Cascadia Code","Cascadia Mono",Consolas,monospace;
+  background:#fff;
+}
+.eclipse-side main {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-evenly;
+  gap:24px;
+  box-sizing:border-box;
+  min-height:100vh;
+  min-height:100dvh;
+  padding:6vmin;
+  text-align:center;
+  background:radial-gradient(ellipse at 96% 0,#ffd4d9,transparent 37%),
+    radial-gradient(ellipse at 0 100%,#9bd5ff,transparent 45%),
+    linear-gradient(135deg,#dceeff,#fff 46%,#e4e4ff);
+}
+.eclipse-side .eclipse-art { width:min(68vw,40svh,350px) }
+.eclipse-side h1 { font-size:clamp(24px,5vmin,42px) }

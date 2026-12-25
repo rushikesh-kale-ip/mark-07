@@ -15,6 +15,8 @@
   border-radius: var(--card-radius);
   padding: var(--card-padding);
   box-shadow: var(--card-shadow);
+  -webkit-backdrop-filter: var(--card-filter);
+  backdrop-filter: var(--card-filter);
   animation: glass-arrive var(--arrive-time) backwards;
 }
 

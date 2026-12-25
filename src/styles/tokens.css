@@ -1,7 +1,7 @@
-/* MARK 07 Glass. Only the authenticated experience consumes these tokens. */
+/* MARK 07 Glass. Shared by sign-in and the authenticated app. */
 :root {
   --ink: #f7f8ff;
-  --sub: #c4c8e8;
+  --sub: #d8def8;
   --accent: #77c7ff;
   --purple: #c399ff;
   --green: #5be2cf;
@@ -10,8 +10,8 @@
   --edge: #d7e1ff2b;
   --rule: #dae4ff24;
   --sheet: #22234a;
-  --panel: linear-gradient(115deg, #d8eaff16, #a4b6ff08), #18183c80;
-  --shell: #1b1947a8;
+  --panel: linear-gradient(115deg, #d8eaff10, #a4b6ff05), #18183c42;
+  --shell: #1b194775;
   --hover: #d8e8ff18;
   --shadow: #02002726;
   --theme-color: #17163a;
@@ -31,7 +31,7 @@
   --action-ink: #fff;
   --action-edge: #fff3;
   --action-shadow: 0 6px 16px #276bff26;
-  --font: Inter, sans-serif;
+  --font: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
   --font-body: 450 14px/1.48 var(--font);
   --font-title: 630 clamp(22px, 2vw, 31px)/1.25 var(--font);
   --font-section: 620 17px/1.48 var(--font);
@@ -66,9 +66,10 @@
   --nav-radius: 14px;
   --dock-radius: 23px;
   --modal-radius: 25px;
-  --frame-filter: blur(39px) saturate(123%);
-  --mobile-filter: blur(28px);
-  --dock-filter: blur(24px);
+  --frame-filter: blur(16px) saturate(118%);
+  --mobile-filter: blur(10px);
+  --dock-filter: blur(10px);
+  --card-filter: blur(10px) saturate(112%);
   --theme-time: .35s;
   --control-time: .22s;
   --shadow-time: .2s;
@@ -78,7 +79,7 @@
 
 :root[data-theme="light"] {
   --ink: #192843;
-  --sub: #50607b;
+  --sub: #384963;
   --accent: #1768dc;
   --purple: #8654db;
   --green: #00867f;
@@ -87,12 +88,12 @@
   --edge: #ffffffb3;
   --rule: #34579121;
   --sheet: #f2f7ff;
-  --panel: linear-gradient(125deg, #ffffffa6, #ffffff63);
-  --shell: #f0f7ff94;
+  --panel: linear-gradient(125deg, #ffffff5c, #ffffff29);
+  --shell: #f4f9ff5c;
   --hover: #ffffff80;
   --shadow: #3258840c;
   --theme-color: #e3eafb;
-  --sky: linear-gradient(135deg, #badefa, #e3eafb 46%, #ebeffe);
+  --sky: linear-gradient(135deg, #dceeff, #fff 46%, #f1f3ff);
   --orb-blue: radial-gradient(at 62% 12%, #9af2ff, #297bff 41%, #1f32ba 67%, #7b61ec);
   --orb-coral: radial-gradient(at 30% 20%, #fff1bb, #ff987a 43%, #fc4d88 72%, #ae198c);
 }

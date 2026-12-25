@@ -1,4 +1,5 @@
 import EclipseLogin from './EclipseLogin'
+import Launch from './components/layout/Launch'
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Insights, Rewards, SystemInsights } from './components/dashboard/Insights'
@@ -227,18 +228,12 @@ function App() {
     }
   }
 
-  if (loading) {
-    return (
-      <main className="launch" role="status" aria-label="Loading MARK 07">
-        <span aria-hidden="true" />
-      </main>
-    )
-  }
-  if (authenticated) {
-    return <HashRouter><AuthenticatedApp /></HashRouter>
-  }
-
-  return <EclipseLogin loading={loading} onLogin={startLogin} error={error} />
+  return <>
+    <Launch loading={loading} />
+    {!loading && (authenticated
+      ? <HashRouter><AuthenticatedApp /></HashRouter>
+      : <EclipseLogin loading={loading} onLogin={startLogin} error={error} />)}
+  </>
 }
 
 createRoot(document.getElementById('root')).render(<ThemeProvider><App /></ThemeProvider>)

@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import { Wordmark } from './components/layout/Brand'
 import ThemeToggle from './components/layout/ThemeToggle'
 import BackgroundScene from './components/layout/BackgroundScene'
 import greetings from './greetings.json'
@@ -41,22 +40,21 @@ export default function EclipseLogin({ onLogin, error, loading }) {
   return (
     <main className="glass-app entry-screen">
       <BackgroundScene />
-      <header className="entry-header">
-        <div className="wordmark"><Wordmark /></div>
-        <ThemeToggle />
-      </header>
-      <section className="glass-card sign-in">
-        <h1>Welcome, Rushikesh</h1>
+      <header className="eclipse-name">MARK <span>07</span></header>
+      <ThemeToggle />
+      <div className="eclipse-art" aria-hidden="true" />
+      <div className="eclipse-copy">
+        <h1>Welcome, Rushikesh<br /><em>to MARK-07</em></h1>
         <p>{greeting}</p>
-        <div className="e7-action">
-          <button type="button" onClick={connect} disabled={loading || pending} aria-describedby="e7-hint">
-            <Fingerprint />
-            {loading ? 'Checking session\u2026' : pending ? 'Connecting\u2026' : 'Continue with Salesforce'}
-          </button>
-          <small id="e7-hint">Tap the fingerprint to sign in</small>
-          {error && <p role="alert">{error}</p>}
-        </div>
-      </section>
+      </div>
+      <div className="e7-action">
+        <button type="button" onClick={connect} disabled={loading || pending} aria-describedby="e7-hint">
+          <Fingerprint />
+          {loading ? 'Checking session…' : pending ? 'Connecting…' : 'Verify your identity'}
+        </button>
+        <small id="e7-hint">Continue securely with Salesforce</small>
+        {error && <p role="alert">{error}</p>}
+      </div>
     </main>
   )
 }
