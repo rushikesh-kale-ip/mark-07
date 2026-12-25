@@ -10,3 +10,7 @@ credentials*
 secrets/
 .sf/
 .sfdx/
+# MARK 07 private development context
+/AGENTS.md
+/PROGRESS.md
+/MARK07_CONTEXT.txt
