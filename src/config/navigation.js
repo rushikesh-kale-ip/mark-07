@@ -18,6 +18,9 @@ export const pages = {
   '/rewards': 'Rewards',
   '/library': 'Library',
   '/settings': 'Settings',
+  '/skills': 'Skills',
+  '/configuration': 'Record configuration',
+  '/backup': 'Backup',
   '/notifications': 'Notifications',
   ...personalPages
 }

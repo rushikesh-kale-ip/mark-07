@@ -250,18 +250,47 @@ async function resumeAfterReload() {
     return true;
 }
 
-// Keep the bearer token private to this module and restrict its destination.
-export async function getDashboard(signal) {
+// Keep the bearer token in memory and limit requests to the configured Salesforce origin.
+const methods = {
+    dashboard: ['GET'], daily: ['GET', 'PUT'], tasks: ['GET', 'POST', 'PATCH', 'DELETE'],
+    skills: ['GET', 'POST', 'PATCH'], config: ['GET', 'PATCH'],
+    knowledge: ['GET', 'POST', 'PATCH', 'DELETE'], calendar: ['GET'], progress: ['GET'],
+    rewards: ['GET'], notifications: ['GET', 'DELETE'], profile: ['GET', 'PATCH'],
+    phases: ['GET', 'POST', 'PATCH'], backup: ['GET', 'POST']
+};
+
+export async function requestMark07(module, { method = 'GET', segments = [], query, body, signal } = {}) {
+    if (!Object.hasOwn(methods, module) || !methods[module].includes(method)
+        || segments.length > 2 || segments.some(s => !s || !/^[a-zA-Z0-9_-]+$/.test(s))) {
+        throw new Error('Invalid MARK 07 request');
+    }
     if (!accessToken) throw new Error('SESSION_EXPIRED');
-    const response = await fetch(new URL(config.endpoints.dashboard, config.domain), {
-        headers: { Authorization: 'Bearer ' + accessToken, Accept: 'application/json' },
-        cache: 'no-store', credentials: 'omit', redirect: 'error', signal
+    // Salesforce requires / before the wildcard. Dashboard is the only exact mapping.
+    const path = '/services/apexrest/mark07/v1/' + module +
+        (module === 'dashboard' ? '' : '/' + segments.map(encodeURIComponent).join('/'));
+    const url = new URL(path, config.domain);
+    for (const [key, value] of Object.entries(query || {})) {
+        if (value != null && value !== '') url.searchParams.set(key, String(value));
+    }
+    const headers = { Authorization: 'Bearer ' + accessToken, Accept: 'application/json' };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const timeout = AbortSignal.timeout(30000);
+    const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+    const response = await fetch(url, {
+        method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+        cache: 'no-store', credentials: 'omit', redirect: 'error', signal: requestSignal
     });
     if (response.status === 401) throw new Error('SESSION_EXPIRED');
-    const body = await response.json().catch(() => null);
-    if (!response.ok || body?.ok !== true || !body.data?.profile) {
-        const code = typeof body?.error === 'string' ? body.error : 'HTTP ' + response.status;
+    const result = await response.json().catch(() => null);
+    if (!response.ok || result?.ok !== true || !Object.hasOwn(result, 'data')) {
+        const code = typeof result?.error === 'string' ? result.error : 'HTTP ' + response.status;
         throw new Error(response.status === 403 ? 'CHECK_READ_ACCESS' : code);
     }
-    return body.data;
+    return result.data;
+}
+
+export async function getDashboard(signal) {
+    const data = await requestMark07('dashboard', { signal });
+    if (!data?.profile) throw new Error('Unexpected dashboard response');
+    return data;
 }

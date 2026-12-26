@@ -4,7 +4,6 @@ import ThemeToggle from './ThemeToggle'
 
 import { Link } from 'react-router'
 import { personalPages } from '../../config/navigation'
-import { Inbox } from '../pages/Personal'
 
 export default function AppHeader({ title, inbox }) {
   const [expanded, setExpanded] = useState(null)
@@ -51,9 +50,8 @@ export default function AppHeader({ title, inbox }) {
         </button>
         <section className="header-panel" id="notifications" hidden={expanded !== 'notifications'}>
           <h2>Notifications</h2>
-          {inbox.live
-            ? <p>{inbox.count == null ? 'Count unavailable' : inbox.count + ' unread'}</p>
-            : <Inbox {...inbox} compact onClose={() => setExpanded(null)} />}
+          <p>{inbox.count == null ? 'Count unavailable' : inbox.count + ' unread'}</p>
+          <Link to="/notifications" onClick={() => setExpanded(null)}>View notifications ↗</Link>
         </section>
         <ThemeToggle />
         <span className="control-divider" aria-hidden="true" />

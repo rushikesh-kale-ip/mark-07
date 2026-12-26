@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { getDashboard, login } from '../../services/authService'
 import GlassCard from '../common/GlassCard'
@@ -6,6 +6,9 @@ import Icon from '../common/Icon'
 import Modal from '../common/Modal'
 import { DailyNavigation } from '../layout/Navigation'
 import Dashboard from './Dashboard'
+import { api } from '../../services/mark07Api'
+import { useMutation } from '../../hooks/useRemote'
+import { Status } from '../live/Common'
 import { greeting } from './summary'
 
 const errors = {
@@ -25,18 +28,18 @@ export function useDashboard(now, live) {
   const [started, setStarted] = useState(live)
   const [state, setState] = useState({})
   const [revision, setRevision] = useState(0)
-  const reload = () => setRevision(n => n + 1)
+  const reload = useCallback(() => setRevision(n => n + 1), [])
   useEffect(() => { if (live) setStarted(true) }, [live])
   useEffect(() => {
     if (!started) return
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort('timeout'), 25000)
-    setState({})
+    setState(s => ({...s, error:undefined, refreshing:true}))
     getDashboard(controller.signal).then(data => {
       if (!controller.signal.aborted) setState({ data })
     }).catch(error => {
       if (controller.signal.aborted && controller.signal.reason !== 'timeout') return
-      setState({ error: error.message || 'NETWORK' })
+      setState(s => ({ ...s, refreshing:false, error: error.message || 'NETWORK' }))
     }).finally(() => clearTimeout(timer))
     return () => { clearTimeout(timer); controller.abort() }
   }, [started, revision])
@@ -52,14 +55,6 @@ export function useDashboard(now, live) {
   return { ...state, reload }
 }
 
-const metrics = [
-  ['happiness', 'Happiness', '%', 'Your recorded happiness score.'],
-  ['anxiety', 'Anxiety', '/5', 'Your own rating from 1 to 5. Higher means more anxiety.'],
-  ['economic', 'Economic', '%', 'Your economic score for the day.'],
-  ['execution', 'Execution', '%', 'Your daily execution score.'],
-  ['consistency', 'Consistency', '%', 'The consistency score saved with this daily record.'],
-  ['dailyXP', 'Daily XP', '', 'Experience points earned today.']
-]
 const areas = {
   HEALTH: ['Physical health', 'health', 'green'], MENTAL: ['Mental health', 'moon', 'purple'],
   CAREER: ['Career & skills', 'career', 'accent'], CREATIVITY: ['Creativity', 'creativity', 'pink'],
@@ -89,65 +84,40 @@ function Affirmation({ lines, reduce, more }) {
   </GlassCard>
 }
 
-function Scores({ data }) {
-  const [detail, open] = useState(null)
-  const scores = data.lifeScores
-  return <GlassCard>
-    <div className="m-row"><h2>Life scores</h2><strong>Overall {value(scores.life)}</strong></div>
-    <div className="m-metrics">{metrics.map(([key, label, unit, note]) =>
-      <button key={key} onClick={() => open({ label, note, score: value(scores[key], unit) })}>
-        <small>{label}</small><b>{value(scores[key], unit)}</b>
-      </button>)}</div>
-    {!data.hasDailyRecord && <small>No daily record yet. A dash means no entry.</small>}
-    {detail && <Modal title={detail.label} onClose={() => open(null)}>
-      <p>{data.date} · {detail.score === '—' ? 'No entry' : detail.score}</p><p>{detail.note}</p>
-    </Modal>}
-  </GlassCard>
-}
-
-function Daily({ data, today }) {
-  const r = data.reflection
-  const tags = new Map(data.reflectionTags.map(t => [t.key, t.label]))
-  const schedule = data.tasks.filter(t => t.dueDate === data.date)
+function Daily({ data, reload }) {
+  const mutation = useMutation(reload)
+  const [confirm, setConfirm] = useState(null)
+  const tasks = data.tasks || []
   return <>
-    <div className="daily-grid">
-      <GlassCard className="daily-card">
-        <div className="row"><h2>Active tasks</h2><small>{data.tasks.length}{data.moreTasks && '+'} open</small></div>
-        <div className="task-list">
-          {!data.tasks.length && <p>No open tasks.</p>}
-          {data.tasks.map(t => <div className="task-line" key={t.key}>
-            <strong>{t.priority}</strong><div className="task">{t.name}<small>{t.status}</small>
-              {t.dueDate && <time>{t.dueDate}</time>}</div>
-            {t.obstacle && <p>Blocker · {t.obstacle}</p>}
-          </div>)}
-        </div>
-        {data.moreTasks && <small>Showing the first {data.tasks.length} tasks.</small>}
-      </GlassCard>
-      <GlassCard className="daily-card">
-        <div className="row"><h2>Today’s schedule</h2><Link to="/calendar">Calendar preview</Link></div>
-        {!schedule.length && <p>No tasks due today{data.moreTasks ? ' in this selection' : ''}.</p>}
-        {schedule.map(t => <div className="row daily-detail" key={t.key}><span>{t.name}</span><small>{t.priority}</small></div>)}
-        {data.moreTasks && <small>Based on the first {data.tasks.length} active tasks.</small>}
-      </GlassCard>
-    </div>
     <GlassCard className="daily-card">
-      <div className="row"><h2>System insights</h2><small>Last 5 days</small></div>
-      {!data.insights.length && <p>No new insights.</p>}
-      {data.insights.map(i => <p key={i.key}><strong>{i.subject} · {i.kind}</strong> {i.message}</p>)}
+      <div className="row"><h2>Today’s tasks</h2><Link to="/tasks">Manage tasks ↗</Link></div>
+      <Status {...mutation} />
+      {data.permanentTasks?.map(t => <div className="row daily-detail" key={t.key}><span>{t.name}</span><Link to="/today">Record ↗</Link></div>)}
+      {tasks.map(t => <div className="task-line" key={t.key}>
+        <button className="task-check" aria-label={'Complete ' + t.name} disabled={mutation.busy} onClick={() => setConfirm(t)} />
+        <strong>{t.priority}</strong><div className="task">{t.name}<small>{t.status}</small>{t.dueDate && <time>{t.dueDate}</time>}</div>
+        {t.obstacle && <p>Blocker · {t.obstacle}</p>}
+      </div>)}
+      {!data.permanentTasks?.length && !tasks.length && <p>No open tasks.</p>}
+      {data.moreTasks && <small>See all tasks on the Tasks page.</small>}
     </GlassCard>
     <div className="daily-grid">
-      <GlassCard className="daily-card check-in">
-        <div className="row"><h2>Daily check-in</h2>{!today && <Link to="/today">Today’s record ↗</Link>}</div>
-        <div><h3>{r.feeling || 'How are you feeling?'}</h3>
-          <p>{r.tags?.map(key => tags.get(key) || key).join(' · ') || 'No tags recorded.'}</p></div>
-        <small>{data.hasDailyRecord ? 'Saved in Salesforce' : 'No daily record yet'}</small>
-      </GlassCard>
-      <GlassCard className="journal">
-        <label htmlFor="live-note">What’s on your mind{data.profile.displayName && ', ' + data.profile.displayName}?</label>
-        <div className="box"><textarea id="live-note" readOnly rows="6" value={r.journal || ''} placeholder="No journal entry today." />
-          <small>Salesforce · Read-only</small></div>
-      </GlassCard>
+      <GlassCard className="daily-card"><div className="row"><h2>Recent achievement</h2><Link to="/rewards">Rewards ↗</Link></div>
+        <p>{data.recentAchievement?.name || 'No achievement yet.'}</p></GlassCard>
+      <GlassCard className="daily-card"><div className="row"><h2>Recent notification</h2><Link to="/notifications">Notifications ↗</Link></div>
+        <p>{data.recentNotification?.title || 'No notification yet.'}</p>{data.recentNotification?.message && <small>{data.recentNotification.message}</small>}</GlassCard>
     </div>
+    <GlassCard className="daily-card"><div className="row"><h2>System insights</h2><small>Last 5 days</small></div>
+      {!data.insights?.length && <p>No new insights.</p>}
+      {data.insights?.map(i => <p key={i.key}><strong>{i.subject} · {i.kind}</strong> {i.message}</p>)}
+    </GlassCard>
+    <GlassCard className="daily-card"><div className="row"><h2>Daily reflection</h2><Link to="/journal">Edit reflection ↗</Link></div>
+      <p>{data.reflection?.feeling || 'How are you feeling?'}</p><p>{data.reflection?.journal || 'No journal entry today.'}</p>
+    </GlassCard>
+    {confirm && <Modal title="Complete task?" onClose={() => !mutation.busy && setConfirm(null)}>
+      <p>{confirm.name}</p><p>Completion is saved today and the active task is removed.</p><Status {...mutation}/>
+      <button className="daily-action" disabled={mutation.busy} onClick={async()=>{if(await mutation.run(()=>api.taskComplete(confirm.key),'Task completed.'))setConfirm(null)}}>Complete</button>
+    </Modal>}
   </>
 }
 
@@ -157,7 +127,7 @@ export default function LiveDashboard({ data, error, reload, now, options, today
     <h1 id="page-title" tabIndex={-1}>{today ? 'Today' : 'Dashboard'}</h1>
     {error ? <><p role="alert">{errors[error] || 'Couldn’t load Salesforce data. Check your connection and try again.'}</p>
       {error === 'SESSION_EXPIRED'
-        ? <button onClick={() => login().catch(() => setFailed(true))}>Sign in again</button>
+        ? <button onClick={() => (sessionStorage.setItem('mark07:returnPath', location.hash.slice(1)), login().catch(() => setFailed(true)))}>Sign in again</button>
         : <button onClick={reload}>Retry</button>}
       {failed && <p>Unable to start sign-in. Reload this page.</p>}</>
       : <p role="status">Getting your day from Salesforce…</p>}
@@ -174,11 +144,12 @@ export default function LiveDashboard({ data, error, reload, now, options, today
       {options.links && <DailyNavigation />}
     </div>
     {!today && <Dashboard data={data} reload={reload} affirmation={
-      <Affirmation lines={data.affirmations} more={data.moreAffirmations} reduce={options.reduce} />
+      <Affirmation lines={data.affirmations || []} more={data.moreAffirmations} reduce={options.reduce} />
     } />}
-    <Daily data={data} today={today} />
+    {error && <GlassCard><Status error={error}/><button onClick={reload}>Retry</button></GlassCard>}
+    <Daily data={data} reload={reload} />
     <div className="m-live">
-    <Scores data={data} />
+
     <GlassCard className="daily-card">
       <div className="row"><h2>Character development</h2><small>{data.profile.currentStreak ?? 0} day streak</small></div>
       {data.progression.nextRank && <p>{data.progression.remaining} XP to {data.progression.nextRank}</p>}
@@ -187,7 +158,7 @@ export default function LiveDashboard({ data, error, reload, now, options, today
         <small>Lv {row.level} · {row.xp} XP{row.mastery && ' · ' + row.mastery}</small>
       </div>)}
     </GlassCard>
-    <GlassCard><div className="m-row"><h2>Active skills</h2><small>{data.activeSkills.length} skills</small></div>
+    <GlassCard><div className="m-row"><h2>Active skills</h2><Link to="/skills">Manage skills ↗</Link></div>
       {!data.activeSkills.length && <p>No active skills yet.</p>}
       <div className="m-skills">{data.activeSkills.map(s => <div key={s.key} className="m-item">
         <div className="m-row"><strong>{s.name}</strong><span>{s.xp} XP</span></div>
