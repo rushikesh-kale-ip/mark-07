@@ -82,4 +82,30 @@
 /* A shared transparent asset for both the pre-React and React launch screens. */
 .launch span { background: url("./mark07-logo.png") center / contain no-repeat }
 
-.eclipse-side .eclipse-art::before { background-image: url("./mark07-dark-logo.png") }
+@font-face {
+  font-family: Inter;
+  src: url("./fonts/Inter-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.eclipse-side {
+  --ui-font: -apple-system, BlinkMacSystemFont,
+    system-ui, "Segoe UI", Roboto, Inter, sans-serif;
+  font: 450 16px/1.48 var(--ui-font);
+}
+
+.eclipse-side .eclipse-name {
+  font-weight: 750;
+  letter-spacing: .36em;
+  padding-left: .36em;
+}
+
+.eclipse-side h1 {
+  font: 650 clamp(24px, 5vmin, 42px)/1.18 var(--ui-font);
+  letter-spacing: -.035em;
+}
+
+.eclipse-side .eclipse-copy p {
+  font-size: clamp(14px, 1.9svh, 18px);
+}
