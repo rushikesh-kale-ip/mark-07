@@ -53,3 +53,8 @@
   .e7-print { width:64px }
 }
 @media(prefers-reduced-motion:reduce) { .e7-print::after { display:none } }
+
+/* Match status/navigation chrome at the viewport edges, without a layout seam. */
+.entry-screen .glass-scene {
+  mask-image: linear-gradient(to bottom, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}

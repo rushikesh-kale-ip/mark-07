@@ -1,37 +1,32 @@
-/* Same three-dot pulse before React loads and during the session check. */
+/* The same transparent emblem before React loads and during the session check. */
 .launch {
-  position:fixed;
-  inset:0;
-  z-index:100;
-  display:grid;
-  place-items:center;
-  background:var(--sky, #fff);
-  color:var(--accent, #1768dc);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--theme-color, #e3eafb);
 }
+[data-theme="dark"] .launch { background: var(--theme-color, #17163a) }
 .launch[aria-hidden="true"] {
-  opacity:0;
-  visibility:hidden;
-  pointer-events:none;
-  transition:opacity .18s ease-out, visibility 0s .18s;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .22s ease-out, visibility 0s .22s;
 }
-.launch span, .launch span::before, .launch span::after {
-  display:block;
-  width:13px;
-  height:13px;
-  border-radius:50%;
-  background:currentColor;
-  animation:launch-pulse 1.05s ease-in-out infinite alternate;
+.launch span {
+  display: block;
+  width: clamp(136px, 32vw, 200px);
+  aspect-ratio: 1;
+  animation: mark07-breathe 1.8s ease-in-out infinite alternate;
+  filter: drop-shadow(0 4px 15px #337af442);
 }
-.launch span { position:relative }
-.launch span::before, .launch span::after { content:""; position:absolute; left:-25px; animation-delay:-.35s }
-.launch span::after { left:25px; animation-delay:-.7s }
-.launch[aria-hidden="true"] :is(span), .launch[aria-hidden="true"] span::before,
-.launch[aria-hidden="true"] span::after { animation-play-state:paused }
-@keyframes launch-pulse {
-  from { box-shadow:0 0 0 0 transparent }
-  to { box-shadow:0 0 0 7px color-mix(in srgb,currentColor 24%,transparent) }
+.launch[aria-hidden="true"] span { animation-play-state: paused }
+@keyframes mark07-breathe {
+  from { transform: scale(.97); filter: drop-shadow(0 4px 12px #337af42a) }
+  to { transform: scale(1.02); filter: drop-shadow(0 4px 23px #337af469) }
 }
-@media(prefers-reduced-motion:reduce) {
-  .launch span, .launch span::before, .launch span::after { animation:none }
-  .launch[aria-hidden="true"] { transition:none }
+@media (prefers-reduced-motion: reduce) {
+  .launch span { animation: none }
+  .launch[aria-hidden="true"] { transition: none }
 }

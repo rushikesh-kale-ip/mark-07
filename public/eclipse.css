@@ -7,6 +7,8 @@
   font-display: swap;
 }
 
+:root { --ui-font: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, Inter, sans-serif }
+
 .eclipse-name {
   font-size:16px;
   font-weight:750;
@@ -31,8 +33,8 @@
 }
 .eclipse-art::before {
   inset:11%;
-  background:#17163a url("./512.png") center / 114% no-repeat;
-  box-shadow:inset 0 0 0 1px #ffffff80, 0 0 0 5px #ffffff30, 0 10px 34px #244dba35;
+  background: url("./mark07-logo.png") center / contain no-repeat;
+  filter: drop-shadow(0 10px 22px #244dba35);
 }
 .eclipse-art::after {
   inset:6%;
@@ -42,7 +44,7 @@
   background:radial-gradient(circle at 50% 4px, white 2px, #53dbff 3px, #368fff66 5px, transparent 13px);
 }
 .eclipse-copy { max-width:40rem; text-wrap:balance; overflow-wrap:anywhere }
-.entry-screen .eclipse-copy h1, .eclipse-side h1 { margin:0; font:680 clamp(25px,min(8.5vw,5svh),56px)/1.16 "Cascadia Code","Cascadia Mono",Consolas,monospace; letter-spacing:-.05em }
+.entry-screen .eclipse-copy h1, .eclipse-side h1 { margin:0; font:650 clamp(25px,min(7.9vw,5svh),54px)/1.18 var(--ui-font); letter-spacing:-.035em }
 .eclipse-copy p { color:var(--sub); font-size:clamp(14px,1.9svh,18px); margin:16px 0 0 }
 @media (prefers-reduced-motion:no-preference) {
   .eclipse-art::after { animation:eclipse-orbit 50s linear infinite }
@@ -56,8 +58,8 @@
   --accent:#1768dc;
   margin:0;
   color:#192843;
-  font:450 16px/1.48 "Cascadia Code","Cascadia Mono",Consolas,monospace;
-  background:#fff;
+  font:450 16px/1.48 var(--ui-font);
+  background:#e3eafb;
 }
 .eclipse-side main {
   display:flex;
@@ -76,3 +78,6 @@
 }
 .eclipse-side .eclipse-art { width:min(68vw,40svh,350px) }
 .eclipse-side h1 { font-size:clamp(24px,5vmin,42px) }
+
+/* A shared transparent asset for both the pre-React and React launch screens. */
+.launch span { background: url("./mark07-logo.png") center / contain no-repeat }

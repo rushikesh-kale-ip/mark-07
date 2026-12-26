@@ -55,10 +55,13 @@ test('PWA opening colors match the default page and the side panel stays script-
   assert.match(side, /class="eclipse-art"/)
 })
 
-test('the initial loading indicator is accessible without a logo or JavaScript', () => {
+test('the initial logo loading indicator remains accessible without JavaScript', () => {
   assert.match(html, /class="launch" role="status" aria-label="Loading MARK 07"/)
   assert.match(html, /<span aria-hidden="true"><\/span>/)
   assert.doesNotMatch(html, /eclipse-art/)
+  assert.match(read('public/eclipse.css').toString(), /\.launch span.*mark07-logo\.png/)
+  assert.match(read('src/styles/tokens.css').toString(), /--font: var\(--ui-font\)/)
+  assert.doesNotMatch(read('public/eclipse.css').toString(), /Cascadia|monospace/)
   assert.match(html, /href="\/src\/styles\/launch\.css"/)
 })
 

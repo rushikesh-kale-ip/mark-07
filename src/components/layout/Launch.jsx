@@ -12,7 +12,7 @@ export default function Launch({ loading }) {
     // Start at the first painted frame and let the session check run concurrently.
     let timer
     const frame = requestAnimationFrame(() => {
-      timer = setTimeout(() => setOpening(false), 650)
+      timer = setTimeout(() => setOpening(false), 350)
     })
     return () => {
       cancelAnimationFrame(frame)
