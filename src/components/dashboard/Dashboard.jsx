@@ -1,12 +1,14 @@
 import React, { useState } from 'react'
-import TrackingForm from './TrackingForm'
+import Modal from '../common/Modal'
 import GlassCard from '../common/GlassCard'
 import Icon from '../common/Icon'
-import { categories, summarize } from './summary'
+import { categories } from './summary'
 
 function SummaryCard({ category, metric, onOpen }) {
   const { id, label, color } = category
-  const { value, title, caption } = summarize(id, metric)
+  const value = metric?.score == null ? '—' : metric.score + '%'
+  const title = metric?.mastery || (metric?.score == null ? 'No entry' : 'Today')
+  const caption = metric?.xp == null ? '' : metric.xp + ' XP'
   return (
     <GlassCard as="button" type="button" className={'metric metric-' + id}
       style={{ '--metric-color': 'var(--' + color + ')' }} aria-haspopup="dialog" onClick={onOpen}>
@@ -14,52 +16,55 @@ function SummaryCard({ category, metric, onOpen }) {
       <strong className="metric-value">{value}</strong>
       <small>{title}</small>
       <span className="metric-caption">{caption}</span>
-      <span className="metric-update">Update</span>
+      <span className="metric-update">Details</span>
     </GlassCard>
   )
 }
 
-export default function Dashboard({ data, line, onRefresh, day, onSave }) {
+export default function Dashboard({ data, affirmation, reload }) {
   const [selected, setSelected] = useState(null)
-  const phase = data.phase
-  const metric = selected && data.metrics?.[selected.id]
-  const [saved, setSaved] = useState('')
+  const { phase, progression, lifeScores } = data
+  const areas = Object.fromEntries(data.characterDevelopment.map(row => [row.key, row]))
+  const metrics = {
+    health: areas.HEALTH, career: areas.CAREER, creativity: areas.CREATIVITY,
+    happiness: { score: lifeScores.happiness }, skills: areas.PERSONALITY
+  }
+  const metric = selected && metrics[selected.id]
+  const elapsed = start => 1 + (Date.parse(data.date) - Date.parse(start)) / 86400000
+  const day = phase?.startDate && elapsed(phase.startDate)
+  const duration = phase?.endDate && day - elapsed(phase.endDate) + 1
 
   return (
     <>
       <section className="daily-phase" aria-label="Phase of Life">
         <div className="row">
-          <span>{phase ? 'Phase ' + phase.number + ' · ' + phase.name : 'No phase data yet'}</span>
-          <small>Sample data</small>
-          {phase && <span>Day {phase.day} of {phase.totalDays}</span>}
+          <span>{phase?.name || 'No active phase'}</span>
+          <small>{progression.rank} · Lv {progression.level} · {progression.xp}{!(duration > 0) && progression.nextXP > 0 ? ' / ' + progression.nextXP : ''} XP</small>
+          {day > 0 && <span>Day {day}{duration > 0 && ' of ' + duration}</span>}
         </div>
-        {phase && <progress className="phase-track" aria-label="Phase progress" value={phase.day} max={phase.totalDays} />}
+        {duration > 0 ? <progress className="phase-track" aria-label="Phase progress" value={day} max={duration} /> :
+          progression.nextXP > 0 && <progress className="phase-track" aria-label="Total XP toward next rank" value={progression.xp} max={progression.nextXP} />}
       </section>
-      <GlassCard className="affirmation">
-        <div className="eyebrow">Affirmation of the day</div>
-        <blockquote key={line} aria-live="polite">{line}</blockquote>
-        <button type="button" className="next round-control" aria-label="Another affirmation"
-          title="Another affirmation" onClick={onRefresh}><Icon name="refresh" size={18} /></button>
-      </GlassCard>
+      {affirmation}
       <section className="performance" aria-labelledby="performance-title">
         <div className="row">
           <h2 id="performance-title">Today’s performance</h2>
-          <small>Sample data</small>
+          <button className="live-refresh" onClick={reload} aria-label="Refresh Salesforce dashboard">
+            <small>Salesforce</small><Icon name="refresh" size={15} />
+          </button>
         </div>
         <div className="metrics">
           {categories.map(category => (
-            <SummaryCard key={category.id} category={category} metric={data.metrics?.[category.id]}
+            <SummaryCard key={category.id} category={category} metric={metrics[category.id]}
               onOpen={() => setSelected(category)} />
           ))}
         </div>
       </section>
-      {saved && <small role="status">{saved} saved for this session</small>}
-      {selected && <TrackingForm category={selected} day={day} metric={metric}
-        onClose={() => setSelected(null)} onSave={(id, fields) => {
-          onSave(id, fields)
-          setSaved(selected.label)
-          setSelected(null)
-        }} />}
+      {selected && <Modal title={selected.label} onClose={() => setSelected(null)}>
+        <p>{data.date} · {metric?.score == null ? 'No score recorded' : metric.score + '%'}</p>
+        {metric?.level != null && <p>Level {metric.level} · {metric.xp} XP · {metric.mastery || 'No mastery yet'}</p>}
+        {selected.id === 'skills' && <p>Personal Skills uses the Personality score. Individual skills are listed below.</p>}
+      </Modal>}
     </>
   )
 }

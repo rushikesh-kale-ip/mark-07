@@ -8,6 +8,8 @@ import { Inbox } from '../pages/Personal'
 
 export default function AppHeader({ title, inbox }) {
   const [expanded, setExpanded] = useState(null)
+  const name = inbox.live ? inbox.displayName || 'Profile' : 'Rushikesh Kale'
+  const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()
   const controls = useRef(null)
   const profile = useRef(null)
   const bell = useRef(null)
@@ -49,15 +51,17 @@ export default function AppHeader({ title, inbox }) {
         </button>
         <section className="header-panel" id="notifications" hidden={expanded !== 'notifications'}>
           <h2>Notifications</h2>
-          <Inbox {...inbox} compact onClose={() => setExpanded(null)} />
+          {inbox.live
+            ? <p>{inbox.count == null ? 'Count unavailable' : inbox.count + ' unread'}</p>
+            : <Inbox {...inbox} compact onClose={() => setExpanded(null)} />}
         </section>
         <ThemeToggle />
         <span className="control-divider" aria-hidden="true" />
         <button type="button" className="round-control avatar" ref={profile} aria-label="Profile"
           aria-expanded={expanded === 'profile'} aria-controls="profile-menu"
-          onClick={() => toggle('profile')}>RK</button>
+          onClick={() => toggle('profile')}>{initials}</button>
         <section className="header-panel" id="profile-menu" hidden={expanded !== 'profile'}>
-          <h2>Rushikesh Kale</h2>
+          <h2>{name}</h2>
           {Object.entries(personalPages).map(([to, label]) => (
             <Link key={to} to={to} onClick={() => setExpanded(null)}>{label}</Link>
           ))}

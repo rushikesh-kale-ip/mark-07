@@ -10,6 +10,7 @@ export const personalPages = {
 // Only these existing hash routes can be restored after sign-in.
 export const pages = {
   '/dashboard': 'Dashboard',
+  '/today': 'Today',
   '/tasks': 'Tasks',
   '/journal': 'Journal',
   '/progress': 'Progress',

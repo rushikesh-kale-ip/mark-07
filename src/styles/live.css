@@ -1,0 +1,32 @@
+.reflection-page > .page-intro { text-align: left; margin-bottom: 0 }
+.glass-app .live-refresh { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; color: var(--sub) }
+.task-line:has(div.task) { flex-wrap: wrap }
+.task-line div.task { flex-wrap: wrap }
+.task-line div.task + p { width: 100%; margin: 0 0 10px }
+.m-live {
+  display: grid;
+  gap: var(--gap-lg);
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.m-live > * { min-width: 0 }
+.m-live .glass-card { display: grid; gap: 12px; align-content: start }
+.m-live .m-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between }
+.m-live > button { min-height:44px; color:var(--accent) }
+.m-metrics, .m-skills { display:grid; gap:var(--gap-md); grid-template-columns:repeat(3,minmax(0,1fr)) }
+.m-metrics { grid-template-columns:repeat(6,minmax(0,1fr)); gap: 6px }
+.m-item { display:grid; gap:4px; padding-top:12px; border-top:var(--divider); align-content:start }
+.m-item span { color:var(--accent); font-size:13px }
+@media(max-width:1100px) {
+  .m-metrics { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .m-skills { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:650px) {
+  .m-skills { grid-template-columns:minmax(0,1fr) }
+  .m-live .m-metrics button { padding:8px 4px; text-align:center }
+}
+@media(max-width:380px) {
+  .m-metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}

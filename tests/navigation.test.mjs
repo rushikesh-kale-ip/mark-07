@@ -12,7 +12,7 @@ test('the sidebar and dock use the approved five destinations in order', () => {
 test('daily links keep Tasks and Journal reachable without duplicating Home', () => {
   assert.deepEqual(dailyNavigation.map(item => pages[item.to]), ['Tasks', 'Journal'])
   const destinations = [...primaryNavigation, ...dailyNavigation].filter(item => item.to)
-  assert.deepEqual([...destinations.map(item => item.to), ...Object.keys(personalPages), '/settings', '/notifications'].sort(), Object.keys(pages).sort())
+  assert.deepEqual([...destinations.map(item => item.to), ...Object.keys(personalPages), '/settings', '/notifications', '/today'].sort(), Object.keys(pages).sort())
 })
 
 test('all navigation and sample alerts use known internal pages', () => {

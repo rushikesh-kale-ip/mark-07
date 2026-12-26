@@ -249,3 +249,19 @@ async function resumeAfterReload() {
 
     return true;
 }
+
+// Keep the bearer token private to this module and restrict its destination.
+export async function getDashboard(signal) {
+    if (!accessToken) throw new Error('SESSION_EXPIRED');
+    const response = await fetch(new URL(config.endpoints.dashboard, config.domain), {
+        headers: { Authorization: 'Bearer ' + accessToken, Accept: 'application/json' },
+        cache: 'no-store', credentials: 'omit', redirect: 'error', signal
+    });
+    if (response.status === 401) throw new Error('SESSION_EXPIRED');
+    const body = await response.json().catch(() => null);
+    if (!response.ok || body?.ok !== true || !body.data?.profile) {
+        const code = typeof body?.error === 'string' ? body.error : 'HTTP ' + response.status;
+        throw new Error(response.status === 403 ? 'CHECK_READ_ACCESS' : code);
+    }
+    return body.data;
+}

@@ -10,6 +10,7 @@ const salesforceConfig = {
     scope: 'api',
 
     endpoints: {
+        dashboard: '/services/apexrest/mark07/v1/dashboard',
         authorize: '/services/oauth2/authorize',
         token: '/services/oauth2/token',
         revoke: '/services/oauth2/revoke',
