@@ -1,19 +1,19 @@
 /* Shared by the app and the script-free Salesforce side panel. */
 @font-face {
-  font-family: Inter;
-  src: url("./fonts/Inter-Variable.woff2") format("woff2");
+  font-family: Roboto;
+  src: url("./fonts/Roboto-Variable.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 
-:root { --ui-font: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, Inter, sans-serif }
+:root { --ui-font: Roboto, system-ui, sans-serif }
 
 .eclipse-name {
   font-size:16px;
-  font-weight:750;
-  letter-spacing:.36em;
-  padding-left:.36em;
+  font-weight:600;
+  letter-spacing:.26em;
+  padding-left:.26em;
 }
 .eclipse-name span, .eclipse-copy em { color:var(--accent); font-style:normal }
 .eclipse-art {
@@ -44,8 +44,8 @@
   background:radial-gradient(circle at 50% 4px, white 2px, #53dbff 3px, #368fff66 5px, transparent 13px);
 }
 .eclipse-copy { max-width:40rem; text-wrap:balance; overflow-wrap:anywhere }
-.entry-screen .eclipse-copy h1, .eclipse-side h1 { margin:0; font:650 clamp(25px,min(7.9vw,5svh),54px)/1.18 var(--ui-font); letter-spacing:-.035em }
-.eclipse-copy p { color:var(--sub); font-size:clamp(14px,1.9svh,18px); margin:16px 0 0 }
+.entry-screen .eclipse-copy h1, .eclipse-side h1 { margin:0; font:400 clamp(27px,min(7.6vw,4.8svh),48px)/1.24 var(--ui-font); letter-spacing:-.012em }
+.eclipse-copy p { color:var(--sub); font-size:clamp(14px,1.8svh,17px); margin:16px 0 0 }
 @media (prefers-reduced-motion:no-preference) {
   .eclipse-art::after { animation:eclipse-orbit 50s linear infinite }
   @keyframes eclipse-orbit { from { transform:rotate(52deg) } to { transform:rotate(412deg) } }
@@ -58,7 +58,7 @@
   --accent:#1768dc;
   margin:0;
   color:#192843;
-  font:450 16px/1.48 var(--ui-font);
+  font:400 16px/1.5 var(--ui-font);
   background:#e3eafb;
 }
 .eclipse-side main {
@@ -81,3 +81,5 @@
 
 /* A shared transparent asset for both the pre-React and React launch screens. */
 .launch span { background: url("./mark07-logo.png") center / contain no-repeat }
+
+.eclipse-side .eclipse-art::before { background-image: url("./mark07-dark-logo.png") }

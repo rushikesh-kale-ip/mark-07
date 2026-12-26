@@ -32,22 +32,22 @@
   --action-edge: #fff3;
   --action-shadow: 0 6px 16px #276bff26;
   --font: var(--ui-font);
-  --font-body: 400 15px/1.48 var(--font);
-  --font-title: 600 clamp(22px, 2vw, 31px)/1.25 var(--font);
-  --font-section: 600 17px/1.48 var(--font);
-  --font-reflection: 600 21px/1.28 var(--font);
-  --font-brand: 720 16px/1.48 var(--font);
-  --font-label: 650 10px/1.48 var(--font);
-  --font-small: 400 12px/1.48 var(--font);
+  --font-body: 400 15px/1.55 var(--font);
+  --font-title: 500 clamp(23px, 2.1vw, 32px)/1.28 var(--font);
+  --font-section: 500 18px/1.35 var(--font);
+  --font-reflection: 400 20px/1.4 var(--font);
+  --font-brand: 600 16px/1.4 var(--font);
+  --font-label: 500 11px/1.45 var(--font);
+  --font-small: 400 12px/1.45 var(--font);
   --font-nav: 500 14px/1.48 var(--font);
-  --font-button: 600 14px/1.48 var(--font);
-  --font-link: 590 13px/1.48 var(--font);
-  --tracking-body: -.012em;
-  --tracking-title: -.045em;
-  --tracking-section: -.028em;
+  --font-button: 500 14px/1.48 var(--font);
+  --font-link: 500 13px/1.48 var(--font);
+  --tracking-body: 0;
+  --tracking-title: -.012em;
+  --tracking-section: 0;
   --tracking-brand: .13em;
   --tracking-label: .14em;
-  --tracking-reflection: -.035em;
+  --tracking-reflection: 0;
   --gap-xs: 4px;
   --gap-sm: 8px;
   --gap-row: 10px;
@@ -113,8 +113,8 @@
   :root { --page-padding: 0 4.5vw; --card-radius: 19px }
 }
 @media (max-width: 510px) {
-  :root { --font-section: 620 16px/1.48 var(--font); --font-reflection: 590 19px/1.28 var(--font) }
+  :root { --font-section: 500 17px/1.35 var(--font); --font-reflection: 400 19px/1.4 var(--font) }
 }
 @media (max-width: 370px) {
-  :root { --font-title: 630 19px/1.25 var(--font); --font-brand: 720 14px/1.48 var(--font) }
+  :root { --font-title: 500 21px/1.25 var(--font); --font-brand: 600 14px/1.4 var(--font) }
 }

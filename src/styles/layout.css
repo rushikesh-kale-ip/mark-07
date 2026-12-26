@@ -213,3 +213,22 @@ body:has(.glass-modal[open]) { overflow: hidden }
 @media (max-width: 840px) and (prefers-reduced-transparency: reduce) {
   .primary-nav { background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none }
 }
+
+/* On phones the workspace canvas fills the viewport. Keep only content gutters. */
+@media (max-width: 840px) {
+  .glass-app:not(.entry-screen) { padding-inline: 0; }
+  .glass-app:not(.entry-screen) .glass-scene {
+    mask-image: linear-gradient(to bottom, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  }
+  .glass-app .app-frame {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .app-main, .app-sidebar {
+    padding-inline: max(4.5vw, env(safe-area-inset-left)) max(4.5vw, env(safe-area-inset-right));
+  }
+  .header-controls { right: max(4.5vw, env(safe-area-inset-right)); }
+}

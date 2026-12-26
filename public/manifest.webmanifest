@@ -9,13 +9,13 @@
   "theme_color": "#e3eafb",
   "icons": [
     {
-      "src": "mark07-logo-192.png",
+      "src": "192.png",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any"
     },
     {
-      "src": "mark07-logo.png",
+      "src": "512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any"
