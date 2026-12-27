@@ -1,0 +1,718 @@
+/* MARK 07 — Living Glass. Quiet surfaces; motion and hue communicate state.
+   Tokens are shared with login, routes, dialogs and controls. */
+.glass-app {
+  --control-surface:color-mix(in srgb,var(--sheet) 90%,var(--ink));
+  --control-edge:color-mix(in srgb,var(--sub) 32%,transparent);
+  --quality-low:var(--perf-low);
+  --quality-mid:var(--perf-attention);
+}
+.glass-app .glass-card { backdrop-filter:none; -webkit-backdrop-filter:none; }
+.glass-app .app-frame { backdrop-filter:none; -webkit-backdrop-filter:none }
+.glass-app .app-sidebar { background:color-mix(in srgb,var(--sheet) 84%,transparent) }
+.glass-app .app-frame .nav-item { position:relative; border:1px solid transparent; transition:background .2s,border-color .2s,color .2s }
+.glass-app .app-frame .nav-item[aria-current=page] {
+  background:color-mix(in srgb,var(--accent) 12%,var(--sheet)); border-color:color-mix(in srgb,var(--accent) 48%,transparent);
+  box-shadow:inset 0 0 18px color-mix(in srgb,var(--accent) 8%,transparent); color:var(--accent)
+}
+.app-frame .nav-item[aria-current=page]::before {
+  content:''; position:absolute; inset-block:12px; left:0; width:3px; border-radius:4px; background:var(--accent);
+}
+.glass-app .header-controls .round-control:not(.avatar) { background:var(--control-surface); border-color:var(--control-edge) }
+.glass-app .app-header { border-bottom:var(--divider) }
+.glass-app .section-title { color:var(--sub); font-size:15px }
+.glass-app .page-intro { margin-block:22px 16px }
+.glass-app .page-intro small { display:block; margin-top:3px }
+.glass-app .glass-modal { background:var(--sheet); border-color:var(--control-edge) }
+.glass-app :is(.m07-page,.workspace-page,.insights,.glass-modal) :is(input:not([type=checkbox]):not([type=radio]),textarea,select) {
+  background:var(--control-surface); border:1px solid var(--control-edge); color:var(--ink); border-radius:var(--field-radius);
+  min-height:44px; transition:border-color .18s,box-shadow .18s;
+}
+.glass-app :is(.m07-page,.workspace-page,.insights,.glass-modal) :is(input,textarea,select):focus-visible {
+  border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)
+}
+.glass-app :is(.reading-actions button,.calendar-controls button,.live-refresh) {
+  background:var(--control-surface); border:1px solid var(--control-edge); border-radius:10px; padding:6px 11px; color:var(--ink)
+}
+.glass-app .reading-actions [aria-pressed=true] { background:var(--action-fill); color:white }
+.glass-app :is(.m07-list-row,.reading,.m07-category-card) { text-align:left }
+.glass-app .m07-category-card { border:var(--divider); border-radius:var(--field-radius); padding:14px; background:var(--control-surface); }
+.glass-app .m07-icon-label { display:inline-flex; align-items:center; gap:8px; min-width:0; flex-wrap:wrap; color:inherit }
+.m07-icon-label>svg { flex:none; color:var(--metric-color,var(--accent)) }
+.m07-icon-label .symbol { flex:none }
+.glass-app .daily-action.m07-icon-label { color:var(--action-ink); display:flex; justify-content:center; gap:8px }
+.glass-app .daily-action.m07-icon-label>svg { color:inherit }
+.m07-priority { padding:3px 9px; border-radius:6px; border:var(--divider) }
+.m07-priority[data-priority=P1] { color:var(--perf-attention); border-color:currentColor }
+.m07-xp-chip { display:inline-flex; align-items:center; gap:4px; color:var(--gold); font-variant-numeric:tabular-nums; font-size:14px; }
+.m07-xp-chip svg { flex:none }
+.m07-xp-chip small { white-space:nowrap }
+.m07-rank-panel { position:relative; text-align:left; gap:15px; padding:clamp(16px,2.2vw,26px); overflow:hidden;
+  background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--accent) 11%,transparent),transparent 55%),var(--panel);
+}
+.m07-rank-panel::before { content:''; position:absolute; top:0; left:6%; width:88%; height:1px; background:linear-gradient(90deg,transparent,var(--accent),var(--purple),transparent); opacity:.75; pointer-events:none }
+.m07-rank-intro { padding-bottom:14px; gap:8px 12px }
+.m07-rank-core { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:center }
+.m07-rank-heading { grid-template-columns:auto minmax(0,1fr); align-items:center }
+.m07-rank-heading h2 { font-size:clamp(22px,2vw,28px); font-weight:650; overflow-wrap:anywhere }
+.m07-rank-charge { min-width:0; display:grid; gap:9px; justify-items:stretch }
+.m07-rank-charge>.m07-xp-chip { justify-self:end }
+.m07-xp-orbit { height:9px; gap:3px }
+.m07-xp-orbit span { background:linear-gradient(90deg,var(--accent) var(--charge),var(--rule) var(--charge)); }
+.m07-inline-affirmation { justify-content:flex-start; gap:9px; border:1px solid color-mix(in srgb,var(--purple) 25%,transparent); background:color-mix(in srgb,var(--purple) 8%,var(--sheet)); padding:4px 12px; min-height:42px }
+.m07-inline-affirmation>svg { flex:none }
+.m07-inline-affirmation button { margin-left:auto; width:40px; height:36px; display:grid; place-items:center }
+.glass-app .m07-four-actions { margin-block:0; gap:10px }
+.glass-app .m07-four-actions .daily-action { background:var(--panel); border:var(--edge-border); box-shadow:none; color:var(--ink); min-height:50px; font-weight:550; padding:8px 10px!important }
+.glass-app .m07-four-actions .daily-action svg { color:var(--accent) }
+.glass-app .m07-four-actions .daily-action:first-child { background:var(--action-fill); color:var(--action-ink); border-color:var(--action-edge); box-shadow:var(--action-shadow) }
+.glass-app .m07-four-actions .daily-action:first-child svg { color:inherit }
+.glass-app .m07-performance-card { gap:11px; padding:clamp(12px,1.45vw,20px); border-color:var(--edge); position:relative; overflow:hidden; text-align:left }
+.m07-performance-card .metric-name { font-weight:600; gap:9px }
+.m07-performance-card .symbol,.m07-score-tile .symbol,.m07-rating .symbol,.m07-health-section .symbol {
+  background:color-mix(in srgb,var(--metric-color) 13%,var(--sheet)); border:1px solid color-mix(in srgb,var(--metric-color) 28%,transparent); color:var(--metric-color); border-radius:10px;
+}
+.m07-performance-body { grid-template-columns:minmax(0,1fr) minmax(68px,100px); gap:12px; align-items:center }
+.m07-score-ring { grid-column:2; grid-row:1; max-width:100px; padding:6px; justify-self:end;
+  background:conic-gradient(from -90deg,var(--metric-color) 0 var(--ring-value),color-mix(in srgb,var(--metric-color) 16%,var(--sheet)) var(--ring-value) 100%);
+  box-shadow:0 0 15px color-mix(in srgb,var(--metric-color) 13%,transparent);
+}
+.m07-score-ring[data-performance=none] { background:var(--rule); box-shadow:none }
+.m07-ring-inner { box-shadow:none; background:var(--sheet) }
+.m07-ring-inner strong { font-size:clamp(15px,1.5vw,21px); letter-spacing:-.04em }
+.m07-performance-meta { grid-column:1; grid-row:1; align-content:center }
+.m07-performance-meta strong { font-size:15px; }
+.glass-app .m07-rank-caption { justify-self:start; display:block; border:1px solid color-mix(in srgb,var(--medal,var(--sub)) 40%,transparent); background:color-mix(in srgb,var(--medal,var(--sub)) 8%,var(--sheet)); border-radius:6px; color:var(--medal,var(--sub)); padding:2px 6px; font-weight:600; line-height:1.35; font-size:12px }
+.m07-performance-foot { padding-top:9px; }
+.m07-performance-foot small { display:flex; align-items:center; gap:6px }
+.m07-dashboard-stats .m07-score-grid>div { text-align:left; padding:3px 14px; align-items:start; }
+.m07-dashboard-stats .m07-score-grid>div:first-child { padding-left:0 }
+.m07-dashboard-stats .m07-score-grid>div:last-child { padding-right:0 }
+.m07-dashboard-stats .m07-score-grid strong { font-size:clamp(21px,2.3vw,29px) }
+.m07-saved-scores { grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr)); gap:10px }
+.m07-score-grid .m07-score-tile { background:var(--control-surface); border-color:var(--control-edge); gap:9px; padding:13px; align-content:start; border-radius:12px; }
+.m07-score-label { display:flex; align-items:center; justify-content:space-between; gap:7px; font-size:13px; font-weight:550; min-height:28px }
+.m07-score-label>span:first-child { overflow-wrap:anywhere }
+.m07-score-label .symbol { width:29px; height:29px; flex:none }
+.m07-score-tile strong { font-size:clamp(22px,2.1vw,29px); line-height:1.2 }
+.m07-mini-meter { height:6px; border-radius:10px; background:var(--rule); overflow:hidden }
+.m07-mini-meter span { display:block; height:100%; width:var(--meter); border-radius:inherit; background:var(--metric-color); transform-origin:left; }
+.m07-health-section { padding:0; border:1px solid var(--edge); border-radius:13px; background:var(--control-surface); }
+.m07-health-section>summary { min-height:56px; padding:10px 14px; gap:10px; list-style:none; justify-content:flex-start }
+.m07-health-section>summary::-webkit-details-marker { display:none }
+.m07-health-section>summary::before { content:''; display:none }
+.m07-health-section>summary::after { content:''; width:7px; height:7px; border-right:2px solid var(--metric-color); border-bottom:2px solid var(--metric-color); transform:rotate(45deg); margin-left:4px; margin-right:3px; flex:none; }
+.m07-health-section[open]>summary::after { transform:rotate(225deg) }
+.m07-health-section>summary strong { font-weight:600; font-size:15px }
+.m07-health-section>summary .symbol { flex:none }
+.m07-health-content { border-top:var(--divider); background:var(--panel); padding:12px 14px; border-radius:0 0 13px 13px }
+.m07-rating { padding:10px 0; }
+.m07-rating:last-child { border-bottom:0 }
+.m07-rating-label { flex-wrap:nowrap; align-items:center }
+.m07-rating-label .symbol { flex:none; width:34px; height:34px }
+.m07-rating-copy { display:grid; min-width:0; gap:1px; font-weight:500; line-height:1.3 }
+.glass-app .m07-category-label { font-size:11px; font-weight:550; color:var(--metric-color); }
+.m07-rating-buttons button { background:var(--control-surface); border:1px solid var(--control-edge); color:var(--ink); font-weight:500; min-width:44px; }
+.m07-rating-buttons button:disabled { opacity:.38; }
+.m07-rating-buttons button[aria-pressed=true] { color:var(--metric-color); background:color-mix(in srgb,var(--metric-color) 12%,var(--sheet)); border:2px solid var(--metric-color); font-weight:700; box-shadow:0 0 0 2px color-mix(in srgb,var(--metric-color) 11%,transparent); }
+.m07-rating-buttons button[aria-pressed=true][data-tone=bad] { color:var(--quality-low); border-color:var(--quality-low); background:color-mix(in srgb,var(--quality-low) 9%,var(--sheet)); box-shadow:none }
+.m07-rating-buttons button[aria-pressed=true][data-tone=mid] { color:var(--quality-mid); border-color:var(--quality-mid); background:color-mix(in srgb,var(--quality-mid) 9%,var(--sheet)); box-shadow:none }
+.m07-rating-buttons button[aria-pressed=true]:not([data-tone]) { color:var(--sub); border-color:var(--sub); background:var(--sheet); box-shadow:none }
+.m07-save { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+.m07-save>small { flex-basis:100% }
+.m07-chart svg { background:color-mix(in srgb,var(--sheet) 66%,transparent); border:var(--divider); border-radius:12px; margin-block:12px; }
+.m07-mastery-grid>div { background:var(--control-surface) }
+.m07-mastery-grid strong { color:var(--metric-color,var(--accent)) }
+.glass-app .calendar .dates button[aria-pressed=true] { background:var(--action-fill); color:white }
+.glass-app .calendar .dates button[aria-pressed=true] .achieved { background:#fff }
+.glass-app .calendar .dates button[aria-pressed=true] .missing { border-color:#fff }
+.glass-app .m07-performance-card:focus-visible { outline-offset:2px }
+/* Gentle ambient motion; no perpetual animation over reading content. */
+@keyframes living-meter { from { transform:scaleX(0) } to { transform:scaleX(1) } }
+@keyframes living-edge { 0%,100% { opacity:.44 } 50% { opacity:1 } }
+@keyframes living-confirm { from { opacity:0; transform:translateY(5px) } to { opacity:1; transform:translateY(0) } }
+@media(prefers-reduced-motion:no-preference) {
+  .glass-app .m07-rank-panel::before { animation:living-edge 6s ease-in-out infinite }
+  .m07-mini-meter span { animation:living-meter .7s cubic-bezier(.2,.75,.2,1) both; transition:width .45s ease-out }
+  .m07-score-tile { animation:glass-arrive .38s ease-out backwards }
+  .m07-score-tile:nth-child(3n+2) { animation-delay:40ms }
+  .m07-score-tile:nth-child(3n) { animation-delay:80ms }
+  .m07-health-section>summary::after { transition:transform .22s ease-out }
+  .m07-success { animation:living-confirm .25s ease-out both }
+  .m07-chart svg { animation:living-confirm .42s ease-out both }
+  .glass-app .m07-performance-card,.glass-app .m07-four-actions a { transition:transform .22s,box-shadow .22s,border-color .22s,background-color .22s }
+  @media(hover:hover) {
+    .glass-app .m07-performance-card:hover { transform:translateY(-3px); box-shadow:0 12px 30px var(--shadow),0 0 0 1px color-mix(in srgb,var(--metric-color) 20%,transparent) }
+    .glass-app .m07-four-actions a:hover { transform:translateY(-2px); border-color:var(--accent) }
+    .glass-app .live-refresh:hover svg { transform:rotate(45deg); transition:transform .3s }
+  }
+}
+@media(max-width:1190px) {
+  .m07-performance-body { grid-template-columns:minmax(0,1fr) minmax(58px,82px); gap:8px }
+  .m07-score-ring { max-width:82px }
+  .m07-ring-inner strong { font-size:16px }
+  .m07-performance-meta strong { font-size:14px }
+}
+@media(max-width:1000px) {
+  .glass-app .app-sidebar { background:transparent }
+  .app-frame .nav-item[aria-current=page]::before { display:none }
+}
+@media(max-width:840px) {
+  .glass-app .app-header { border-bottom:0 }
+  .glass-app .page-intro { margin-block:12px 16px }
+  .m07-rank-core { gap:14px }
+  .m07-rank-heading { gap:8px }
+}
+@media(max-width:640px) {
+  .m07-rank-core { grid-template-columns:1fr; gap:10px }
+  .m07-rank-charge { gap:5px }
+  .m07-rank-charge>.m07-xp-chip { justify-self:start }
+  .m07-performance-body { grid-template-columns:minmax(0,1fr); gap:10px; justify-items:start }
+  .m07-score-ring { grid-column:1; grid-row:1; justify-self:center; max-width:87px }
+  .m07-performance-meta { grid-row:2; grid-column:1; }
+  .m07-dashboard-stats .m07-score-grid>div { padding:3px 6px }
+  .m07-dashboard-stats small { font-size:11px }
+  .m07-dashboard-stats .m07-score-grid strong { font-size:clamp(17px,5vw,24px) }
+  .m07-dashboard-stats .m07-icon-label { gap:5px; flex-direction:column; align-items:flex-start }
+  .m07-rating-buttons { display:grid; grid-template-columns:repeat(auto-fit,minmax(44px,1fr)); gap:4px; }
+  .m07-rating-buttons button { min-width:44px; padding:5px 0; }
+  .m07-health-content { padding:10px }
+  .m07-health-section>summary { padding-inline:10px }
+  .m07-saved-scores { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:370px) {
+  .m07-performance-card .metric-name { gap:4px; font-size:12px }
+  .m07-performance-card .symbol { width:25px; height:25px }
+  .m07-performance-card .m07-trophy-small { width:24px; height:27px }
+  .m07-score-tile .symbol { width:25px; height:25px }
+  .m07-health-section>summary small { font-size:11px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .glass-app *,.glass-app *::before,.glass-app *::after { animation:none!important; transition:none!important }
+}
+.glass-app[data-motion=reduce] *::after { animation:none!important; transition:none!important }
+.glass-app[data-motion=reduce] :is(.m07-performance-card,.m07-four-actions a):hover { transform:none }
+@media(prefers-reduced-transparency:reduce) {
+  .glass-app :is(.app-frame,.app-sidebar,.glass-card,.m07-health-content,.m07-rank-panel) { background:var(--sheet)!important }
+}
+@media(forced-colors:active) {
+  .glass-app :is(.m07-mini-meter,.m07-score-ring) { forced-color-adjust:none }
+  .glass-app .m07-score-ring { background:CanvasText }
+  .glass-app .m07-mini-meter { border:1px solid CanvasText; background:Canvas }
+  .glass-app .m07-mini-meter span { background:Highlight }
+  .glass-app .m07-ring-inner { background:Canvas; color:CanvasText }
+}
+
+/* NEON PULSE — luminous hardware accents, not luminous body copy.
+   Light mode uses saturated outlines; dark mode uses stronger emitted light. */
+.glass-app {
+  --neon-primary:#68deff;
+  --neon-secondary:#ad80ff;
+  --neon-sweep-opacity:.25;
+  --neon-halo:32%;
+  --neon-rim:58%;
+  --neon-tint:13%;
+}
+[data-theme=light] .glass-app {
+  --neon-primary:#397ee9;
+  --neon-secondary:#9364d9;
+  --neon-sweep-opacity:.22;
+  --neon-halo:24%;
+  --neon-rim:55%;
+  --neon-tint:8%;
+}
+/* Reveal more ambient colour around the panels without weakening text contrast. */
+.glass-app .app-frame { --shell:color-mix(in srgb,var(--sheet) 28%,transparent) }
+.glass-app .glass-scene .orb { opacity:.94 }
+.glass-app .glass-scene .orb-mist { opacity:.76 }
+.glass-app .m07-rank-panel,.glass-app .m07-reward-hero {
+  background:
+    radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--neon-primary) var(--neon-tint),transparent),transparent 59%),
+    radial-gradient(ellipse at 100% 110%,color-mix(in srgb,var(--neon-secondary) var(--neon-tint),transparent),transparent 62%),
+    var(--panel);
+  border-color:color-mix(in srgb,var(--neon-primary) 38%,var(--edge));
+  box-shadow:0 0 24px color-mix(in srgb,var(--neon-primary) 13%,transparent),var(--card-shadow);
+}
+.glass-app .m07-rank-panel::before {
+  height:2px; left:0; width:100%;
+  background:linear-gradient(90deg,transparent,var(--neon-primary) 22%,var(--neon-secondary) 78%,transparent);
+  box-shadow:0 0 12px color-mix(in srgb,var(--neon-primary) 65%,transparent);
+}
+.glass-app .app-frame .nav-item[aria-current=page] {
+  border-color:color-mix(in srgb,var(--neon-primary) 72%,transparent);
+  box-shadow:0 0 14px color-mix(in srgb,var(--neon-primary) var(--neon-halo),transparent),
+    inset 0 0 12px color-mix(in srgb,var(--neon-primary) 13%,transparent);
+}
+.glass-app .m07-four-actions .daily-action:first-child {
+  border-color:var(--neon-primary);
+  box-shadow:0 0 16px color-mix(in srgb,var(--neon-primary) var(--neon-halo),transparent),var(--action-shadow);
+}
+.glass-app .m07-performance-card {
+  border-color:color-mix(in srgb,var(--metric-color) 27%,var(--edge));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--metric-color) 13%,transparent),var(--card-shadow);
+}
+/* Icons and progress emit their category hue, but the empty track remains subdued. */
+.glass-app :is(.m07-performance-card,.m07-score-tile,.m07-rating,.m07-health-section,.m07-category-card,.m07-mastery-grid) .symbol {
+  background:linear-gradient(145deg,color-mix(in srgb,var(--metric-color) 24%,var(--sheet)),color-mix(in srgb,var(--metric-color) 7%,var(--sheet)));
+  border-color:color-mix(in srgb,var(--metric-color) var(--neon-rim),transparent);
+  box-shadow:inset 0 0 8px color-mix(in srgb,var(--metric-color) 18%,transparent),
+    0 0 12px color-mix(in srgb,var(--metric-color) var(--neon-halo),transparent);
+}
+.glass-app .m07-score-ring:not([data-performance=none]) {
+  box-shadow:0 0 15px color-mix(in srgb,var(--metric-color) var(--neon-halo),transparent),
+    0 0 3px color-mix(in srgb,var(--metric-color) 70%,transparent);
+}
+.glass-app .m07-score-ring[data-performance=none] { box-shadow:none }
+.glass-app .m07-mini-meter { overflow:visible }
+.glass-app .m07-mini-meter span[data-filled=true] { box-shadow:0 0 9px color-mix(in srgb,var(--metric-color) var(--neon-halo),transparent) }
+.glass-app .m07-xp-orbit span[data-charged=true] {
+  background:linear-gradient(90deg,var(--accent) 0,color-mix(in srgb,var(--neon-primary) 75%,var(--accent)) var(--charge),var(--rule) var(--charge));
+  box-shadow:0 0 9px color-mix(in srgb,var(--neon-primary) 38%,transparent);
+}
+.glass-app .m07-trophy:not([data-rank=locked]) {
+  background:linear-gradient(150deg,color-mix(in srgb,var(--medal) 70%,var(--sheet)),color-mix(in srgb,var(--medal) 22%,var(--sheet)) 44%,var(--sheet) 47%,color-mix(in srgb,var(--medal) 42%,var(--sheet)));
+}
+.glass-app .m07-trophy:not([data-rank=locked]) svg {
+  filter:drop-shadow(0 0 4px color-mix(in srgb,var(--medal) 80%,transparent));
+}
+.glass-app .m07-rating-buttons button[aria-pressed=true][data-tone=good] {
+  box-shadow:0 0 12px color-mix(in srgb,var(--metric-color) var(--neon-halo),transparent),
+    inset 0 0 9px color-mix(in srgb,var(--metric-color) 13%,transparent);
+}
+/* Each sweep lives behind the text; it cannot intercept a click. */
+.glass-app :is(.m07-performance-card,.m07-score-tile,.m07-four-actions .daily-action,.m07-reward-hero,.m07-badge-ladder>div,.m07-earned-item,.m07-category-card,.reading,.m07-rank-panel) {
+  position:relative; isolation:isolate; overflow:hidden;
+}
+.glass-app :is(.m07-performance-card,.m07-score-tile,.m07-four-actions .daily-action,.m07-reward-hero,.m07-badge-ladder>div,.m07-earned-item,.m07-category-card,.reading,.m07-rank-panel)::after {
+  content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; z-index:-1;
+  background:linear-gradient(115deg,transparent 30%,color-mix(in srgb,var(--metric-color,var(--neon-primary)) 70%,transparent) 49%,transparent 68%);
+  transform:translateX(-120%);
+}
+/* Real keyframe animations: each plays once per hover, then settles. */
+@keyframes neon-light-sweep {
+  0% { transform:translateX(-120%); opacity:0 }
+  18% { opacity:var(--neon-sweep-opacity) }
+  72% { opacity:var(--neon-sweep-opacity) }
+  100% { transform:translateX(120%); opacity:0 }
+}
+@keyframes neon-icon-energize {
+  0% { transform:scale(1) rotate(0) }
+  38% { transform:scale(1.19) rotate(-8deg) }
+  70% { transform:scale(1.04) rotate(4deg) }
+  100% { transform:scale(1.1) rotate(0) }
+}
+@keyframes neon-medal-turn {
+  0% { transform:perspective(200px) rotateY(0) translateY(0) }
+  35% { transform:perspective(200px) rotateY(28deg) translateY(-3px) }
+  70% { transform:perspective(200px) rotateY(-16deg) translateY(-2px) }
+  100% { transform:perspective(200px) rotateY(0) translateY(-2px) }
+}
+@keyframes neon-ring-orbit {
+  from { transform:rotate(0); opacity:0 }
+  12% { opacity:1 }
+  82% { opacity:1 }
+  to { transform:rotate(360deg); opacity:0 }
+}
+@keyframes neon-charge-wave {
+  0%,100% { filter:brightness(1) }
+  45% { filter:brightness(1.5); transform:skewX(-8deg) scaleY(1.15) }
+}
+@keyframes neon-meter-signal {
+  0%,100% { filter:brightness(1) }
+  50% { filter:brightness(1.45) }
+}
+@keyframes neon-nav-icon {
+  0% { transform:translateX(0) }
+  45% { transform:translateX(3px) scale(1.15) }
+  100% { transform:translateX(1px) }
+}
+@keyframes neon-press {
+  0%,100% { filter:brightness(1) }
+  50% { filter:brightness(1.2) }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .glass-app:not([data-motion=reduce]) :is(.m07-performance-card,.m07-score-tile,.m07-four-actions .daily-action,.m07-reward-hero,.m07-badge-ladder>div,.m07-earned-item,.m07-category-card,.reading) {
+    transition:translate .26s cubic-bezier(.2,.75,.3,1),transform .26s cubic-bezier(.2,.75,.3,1),border-color .25s,box-shadow .25s;
+  }
+  .glass-app:not([data-motion=reduce]) .m07-score-ring::after {
+    /* An exterior orbit marker: never redraw or rotate the measured progress arc. */
+    content:''; position:absolute; inset:-5px; border-radius:50%; pointer-events:none; opacity:0;
+    background:radial-gradient(circle at 50% 1.5px,var(--metric-color) 0 1.7px,transparent 3px);
+    filter:drop-shadow(0 0 3px var(--metric-color));
+  }
+  .glass-app:not([data-motion=reduce]) :is(.m07-four-actions a,.m07-performance-card,.m07-rating-buttons button,.daily-action):not(:disabled):active { animation:neon-press .25s ease-out; }
+  .glass-app:not([data-motion=reduce]) .m07-performance-card:focus-visible::after,
+  .glass-app:not([data-motion=reduce]) .m07-four-actions a:focus-visible::after { animation:neon-light-sweep .85s ease-out; }
+  @media(hover:hover) and (pointer:fine) {
+    .glass-app:not([data-motion=reduce]) :is(.m07-performance-card,.m07-score-tile,.m07-four-actions .daily-action,.m07-badge-ladder>div,.m07-earned-item,.m07-category-card,.reading):hover {
+      transform:none; translate:0 -3px; border-color:color-mix(in srgb,var(--metric-color,var(--neon-primary)) 68%,var(--edge));
+      box-shadow:0 0 19px color-mix(in srgb,var(--metric-color,var(--neon-primary)) var(--neon-halo),transparent),0 12px 25px var(--shadow);
+    }
+    .glass-app:not([data-motion=reduce]) :is(.m07-performance-card,.m07-score-tile,.m07-four-actions .daily-action,.m07-reward-hero,.m07-badge-ladder>div,.m07-earned-item,.m07-category-card,.reading,.m07-rank-panel):hover::after { animation:neon-light-sweep .85s ease-out; }
+    .glass-app:not([data-motion=reduce]) :is(.m07-performance-card,.m07-score-tile,.m07-category-card,.m07-rating):hover .symbol,
+    .glass-app:not([data-motion=reduce]) .m07-four-actions a:hover>svg { animation:neon-icon-energize .52s cubic-bezier(.2,.7,.3,1) both }
+    .glass-app:not([data-motion=reduce]) :is(.m07-performance-card,.m07-badge-ladder>div,.m07-earned-item,.m07-reward-hero,.m07-rank-panel):hover .m07-trophy:not([data-rank=locked]) {
+      animation:neon-medal-turn .78s ease-out both;
+    }
+    .glass-app:not([data-motion=reduce]) .m07-performance-card:hover .m07-score-ring[data-filled=true]::after { animation:neon-ring-orbit .95s linear; }
+    .glass-app:not([data-motion=reduce]) :is(.m07-rank-panel,.m07-reward-hero):hover .m07-xp-orbit span[data-charged=true] {
+      animation:m07-charge-reveal .62s ease-out var(--charge-delay,0ms) both,neon-charge-wave .65s ease-out var(--charge-delay,0ms);
+    }
+    .glass-app:not([data-motion=reduce]) .m07-score-tile:hover .m07-mini-meter span[data-filled=true] {
+      animation:living-meter .7s cubic-bezier(.2,.75,.2,1) both,neon-meter-signal .5s ease-in-out;
+    }
+    .glass-app:not([data-motion=reduce]) .app-frame .nav-item:hover svg { animation:neon-nav-icon .4s ease-out both; }
+    .glass-app:not([data-motion=reduce]) .app-frame .nav-item:hover { border-color:color-mix(in srgb,var(--neon-primary) 55%,transparent); }
+    .glass-app:not([data-motion=reduce]) .m07-rating-buttons button:not(:disabled):hover {
+      border-color:var(--metric-color); transform:translateY(-2px);
+    }
+    .glass-app:not([data-motion=reduce]) .m07-health-section>summary:hover .symbol { animation:neon-icon-energize .52s ease-out both }
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .glass-app :is(.m07-performance-card,.m07-four-actions a,.m07-rating-buttons button):hover { transform:none }
+}
+@media(forced-colors:active) {
+  .glass-app :is(.m07-score-ring,.m07-performance-card,.m07-rank-panel,.m07-reward-hero,.symbol,.m07-mini-meter span,.m07-xp-orbit span) { box-shadow:none }
+  .glass-app :is(.m07-performance-card,.m07-score-ring,.m07-rank-panel,.m07-score-tile)::after { display:none }
+}
+
+/* AURORA GLASS — the colour lives in the scene and in tangible materials.
+   Only dashboard/reward surfaces get more transparent; the form palette stays intact. */
+.glass-app {
+  --aurora-base:linear-gradient(128deg,#071932 0%,#201448 51%,#121b3f 100%);
+  --aurora-cyan:radial-gradient(ellipse at 5% 33%,#1599cf 0%,#1262a4 18%,transparent 47%);
+  --aurora-indigo:radial-gradient(ellipse at 55% 100%,#5142d5 0%,#213997 25%,transparent 66%);
+  --aurora-rose:radial-gradient(ellipse at 98% 13%,#c16e80 0%,#923f80 19%,transparent 49%);
+  --aurora-glass-top:#172743d4;
+  --aurora-glass-bottom:#101b32e0;
+  --aurora-glass:linear-gradient(145deg,var(--aurora-glass-top),var(--aurora-glass-bottom));
+  --aurora-category-tint:10%;
+  --aurora-hero-tint:19%;
+  --aurora-rim:color-mix(in srgb,var(--neon-primary) 46%,transparent);
+  --aurora-shade:#07172c;
+  --aurora-icon-ink:#fff;
+  --aurora-icon-mix:43%;
+  --aurora-ring-core:#0c1830;
+  --aurora-metal-ink:#fff2df;
+  --aurora-metal-face-dark:#111a30;
+  --aurora-metal-face-mid:58%;
+  --aurora-title-start:#f9fcff;
+  --aurora-title-end:#a9eaff;
+}
+[data-theme=light] .glass-app {
+  --aurora-base:linear-gradient(130deg,#d4e8ff,#e2d9ff 55%,#d3efff);
+  --aurora-cyan:radial-gradient(ellipse at 0% 22%,#70d9f4 0%,#95ddfa 20%,transparent 48%);
+  --aurora-indigo:radial-gradient(ellipse at 51% 100%,#9c91fb 0%,#b2bafa 23%,transparent 67%);
+  --aurora-rose:radial-gradient(ellipse at 99% 10%,#ffb794 0%,#f5b0d5 22%,transparent 49%);
+  --aurora-glass-top:#fcfdffe0;
+  --aurora-glass-bottom:#f1f5ffd9;
+  --aurora-category-tint:6%;
+  --aurora-hero-tint:11%;
+  --aurora-rim:color-mix(in srgb,var(--neon-primary) 40%,transparent);
+  --aurora-shade:#14304f;
+  --aurora-icon-ink:#fff;
+  --aurora-icon-mix:88%;
+  --aurora-ring-core:#f9fcff;
+  --aurora-metal-ink:#263249;
+  --aurora-metal-face-dark:#dce4ef;
+  --aurora-metal-face-mid:23%;
+  --aurora-title-start:#192d50;
+  --aurora-title-end:#215bc2;
+}
+/* Atmospheric colour is visible across the viewport, not just around the corners. */
+.glass-app:not(.entry-screen) .glass-scene {
+  background:var(--aurora-cyan),var(--aurora-rose),var(--aurora-indigo),var(--aurora-base);
+}
+.glass-app:not(.entry-screen) .glass-scene .orb-blue { opacity:.58; }
+.glass-app:not(.entry-screen) .glass-scene .orb-coral { opacity:.52; }
+.glass-app:not(.entry-screen) .glass-scene .orb-violet { opacity:.48; }
+.glass-app:not(.entry-screen) .glass-scene .orb-mist { opacity:.48; }
+.glass-app:not(.entry-screen) .app-frame { background:transparent }
+.glass-app .app-sidebar {
+  background:linear-gradient(175deg,color-mix(in srgb,var(--sheet) 85%,var(--neon-primary)),color-mix(in srgb,var(--sheet) 86%,transparent) 40%,color-mix(in srgb,var(--sheet) 86%,var(--neon-secondary)));
+  border-right:1px solid var(--aurora-rim);
+  box-shadow:inset -1px 0 0 color-mix(in srgb,var(--neon-primary) 10%,transparent);
+}
+.glass-app .app-frame .nav-item[aria-current=page] {
+  background:linear-gradient(112deg,color-mix(in srgb,var(--neon-primary) 20%,var(--sheet)),color-mix(in srgb,var(--neon-secondary) 10%,var(--sheet)));
+}
+.glass-app .app-header { border-bottom-color:var(--aurora-rim); }
+.glass-app .app-header>.section-title { color:var(--ink); background:var(--aurora-glass); border:1px solid var(--aurora-rim); padding:6px 13px; border-radius:10px; font-weight:600; }
+.glass-app .page-intro { background:var(--aurora-glass); border:1px solid var(--aurora-rim); border-radius:var(--card-radius); padding:12px 16px; }
+.glass-app :is(.performance,.m07-reward-page section[aria-labelledby])>.row { background:var(--aurora-glass); border:1px solid var(--aurora-rim); border-radius:12px; padding:8px 13px; }
+.glass-app .m07-reward-note { background:var(--aurora-glass); padding:8px 12px; border-radius:8px; }
+.glass-app .m07-reward-link { background:var(--aurora-glass); padding:8px 12px; border:1px solid var(--aurora-rim); border-radius:10px; }
+.glass-app .header-controls .round-control:not(.avatar) { border-color:var(--aurora-rim); }
+.glass-app .m07-rank-panel,.glass-app .m07-reward-hero {
+  background:
+    radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--neon-primary) var(--aurora-hero-tint),transparent),transparent 60%),
+    radial-gradient(ellipse at 100% 10%,color-mix(in srgb,var(--neon-secondary) var(--aurora-hero-tint),transparent),transparent 62%),
+    var(--aurora-glass);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border-color:var(--aurora-rim);
+  box-shadow:0 16px 44px color-mix(in srgb,var(--aurora-shade) 29%,transparent),inset 0 1px 0 color-mix(in srgb,var(--neon-primary) 38%,transparent);
+}
+.glass-app .m07-rank-intro h1 {
+  color:var(--aurora-title-start); font-size:clamp(24px,2.75vw,39px); font-weight:700;
+  background:linear-gradient(104deg,var(--aurora-title-start) 5%,var(--aurora-title-end) 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+}
+.glass-app .m07-rank-heading h2,.glass-app .m07-reward-hero-main h2 { font-weight:700; letter-spacing:-.03em }
+.glass-app .m07-rank-intro { border-bottom-color:color-mix(in srgb,var(--neon-primary) 24%,transparent) }
+.glass-app .m07-inline-affirmation {
+  background:linear-gradient(100deg,color-mix(in srgb,var(--purple) 10%,var(--sheet)),color-mix(in srgb,var(--accent) 4%,var(--sheet)));
+  border-color:color-mix(in srgb,var(--purple) 44%,transparent);
+}
+.glass-app .m07-four-actions .daily-action {
+  background:var(--aurora-glass); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  border-color:var(--aurora-rim); box-shadow:inset 0 1px 0 color-mix(in srgb,var(--neon-primary) 12%,transparent),0 4px 16px var(--shadow);
+  font-weight:600;
+}
+.glass-app .m07-four-actions .daily-action:first-child {
+  background:linear-gradient(112deg,#0765bd 0%,#3157d3 58%,#5548b9 100%);
+  border-color:#78dcff; box-shadow:0 0 23px color-mix(in srgb,var(--neon-primary) 45%,transparent),inset 0 1px 0 #ffffff55;
+}
+/* A thin luminous edge and a small, colour-tinted reflection: no solid rainbow tiles. */
+.glass-app .m07-performance-card {
+  background:
+    linear-gradient(125deg,color-mix(in srgb,var(--metric-color) var(--aurora-category-tint),transparent),transparent 53%),
+    var(--aurora-glass);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  border-color:color-mix(in srgb,var(--metric-color) 48%,var(--edge));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--metric-color) 28%,transparent),
+    0 8px 26px color-mix(in srgb,var(--aurora-shade) 23%,transparent);
+}
+.glass-app .m07-performance-card::before {
+  content:''; position:absolute; top:0; left:9%; width:60%; height:2px; border-radius:10px;
+  background:linear-gradient(90deg,var(--metric-color),color-mix(in srgb,var(--metric-color) 40%,transparent),transparent);
+  box-shadow:0 0 12px color-mix(in srgb,var(--metric-color) 52%,transparent); pointer-events:none;
+}
+.glass-app .m07-performance-card .metric-name { font-size:clamp(14px,1.25vw,17px); font-weight:650 }
+.glass-app .m07-performance-card .m07-performance-meta strong { font-weight:600; letter-spacing:-.01em }
+.glass-app .m07-rank-caption { background:var(--sheet); }
+.glass-app .m07-performance-card .symbol,
+.glass-app :is(.m07-category-card,.m07-mastery-grid,.m07-score-tile) .symbol {
+  color:var(--aurora-icon-ink);
+  background:linear-gradient(145deg,
+    color-mix(in srgb,var(--metric-color) var(--aurora-icon-mix),#142544),
+    color-mix(in srgb,var(--metric-color) 29%,#121b3c));
+  border-color:color-mix(in srgb,var(--metric-color) 85%,white);
+  box-shadow:inset 0 1px 0 #ffffff65,inset 0 -4px 9px #08152d33,0 2px 13px color-mix(in srgb,var(--metric-color) 43%,transparent);
+}
+.glass-app .m07-performance-card .symbol { width:39px; height:39px; border-radius:12px }
+.glass-app .m07-performance-card .symbol svg { filter:drop-shadow(0 1px 2px #07172c99) }
+/* Gradient is clipped to the exact measured angle. Zero and missing remain empty. */
+.glass-app .m07-score-ring[data-filled=true] {
+  padding:7px;
+  background:conic-gradient(from -90deg,
+    color-mix(in srgb,var(--metric-color) 65%,var(--aurora-shade)) 0%,
+    var(--metric-color) calc(var(--ring-value) * .58),
+    color-mix(in srgb,var(--metric-color) 73%,white) var(--ring-value),
+    color-mix(in srgb,var(--metric-color) 14%,var(--aurora-ring-core)) var(--ring-value) 100%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--metric-color) 23%,transparent),
+    0 0 18px color-mix(in srgb,var(--metric-color) 44%,transparent);
+}
+.glass-app .m07-score-ring[data-filled=false] { background:var(--rule); box-shadow:none; }
+.glass-app .m07-ring-inner {
+  background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--metric-color) 8%,var(--aurora-ring-core)),var(--aurora-ring-core) 68%);
+  box-shadow:inset 0 1px 4px color-mix(in srgb,var(--aurora-shade) 22%,transparent);
+}
+.glass-app .m07-score-ring[data-performance=none] .m07-ring-inner { background:var(--aurora-ring-core) }
+.glass-app .m07-ring-inner strong { font-weight:720; letter-spacing:-.035em; }
+.glass-app .m07-xp-orbit { height:11px; }
+.glass-app .m07-xp-orbit span[data-charged=true] {
+  background:
+    linear-gradient(180deg,#ffffff60 0%,transparent 55%,#00000022 100%) left top/var(--charge) 100% no-repeat,
+    linear-gradient(90deg,var(--accent) var(--charge),var(--rule) var(--charge));
+  box-shadow:0 0 12px color-mix(in srgb,var(--neon-primary) 50%,transparent);
+}
+.glass-app .m07-trophy:not([data-rank=locked]) {
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--medal) 45%,white) 0%,var(--medal) 30%,
+    color-mix(in srgb,var(--medal) 42%,#141b32) 52%,
+    color-mix(in srgb,var(--medal) 60%,white) 77%,var(--medal) 100%);
+  color:var(--aurora-metal-ink);
+}
+.glass-app .m07-trophy:not([data-rank=locked])::before {
+  inset:3px;
+  background:
+    linear-gradient(145deg,#ffffff3a 0%,transparent 32%,#00000012 53%,#ffffff29 100%),
+    linear-gradient(135deg,color-mix(in srgb,var(--medal) var(--aurora-metal-face-mid),var(--aurora-metal-face-dark)),var(--aurora-metal-face-dark));
+  box-shadow:inset 0 1px 0 #ffffff70;
+}
+.glass-app .m07-trophy:not([data-rank=locked]) svg {
+  filter:drop-shadow(0 1px 1px #07152e70);
+  stroke-width:1.9;
+}
+.glass-app .m07-reward-hero .m07-trophy-hero { width:100px; height:112px }
+.glass-app .m07-dashboard-stats {
+  background:var(--aurora-glass); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  border-color:var(--aurora-rim);
+}
+.glass-app .m07-dashboard-stats .m07-score-grid>div { gap:8px; }
+.glass-app .m07-dashboard-stats .m07-icon-label svg {
+  padding:5px; width:29px; height:29px; border-radius:8px;
+  background:color-mix(in srgb,var(--metric-color) 15%,var(--sheet));
+  border:1px solid color-mix(in srgb,var(--metric-color) 42%,transparent);
+}
+.glass-app .m07-dashboard-stats .m07-score-grid strong { font-weight:700 }
+.glass-app .m07-reward-page .m07-badge-ladder>div,.glass-app .m07-reward-page .m07-earned-item {
+  background:linear-gradient(160deg,color-mix(in srgb,var(--neon-primary) 8%,var(--sheet)),var(--sheet)); border-color:var(--aurora-rim);
+}
+/* Existing form surface, typography, selected ratings and scoring colours unchanged. */
+@media(hover:hover) {
+  .glass-app .m07-performance-card:hover {
+    background:linear-gradient(125deg,color-mix(in srgb,var(--metric-color) calc(var(--aurora-category-tint) + 4%),transparent),transparent 58%),var(--aurora-glass);
+  }
+}
+@media(max-width:1000px) {
+  .glass-app .app-sidebar { background:transparent; border-right:0; box-shadow:none }
+}
+@media(max-width:840px) {
+  .glass-app:not(.entry-screen) .glass-scene::after {
+    background:color-mix(in srgb,var(--sheet) 17%,transparent); backdrop-filter:none; -webkit-backdrop-filter:none;
+  }
+  .glass-app .app-header { border-bottom:0 }
+  .glass-app :is(.m07-rank-panel,.m07-reward-hero,.m07-performance-card,.m07-four-actions .daily-action,.m07-dashboard-stats) { backdrop-filter:none; -webkit-backdrop-filter:none; }
+}
+@media(max-width:510px) {
+  .glass-app .m07-performance-card .symbol { width:32px; height:32px; border-radius:9px; }
+  .glass-app .m07-performance-card .metric-name { font-size:13px }
+  .glass-app .m07-rank-intro h1 { font-size:clamp(22px,5.8vw,28px) }
+  .glass-app .m07-dashboard-stats .m07-icon-label svg { width:25px; height:25px; padding:4px; }
+  .glass-app .m07-reward-hero .m07-trophy-hero { width:76px; height:84px; }
+}
+@media(max-width:370px) {
+  .glass-app .m07-performance-card .symbol { width:26px; height:26px; }
+  .glass-app .m07-performance-card .metric-name { font-size:12px }
+}
+@media(prefers-reduced-transparency:reduce) {
+  .glass-app:not(.entry-screen) .glass-scene { background:var(--sheet)!important }
+  .glass-app :is(.m07-rank-panel,.m07-reward-hero,.m07-performance-card,.m07-four-actions .daily-action:not(:first-child),.m07-dashboard-stats) {
+    background:var(--sheet)!important; backdrop-filter:none; -webkit-backdrop-filter:none;
+  }
+}
+@media(forced-colors:active) {
+  .glass-app .m07-rank-intro h1 { background:none; color:CanvasText; -webkit-text-fill-color:CanvasText; }
+  .glass-app .m07-performance-card::before { display:none }
+  .glass-app .m07-score-ring { background:CanvasText!important; box-shadow:none!important; }
+  .glass-app .m07-ring-inner { background:Canvas!important; color:CanvasText!important; }
+  .glass-app .m07-xp-orbit span[data-charged=true] { background:Highlight; box-shadow:none }
+}
+
+/* ECLIPSE — separate legible score inks from the luminous instrument palette. */
+.glass-app {
+  --lumen-green:#29e8ae; --lumen-purple:#b18aff; --lumen-gold:#ffc35a;
+  --lumen-pink:#fb74b8; --lumen-accent:#48c9ff; --lumen-brown:#e7a16a;
+  --lumen-execution:#ffad61;
+  --aurora-glass-top:#21334cba; --aurora-glass-bottom:#121e35d4;
+  --aurora-category-tint:4%;
+  --eclipse-rim:#b9e8ff48;
+  --eclipse-track:#a9c8f22f;
+  --eclipse-ring-core:#14223be8;
+  --eclipse-glow:#000b2550;
+}
+[data-theme=light] .glass-app {
+  --lumen-green:#08c98a; --lumen-purple:#9765ff; --lumen-gold:#ffb624;
+  --lumen-pink:#f45caa; --lumen-accent:#168dfb; --lumen-brown:#ce8050;
+  --lumen-execution:#fa983c;
+  --aurora-base:linear-gradient(132deg,#edf8ff,#f8f5ff 53%,#e9f1ff);
+  --aurora-cyan:radial-gradient(ellipse at 0% 35%,#73d9f8,transparent 54%);
+  --aurora-indigo:radial-gradient(ellipse at 68% 100%,#b5a1ff,transparent 59%);
+  --aurora-rose:radial-gradient(ellipse at 100% 9%,#ffc5a7,#f6c3df 17%,transparent 45%);
+  --aurora-glass-top:#ffffffb8; --aurora-glass-bottom:#f6faff87;
+  --aurora-category-tint:3%;
+  --eclipse-rim:#ffffffdf;
+  --eclipse-track:#6075a227;
+  --eclipse-ring-core:#f7fbfff5;
+  --eclipse-glow:#39598524;
+}
+/* A signature midnight-blue cockpit even in the light workspace. */
+.glass-app .m07-rank-panel {
+  --ink:#f5faff; --sub:#d4e4ff; --accent:#85ddff; --purple:#e8d3ff;
+  --gold:#ffe09a; --rule:#d2e9ff38; --sheet:#152b58;
+  --aurora-title-start:#fff; --aurora-title-end:#83e9ff;
+  color:var(--ink);
+  background:
+    radial-gradient(ellipse at 0% 0%,#1386b987,transparent 63%),
+    radial-gradient(ellipse at 100% 90%,#7966dd85,transparent 65%),
+    linear-gradient(118deg,#122f59,#172347 54%,#35245c);
+  border:1px solid #81d7ff99;
+  box-shadow:0 16px 34px #183d7535,inset 0 1px 0 #c6efff80;
+}
+.glass-app .m07-rank-panel .m07-rank-intro h1 { font-size:clamp(22px,2.5vw,36px); }
+.glass-app .m07-rank-panel .m07-rank-intro h1:focus { outline:none; }
+.glass-app .m07-rank-panel :is(.m07-rank-heading h2,.m07-rank-intro time) { color:var(--ink); }
+.glass-app .m07-rank-panel :is(.m07-rank-heading small,.m07-xp-wrap small,.m07-xp-chip small) { color:var(--sub); }
+.glass-app .m07-rank-panel .m07-inline-affirmation {
+  color:#e6d6ff; background:#d4e4ff12; border-color:#c7c6ff4d;
+}
+.glass-app .m07-rank-panel .m07-inline-affirmation button { color:#e6d6ff; }
+.glass-app .m07-rank-panel .m07-xp-orbit span[data-charged=true] {
+  background:linear-gradient(180deg,#ffffff66,transparent) 0 0/var(--charge) 100% no-repeat,
+    linear-gradient(90deg,#36a7ff 0,#69e9ee var(--charge),var(--rule) var(--charge));
+  box-shadow:0 0 13px #45d8ff92;
+}
+.glass-app .app-header>.section-title,
+.glass-app :is(.performance,.m07-reward-page section[aria-labelledby])>.row {
+  background:transparent; border:0; padding-inline:0;
+}
+.glass-app .m07-performance-card {
+  border:1px solid var(--eclipse-rim);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--metric-lumen,var(--metric-color)) 5%,transparent),transparent 55%),var(--aurora-glass);
+  box-shadow:0 7px 25px var(--eclipse-glow),inset 0 1px 0 #ffffff56;
+}
+.glass-app .m07-performance-card::before {
+  background:linear-gradient(90deg,var(--metric-lumen,var(--metric-color)),transparent);
+  width:46%; left:0; height:2px; opacity:.8;
+  box-shadow:0 0 10px var(--metric-lumen,var(--metric-color));
+}
+.glass-app .m07-performance-card .symbol {
+  color:#fff;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--metric-lumen) 90%,white),color-mix(in srgb,var(--metric-lumen) 62%,#263158));
+  border:1px solid #ffffffb8;
+  box-shadow:inset 0 1px 0 #ffffffaa,0 3px 11px color-mix(in srgb,var(--metric-lumen) 55%,transparent);
+}
+.glass-app .m07-performance-card .symbol svg { filter:drop-shadow(0 1px 2px #102342bb); }
+.glass-app .m07-performance-card .m07-score-ring[data-filled=true] {
+  padding:8px;
+  background:conic-gradient(from -90deg,
+    var(--metric-lumen) 0%,color-mix(in srgb,var(--metric-lumen) 65%,white) calc(var(--ring-value) * .56),
+    var(--metric-lumen) var(--ring-value),var(--eclipse-track) var(--ring-value) 100%);
+  box-shadow:0 0 15px color-mix(in srgb,var(--metric-lumen) 36%,transparent);
+}
+.glass-app .m07-performance-card .m07-ring-inner { background:var(--eclipse-ring-core); box-shadow:none; }
+.glass-app .m07-performance-card .m07-rank-caption { border-color:transparent; background:transparent; padding-inline:0; }
+.glass-app .m07-trophy[data-rank=bronze] { --metal-hi:#fff0c6; --metal-mid:#e9a26c; --metal-lo:#9c4f24; --metal-ink:#593012; }
+.glass-app .m07-trophy[data-rank=silver] { --metal-hi:#ffffff; --metal-mid:#c6d7e8; --metal-lo:#70829b; --metal-ink:#344963; }
+.glass-app .m07-trophy[data-rank=gold] { --metal-hi:#fff6ae; --metal-mid:#ffc64f; --metal-lo:#b37513; --metal-ink:#5c3906; }
+.glass-app .m07-trophy[data-rank=platinum] { --metal-hi:#dbfff9; --metal-mid:#73e4c8; --metal-lo:#238d91; --metal-ink:#164b48; }
+.glass-app .m07-trophy[data-rank=diamond] { --metal-hi:#e6faff; --metal-mid:#83d5ff; --metal-lo:#337cb7; --metal-ink:#173c6b; }
+.glass-app .m07-trophy[data-rank=master] { --metal-hi:#f9edff; --metal-mid:#c7a3ff; --metal-lo:#8050bd; --metal-ink:#392364; }
+.glass-app .m07-trophy[data-rank=eclipse] { --metal-hi:#d2ffff; --metal-mid:#88afef; --metal-lo:#5b4dbe; --metal-ink:#24356e; }
+.glass-app .m07-trophy:not([data-rank=locked]) {
+  background:linear-gradient(145deg,var(--metal-hi),var(--metal-lo) 48%,var(--metal-hi) 68%,var(--metal-mid));
+  color:var(--metal-ink);
+}
+.glass-app .m07-trophy:not([data-rank=locked])::before {
+  background:linear-gradient(145deg,var(--metal-hi),var(--metal-mid) 52%,var(--metal-lo) 100%);
+}
+@media(hover:hover) {
+  .glass-app .m07-performance-card:hover {
+    background:linear-gradient(135deg,color-mix(in srgb,var(--metric-lumen,var(--metric-color)) 11%,transparent),transparent 60%),var(--aurora-glass);
+    box-shadow:0 9px 26px color-mix(in srgb,var(--metric-lumen,var(--metric-color)) 25%,var(--eclipse-glow));
+  }
+}
+@media(max-width:510px) {
+  .glass-app .m07-rank-panel .m07-rank-intro h1 { font-size:clamp(22px,5.8vw,28px); }
+  .glass-app .m07-performance-card .m07-score-ring[data-filled=true] { padding:6px; }
+}
+@media(prefers-reduced-transparency:reduce) {
+  .glass-app .m07-rank-panel { background:#172b50!important; }
+  .glass-app .m07-performance-card { background:var(--sheet)!important; }
+}
+@media(forced-colors:active) {
+  .glass-app .m07-rank-panel { background:Canvas!important; color:CanvasText; --ink:CanvasText; --sub:CanvasText; }
+  .glass-app .m07-rank-panel .m07-inline-affirmation { color:CanvasText; }
+  .glass-app .m07-performance-card .symbol { background:Canvas; color:CanvasText; }
+}

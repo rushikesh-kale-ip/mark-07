@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import Icon from '../common/Icon'
 import GlassCard from '../common/GlassCard'
 import Modal from '../common/Modal'
 import { api, keyOf, nameOf } from '../../services/mark07Api'
@@ -48,7 +49,7 @@ export default function Tasks({ today, onChange, dateMismatch }) {
       {filterDate && <Link to="/tasks">All active tasks ↗</Link>}
       <Status {...mutation} />
       {tasks.filter(t => !filterDate || t.Due_Date__c === filterDate).sort((a,b) => (a.Priority__c || '').localeCompare(b.Priority__c || '') || (a.Due_Date__c || '9999').localeCompare(b.Due_Date__c || '9999')).map(t => <div className="m07-list-row" key={keyOf(t)}>
-        <div className="row"><h3>{nameOf(t)}</h3><small>{t.Priority__c} · {t.Status__c}</small></div>
+        <div className="row"><h3 className="m07-icon-label"><Icon name="tasks"/>{nameOf(t)}</h3><small className="m07-priority" data-priority={t.Priority__c}>{t.Priority__c} · {t.Status__c}</small></div>
         <small>{t.Due_Date__c ? 'Due ' + formatDate(t.Due_Date__c) : 'No due date'}</small>
         {t.Details__c && <p>{t.Details__c}</p>}{t.Obstacle__c && <p>Difficulty · {t.Obstacle__c}</p>}
         <Actions><button disabled={mutation.busy||dateMismatch} onClick={() => setConfirm({ row:t, complete:true })}>Complete</button>

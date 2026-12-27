@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import Icon from '../common/Icon'
 import GlassCard from '../common/GlassCard'
 import { api } from '../../services/mark07Api'
 import { useMutation } from '../../hooks/useRemote'
@@ -34,9 +35,9 @@ export default function Backup({onChange}) {
       setChunk(data)
     }catch(error){setFileError(error.message)}
   }
-  return <div className="m07-page"><GlassCard><h2>Export MARK 07 data</h2><p>Download a private JSON backup of all profile-scoped Salesforce entities, including the recorded score snapshots.</p>
+  return <div className="m07-page"><GlassCard><h2 className="m07-icon-label"><Icon name="save"/>Export MARK 07 data</h2><p>Download a private JSON backup of all profile-scoped Salesforce entities, including the recorded score snapshots.</p>
     <button className="daily-action" disabled={mutation.busy} onClick={exportData}>Export all data</button><small role="status">{progress}</small><Status {...mutation}/></GlassCard>
-    <GlassCard><h2>Non-destructive restore</h2><p>Full exported files are for backup. A restore uses individual chunks with version, profileKey, entity and records. Only source data can be restored; progression is recalculated. Do not purge existing records.</p>
+    <GlassCard><h2 className="m07-icon-label"><Icon name="refresh"/>Non-destructive restore</h2><p>Full exported files are for backup. A restore uses individual chunks with version, profileKey, entity and records. Only source data can be restored; progression is recalculated. Do not purge existing records.</p>
       <label>Choose JSON restore chunk<input type="file" accept=".json,application/json" disabled={mutation.busy} onChange={selectFile}/></label>
       {fileError&&<p role="alert">{fileError}</p>}
       {chunk&&<p>{chunk.entity} · {chunk.records.length} records</p>}

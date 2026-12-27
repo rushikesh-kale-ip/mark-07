@@ -28,6 +28,7 @@ import './eclipse-login.css'
 import './styles/tracking.css'
 import './styles/live.css'
 import './styles/integration.css'
+import './styles/living.css'
 import { HashRouter, Routes, Route, Navigate, useLocation } from "react-router"
 import { login, handleCallback } from "./services/authService"
 

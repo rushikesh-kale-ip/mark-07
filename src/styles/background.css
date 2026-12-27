@@ -12,44 +12,45 @@
   border-radius: 50%;
   box-shadow: var(--orb-shadow);
   animation: glass-drift var(--drift-time) ease-in-out alternate infinite;
+  opacity: .82;
 }
 
 .orb-blue {
-  width: 51vw;
-  height: 51vw;
-  left: -15vw;
-  bottom: -27vw;
+  width: 72vw;
+  height: 72vw;
+  left: -24vw;
+  bottom: -35vw;
   background: var(--orb-blue);
 }
 .glass-scene .orb-coral {
-  width: 32vw;
-  height: 32vw;
-  right: -11vw;
-  top: -9vw;
+  width: 58vw;
+  height: 58vw;
+  right: -22vw;
+  top: -25vw;
   background: var(--orb-coral);
   animation-delay: -5s;
 }
 .glass-scene .orb-violet {
-  width: 32vw;
-  height: 32vw;
-  right: 9vw;
-  bottom: -16vw;
+  width: 60vw;
+  height: 60vw;
+  right: -12vw;
+  bottom: -37vw;
   background: var(--orb-violet);
   animation-delay: -12s;
 }
 .glass-scene .orb-mist {
-  width: 21vw;
-  height: 21vw;
-  left: 12vw;
-  top: 0;
+  width: 50vw;
+  height: 50vw;
+  left: -16vw;
+  top: -22vw;
   background: var(--orb-mist);
   animation-delay: -6s;
-  filter: blur(30px);
+  filter: none;
   opacity: .6;
 }
 
 @keyframes glass-drift {
-  to { transform: translate(4%, 8%) scale(1.09) }
+  to { transform: translate(9%, 11%) scale(1.13) }
 }
 
 /* The reference moves the frost to the viewport on small screens. */

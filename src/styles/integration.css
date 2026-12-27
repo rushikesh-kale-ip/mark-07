@@ -45,7 +45,7 @@
   .m07-page :is(input,select,textarea) { font-size:16px }
 }
 /* Refined tracking UI. Color is presentation only, not a second XP engine. */
-.glass-app { --brown:#ba926e; --tracking-bad:#ff8d9b; --tracking-mid:#ffc283 }
+.glass-app { --brown:#e2b58e; --tracking-bad:#ff8d9b; --tracking-mid:#ffc283 }
 [data-theme=light] .glass-app { --brown:#85532e; --tracking-bad:#b32645; --tracking-mid:#a75b00 }
 .m07-four-actions { grid-template-columns:repeat(4,minmax(0,1fr)); margin-block:var(--gap-md) }
 .m07-four-actions a { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; color:var(--accent) }
@@ -74,11 +74,11 @@
 /* MARK 07 performance instruments and trophy cabinet. No category fill at rest. */
 .glass-app {
   --perf-excellent:#47d7a1; --perf-strong:#a4de76; --perf-moderate:#f2cf6c; --perf-attention:#ffa36e; --perf-low:#ff8d9b;
-  --medal-bronze:#c58b65; --medal-silver:#a7b6d1; --medal-gold:#f3c85f; --medal-platinum:#73d2c1; --medal-diamond:#7ed8ff; --medal-master:#c5a3ff; --medal-eclipse:#a7b7ff;
+  --medal-bronze:#e7b18b; --medal-silver:#a7b6d1; --medal-gold:#f3c85f; --medal-platinum:#73d2c1; --medal-diamond:#7ed8ff; --medal-master:#c5a3ff; --medal-eclipse:#a7b7ff;
 }
 [data-theme=light] .glass-app {
-  --perf-excellent:#007a53; --perf-strong:#4e771d; --perf-moderate:#946700; --perf-attention:#b74b13; --perf-low:#b92c4d;
-  --medal-bronze:#996247; --medal-silver:#65768f; --medal-gold:#9b7109; --medal-platinum:#247e72; --medal-diamond:#176a96; --medal-master:#7445b9; --medal-eclipse:#3b55a8;
+  --perf-excellent:#006c49; --perf-strong:#426619; --perf-moderate:#805900; --perf-attention:#a13f0e; --perf-low:#b92c4d;
+  --medal-bronze:#825039; --medal-silver:#4e617c; --medal-gold:#805c03; --medal-platinum:#1b6b60; --medal-diamond:#176a96; --medal-master:#7445b9; --medal-eclipse:#3b55a8;
 }
 [data-performance=excellent]{--performance-color:var(--perf-excellent)}
 [data-performance=strong]{--performance-color:var(--perf-strong)}

@@ -1,4 +1,5 @@
 import React from 'react'
+import {metricStyle,scoreVisual} from '../common/visualLanguage'
 import GlassCard from '../common/GlassCard'
 import Icon from '../common/Icon'
 import {api,keyOf} from '../../services/mark07Api'
@@ -22,7 +23,7 @@ export default function Rewards({dashboard}){
     {history.loading&&<small role="status">Loading history…</small>}{history.error&&<Status error={history.error}/>} {!!history.data?.errors.length&&<p role="alert">Some history could not be loaded. Unavailable categories remain unranked.</p>}
     <div className="metrics m07-dashboard-metrics">{categories.map(category=><PerformanceCard key={category.id} category={category} summary={history.summary(category.id)} progress={progress(category.key)}/>)}</div></section>
     <GlassCard><h2>Badge ladder</h2><div className="m07-badge-ladder">{tiers.map(t=><div key={t.name}><Trophy rank={t.name} size="large"/><strong>{t.name}</strong><small>{t.min}%+</small></div>)}</div></GlassCard>
-    <GlassCard><h2>Lifetime mastery</h2><div className="m07-mastery-grid">{dashboard?.characterDevelopment?.map(p=><div key={p.key}><span>{categoryNames[p.key]||p.key}</span><strong>{number(p.xp,' XP')}</strong><small>Level {p.level??'—'} · {p.mastery||'Unrated'}</small></div>)}</div>{!dashboard?.characterDevelopment?.length&&<p>No category progression available.</p>}</GlassCard>
+    <GlassCard><h2>Lifetime mastery</h2><div className="m07-mastery-grid">{dashboard?.characterDevelopment?.map(p=><div key={p.key} style={metricStyle(p.key)}><span className="m07-icon-label"><span className="symbol"><Icon name={scoreVisual(p.key).icon}/></span>{categoryNames[p.key]||p.key}</span><strong>{number(p.xp,' XP')}</strong><small>Level {p.level??'—'} · {p.mastery||'Unrated'}</small></div>)}</div>{!dashboard?.characterDevelopment?.length&&<p>No category progression available.</p>}</GlassCard>
     <Remote resource={earned}>{items=><GlassCard><div className="row"><h2>Unlocked achievements</h2><small>{items.length} earned</small></div>{items.length?<div className="m07-earned-grid">{[...items].sort((a,b)=>String(b.Unlocked_At__c||'').localeCompare(String(a.Unlocked_At__c||''))).map(a=><div className="m07-earned-item" key={keyOf(a)}><Trophy rank="Gold" size="large"/><div><strong>{achievementName(a)}</strong><small>{formatDate(a.Unlocked_At__c)}{a.Reward_XP__c>0?' · '+number(a.Reward_XP__c,' bonus XP'):''}</small></div></div>)}</div>:<p>Permanent Salesforce achievements will appear here when earned.</p>}</GlassCard>}</Remote>
   </div>
 }

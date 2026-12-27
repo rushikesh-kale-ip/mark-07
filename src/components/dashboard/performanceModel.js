@@ -1,3 +1,5 @@
+import {scoreVisual} from '../common/visualLanguage.js'
+
 // Display-only performance tiers. Salesforce remains authoritative for lifetime XP and rewards.
 export const tiers = [
   {name:'Bronze', min:0, tone:'bronze'}, {name:'Silver', min:40, tone:'silver'},
@@ -6,14 +8,14 @@ export const tiers = [
   {name:'Eclipse', min:98, tone:'eclipse'}
 ]
 export const categories = [
-  {id:'health',label:'Health',color:'green',icon:'health',key:'HEALTH',titles:['Healing','Health Builder','Healer','Health Guardian','Health Champion']},
-  {id:'mental',label:'Mental',color:'purple',icon:'moon',key:'MENTAL',titles:['Rebuilding','Recovery Focus','Steady Mind','Mind Guardian','Mind Master']},
-  {id:'happiness',label:'Happiness',color:'gold',icon:'happiness',titles:['Low Period','Finding Balance','Growing Joy','Joyful','Radiant']},
-  {id:'creativity',label:'Creativity',color:'pink',icon:'creativity',key:'CREATIVITY',titles:['Untapped','Explorer','Creator','Innovator','Visionary']},
-  {id:'control',label:'Self-Control',color:'accent',icon:'skills',titles:['Restarting','Rebuilding','Steady','Disciplined','Unshakable']},
-  {id:'mpds',label:'Bad Habit Control',color:'brown',icon:'skills',titles:['Restarting','Rebuilding Habits','Resilient','Habit Guardian','Habit Destroyer']},
-  {id:'consistency',label:'Consistency',color:'accent',icon:'calendar',titles:['Restarting','Building Rhythm','Persistent','Consistent','Unstoppable']},
-  {id:'execution',label:'Work & execution',color:'purple',icon:'tasks',titles:['Getting Started','Regrouping','Focused','Hardworker','Master Executor']}
+  {id:'health',...scoreVisual('HEALTH'),label:'Health',key:'HEALTH',titles:['Healing','Health Builder','Healer','Health Guardian','Health Champion']},
+  {id:'mental',...scoreVisual('MENTAL'),label:'Mental',key:'MENTAL',titles:['Rebuilding','Recovery Focus','Steady Mind','Mind Guardian','Mind Master']},
+  {id:'happiness',...scoreVisual('HAPPINESS'),label:'Happiness',titles:['Low Period','Finding Balance','Growing Joy','Joyful','Radiant']},
+  {id:'creativity',...scoreVisual('CREATIVITY'),label:'Creativity',key:'CREATIVITY',titles:['Untapped','Explorer','Creator','Innovator','Visionary']},
+  {id:'control',...scoreVisual('CONTROL'),label:'Self-Control',titles:['Restarting','Rebuilding','Steady','Disciplined','Unshakable']},
+  {id:'mpds',...scoreVisual('MPDS'),label:'Bad Habit Control',titles:['Restarting','Rebuilding Habits','Resilient','Habit Guardian','Habit Destroyer']},
+  {id:'consistency',...scoreVisual('CONSISTENCY'),label:'Consistency',titles:['Restarting','Building Rhythm','Persistent','Consistent','Unstoppable']},
+  {id:'execution',...scoreVisual('EXECUTION'),label:'Work & execution',titles:['Getting Started','Regrouping','Focused','Hardworker','Master Executor']}
 ]
 export const validScore = n => typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100
 export function scoreBand(value) {

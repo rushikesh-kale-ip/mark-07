@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import Icon from '../common/Icon'
+import {metricStyle,scoreVisual} from '../common/visualLanguage'
 import GlassCard from '../common/GlassCard'
 import Modal from '../common/Modal'
 import { api, keyOf, nameOf, parseJson } from '../../services/mark07Api'
@@ -46,11 +48,11 @@ export function Skills({ dashboard, onChange }) {
   const mutation = useMutation(updated)
   return <Remote resource={resource}>{items => <div className="m07-page">
     <GlassCard><div className="row"><h2>My skills</h2><button className="daily-action" onClick={() => setEditor({})}>+ Add skill</button></div>
-      <p>Active skills appear in Today’s Record automatically.</p><Link to="/today">Record practice ↗</Link><Status {...mutation}/></GlassCard>
+      <p>Active skills appear in Today’s Day automatically.</p><Link to="/today">Record practice ↗</Link><Status {...mutation}/></GlassCard>
     {skillStates.map(status => <GlassCard key={status}><div className="row"><h2>{status}</h2><small>{items.filter(s => s.Skill_Status__c === status && s.Active__c).length} skills</small></div>
       <div className="reading-grid">{items.filter(s => s.Skill_Status__c === status && s.Active__c).map(s => {
         const live = dashboard?.activeSkills?.find(x => x.key === keyOf(s))
-        return <div className="m07-list-row" key={keyOf(s)}><h3>{nameOf(s)}</h3><small>{label(s.Category__c)} · {parseJson(s.Settings_JSON__c, {}).targetMinutes ?? 'Default'} min target</small>
+        return <div className="m07-list-row m07-category-card" style={metricStyle(s.Category__c)} key={keyOf(s)}><h3 className="m07-icon-label"><span className="symbol"><Icon name={scoreVisual(s.Category__c).icon}/></span>{nameOf(s)}</h3><small>{label(s.Category__c)} · {parseJson(s.Settings_JSON__c, {}).targetMinutes ?? 'Default'} min target</small>
           {live && <p>{live.xp} XP · Level {live.level} · {live.mastery || 'No mastery yet'} · {live.practiceMinutes} min</p>}
           <Actions><button onClick={() => setEditor({row:s})}>Edit</button>{skillStates.filter(x => x !== status).map(x => <button key={x} disabled={mutation.busy} onClick={() => mutation.run(() => api.skillSave(keyOf(s), { Skill_Status__c:x }), 'Skill updated.')}>{x === 'Active' ? 'Activate' : x}</button>)}</Actions></div>
       })}</div>
@@ -65,7 +67,7 @@ export function Configuration({ onChange }) {
   const resource = useRemote(api.config)
   const mutation = useMutation(() => { resource.reload(); onChange?.() })
   return <Remote resource={resource}>{items => <div className="m07-page">
-    <GlassCard><div className="row"><h2>Record configuration</h2><Link to="/skills">Manage skills ↗</Link></div>
+    <GlassCard><div className="row"><h2 className="m07-icon-label"><Icon name="settings"/>Record configuration</h2><Link to="/skills">Manage skills ↗</Link></div>
       <p>Enable or disable seeded permanent routines, metrics and reflection tags. Scoring rules remain controlled by Salesforce.</p><Status {...mutation}/></GlassCard>
     {['Daily Task','Metric','Reflection Tag'].map(type => <GlassCard key={type}><h2>{type === 'Daily Task' ? 'Permanent daily tasks' : type + 's'}</h2>
       {items.filter(c => c.Type__c === type).sort((a,b) => (a.Display_Order__c || 0) - (b.Display_Order__c || 0)).map(c => <label className="row daily-detail" key={keyOf(c)}><span>{nameOf(c)}</span><input type="checkbox" checked={!!c.Active__c} disabled={mutation.busy || resource.loading} onChange={e => mutation.run(() => api.configSave(keyOf(c), {Active__c:e.target.checked}))}/></label>)}
@@ -116,7 +118,7 @@ export function Knowledge({ type: fixedType, onChange }) {
         <select aria-label="Archive filter" value={archive?'archive':'active'} onChange={e => setArchive(e.target.value==='archive')}><option value="active">Active</option><option value="archive">Archived</option></select>
         <button className="daily-action" onClick={() => setEditor({})}>+ Add entry</button>
       </div><small>{filtered.length} entries · Salesforce</small><Status {...mutation}/></GlassCard>
-      <div className="reading-grid">{filtered.map(i => <GlassCard className="reading" key={keyOf(i)}><div className="eyebrow">{i.Type__c}</div><h2>{nameOf(i)}</h2>
+      <div className="reading-grid">{filtered.map(i => <GlassCard className="reading" key={keyOf(i)}><div className="eyebrow m07-icon-label"><Icon name={i.Type__c==='Affirmation'?'quote':i.Type__c==='Personality'?'people':i.Type__c==='Philosophy'?'lotus':'library'} size={17}/>{i.Type__c}</div><h2>{nameOf(i)}</h2>
         <p>{i.Content__c}</p>{i.Skill_Key__c && <small>Skill · {nameOf(skills.find(s => keyOf(s) === i.Skill_Key__c) || {key:i.Skill_Key__c})}</small>}
         <small>{tagList(i.Tags_JSON__c).join(' · ')}</small>
         {/^https?:\/\//i.test(i.Source_URL__c || '') && <a href={i.Source_URL__c} target="_blank" rel="noreferrer">Source ↗</a>}
@@ -160,7 +162,7 @@ export function Phases({ onChange, goals = false }) {
   const [editor,setEditor] = useState(null)
   const updated=()=>{resource.reload();onChange?.()}
   return <Remote resource={resource}>{items => <div className="m07-page">
-    <GlassCard><div className="row"><h2>{goals?'Planned phases & goals':'Phase of life'}</h2><button className="daily-action" onClick={()=>setEditor({})}>+ Add phase</button></div>
+    <GlassCard><div className="row"><h2 className="m07-icon-label"><Icon name={goals?'target':'calendar'}/>{goals?'Planned phases & goals':'Phase of life'}</h2><button className="daily-action" onClick={()=>setEditor({})}>+ Add phase</button></div>
       <div className="library-tools"><select aria-label="Phase status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">All phases</option>{opts(phasesStatus)}</select></div>
       {goals && <p>Goals are represented by planned phases; standalone goal storage is not in the current Salesforce schema.</p>}</GlassCard>
     {items.filter(p=>!filter||p.Status__c===filter).map(p=><GlassCard key={keyOf(p)}><div className="row"><h2>{nameOf(p)}</h2><small>{p.Status__c} · {p.Experience__c}</small></div>
@@ -177,7 +179,7 @@ export function Profile({ onChange }) {
   const resource = useRemote(api.profile)
   const mutation = useMutation(()=>{resource.reload();onChange?.()})
   return <Remote resource={resource}>{p=><div className="m07-page">
-    <GlassCard><h2>{p.Display_Name__c || nameOf(p)}</h2><p>Journey since {formatDate(p.Journey_Start_Date__c)}</p>
+    <GlassCard><h2 className="m07-icon-label"><Icon name="people"/>{p.Display_Name__c || nameOf(p)}</h2><p>Journey since {formatDate(p.Journey_Start_Date__c)}</p>
       <div className="m07-score-grid">{[['Rank',p.Rank__c],['Level',p.Level__c],['Total XP',p.Total_XP__c],['Current streak',p.Current_Streak__c],['Longest streak',p.Longest_Streak__c]].map(([title,value])=><div key={title}><small>{title}</small><strong>{value??'—'}</strong></div>)}</div>
       <form className="daily-form" onSubmit={e=>{e.preventDefault();const value=new FormData(e.currentTarget).get('name').trim();if(value)mutation.run(()=>api.profileSave({Display_Name__c:value}))}}>
         <label>Display name<input name="name" key={p.Display_Name__c} defaultValue={p.Display_Name__c || ''} required maxLength={80}/></label>
@@ -192,7 +194,7 @@ export function Notifications({ onChange }) {
   const mutation=useMutation(()=>{resource.reload();onChange?.()})
   return <Remote resource={resource}>{items=><GlassCard><div className="row"><h2>{items.length} unread</h2><button disabled={!items.length||mutation.busy} onClick={()=>mutation.run(async()=>{for(const i of items)await api.dismiss(keyOf(i))},'Notifications cleared.')}>Mark all read</button></div>
     <Status {...mutation}/>
-    {items.map(i=><div className="m07-list-row" key={keyOf(i)}><small>{i.Type__c} · {formatDate(i.Occurred_At__c)}</small><h3>{i.Title__c}</h3><p>{i.Message__c}</p><Actions><button disabled={mutation.busy} onClick={()=>mutation.run(()=>api.dismiss(keyOf(i)),'Marked as read.')}>Mark read</button></Actions></div>)}
+    {items.map(i=><div className="m07-list-row" key={keyOf(i)}><small>{i.Type__c} · {formatDate(i.Occurred_At__c)}</small><h3 className="m07-icon-label"><Icon name="bell"/>{i.Title__c}</h3><p>{i.Message__c}</p><Actions><button disabled={mutation.busy} onClick={()=>mutation.run(()=>api.dismiss(keyOf(i)),'Marked as read.')}>Mark read</button></Actions></div>)}
     {!items.length&&<p>No new notifications.</p>}
   </GlassCard>}</Remote>
 }

@@ -1,4 +1,7 @@
 import React from 'react'
+import Icon from '../common/Icon'
+import {metricStyle,scoreVisuals} from '../common/visualLanguage'
+import {scoreBand,validScore} from '../dashboard/performanceModel'
 import GlassCard from '../common/GlassCard'
 import { login } from '../../services/authService'
 import { errorText } from '../../services/mark07Api'
@@ -35,7 +38,12 @@ export function Choice({ label, value, onChange, values, blank = 'Not recorded',
   </select></label>
 }
 export function ScoreList({ scores = {} }) {
-  const labels = { LIFE: 'Life', HEALTH: 'Health', CAREER: 'Career', HAPPINESS: 'Happiness', MENTAL: 'Mental', ECONOMIC: 'Economic', CONTROL: 'Self-control', CREATIVITY: 'Creativity', PERSONALITY: 'Personality', SPIRITUALITY: 'Spirituality', EXECUTION: 'Execution', DISCIPLINE: 'Discipline', MPDS: 'Bad habit control', COVERAGE: 'Coverage' }
-  return <div className="m07-score-grid">{Object.entries(labels).map(([key, label]) =>
-    <div key={key}><small>{label}</small><strong data-tone={scores[key]==null?'none':scores[key]>=70?'good':scores[key]<40?'bad':'mid'}>{number(scores[key], '%')}</strong></div>)}</div>
+  return <div className="m07-score-grid m07-saved-scores">{Object.entries(scoreVisuals).filter(([key])=>!['CONSISTENCY','XP'].includes(key)).map(([key, visual])=>{
+    const value=scores?.[key], valid=validScore(value)
+    return <div key={key} className="m07-score-tile" style={metricStyle(key)}>
+      <span className="m07-score-label"><span>{visual.label}</span><span className="symbol"><Icon name={visual.icon} size={17}/></span></span>
+      <strong data-performance={scoreBand(value).tone}>{number(valid?value:null,'%')}</strong>
+      {valid?<div className="m07-mini-meter" role="progressbar" aria-label={visual.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}><span data-filled={value>0} style={{'--meter':value+'%'}}/></div>:<small>Not scored</small>}
+    </div>
+  })}</div>
 }

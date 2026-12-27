@@ -1,5 +1,7 @@
 import React, { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import Icon from '../common/Icon'
+import {activityVisual,metricStyle,scoreVisual} from '../common/visualLanguage'
 import GlassCard from '../common/GlassCard'
 import { api, keyOf, nameOf } from '../../services/mark07Api'
 import { useRemote } from '../../hooks/useRemote'
@@ -19,10 +21,10 @@ function DayDetails({ day, today }) {
       <h3>Reflection</h3><div className="m07-reflection-history"><strong>{d.inputs?.feeling||'No day mode recorded'}</strong><p>{d.inputs?.thoughts||'No thoughts recorded.'}</p><h4>What’s next?</h4><p>{d.inputs?.journal||'No journal entry.'}</p></div>
       <small>{d.inputs?.tags?.map(k=>d.configuration?.items?.find(c=>keyOf(c)===k)?.Name||k).join(' · ')}</small>
       <h4>Life in control</h4><p>Effort: {d.inputs?.effort||'—'} · Expected result: {d.inputs?.expected||'—'} · Response: {d.inputs?.response||'—'}</p>
-      <h4>Emotions, habits & work</h4>{ratings.map(([k,label,negative])=>d.inputs?.ratings?.[k]!=null&&<div className="row daily-detail" key={k}>{label}<strong data-tone={(negative?6-d.inputs.ratings[k]:d.inputs.ratings[k])>=4?'good':(negative?6-d.inputs.ratings[k]:d.inputs.ratings[k])<=2?'bad':'mid'}>{d.inputs.ratings[k]}/5</strong></div>)}
+      <h4>Emotions, habits & work</h4>{ratings.map(([k,label,negative])=>d.inputs?.ratings?.[k]!=null&&<div className="row daily-detail" key={k} style={{'--metric-color':'var(--'+activityVisual(k,'rating').color+')'}}><span className="m07-icon-label"><Icon name={activityVisual(k,'rating').icon} size={17}/>{label}</span><strong data-tone={(negative?6-d.inputs.ratings[k]:d.inputs.ratings[k])>=4?'good':(negative?6-d.inputs.ratings[k]:d.inputs.ratings[k])<=2?'bad':'mid'}>{d.inputs.ratings[k]}/5</strong></div>)}
       <h3>Health & activity</h3>
       <div className="m07-score-grid">{[['Sleep hours',d.inputs?.sleepHours],['Steps',d.inputs?.steps],['Work min',d.inputs?.workMinutes],['Thought min',d.inputs?.thoughtMinutes]].map(([title,v])=><div key={title}><small>{title}</small><strong>{number(v)}</strong></div>)}</div>
-      {groups.map(([title,,items])=><details key={title}><summary>{title}</summary>{items.map(([k,label])=><div className="row daily-detail" key={k}>{label}<strong>{d.inputs?.exempt?.includes(k)?'N/A':number(d.inputs?.actions?.[k],'%')}</strong></div>)}</details>)}
+      {groups.map(([title,,items])=><details key={title}><summary>{title}</summary>{items.map(([k,label])=><div className="row daily-detail" key={k} style={{'--metric-color':'var(--'+activityVisual(k).color+')'}}><span className="m07-icon-label"><Icon name={activityVisual(k).icon} size={17}/>{label}</span><strong>{d.inputs?.exempt?.includes(k)?'N/A':number(d.inputs?.actions?.[k],'%')}</strong></div>)}</details>)}
       <h3>Skill practice</h3>{Object.entries(d.inputs?.practice||{}).map(([key,v])=><div key={key} className="row daily-detail"><span>{d.configuration?.items?.find(c=>keyOf(c)===key)?.Name||key}</span><strong>{v} min</strong></div>)}
       <h3>All scores</h3><p>{number(d.scores?.xp,' XP')}</p><ScoreList scores={d.scores?.scores}/>
       {d.completedTasks?.length>0&&<details><summary>Tasks on the day</summary>{d.completedTasks.map(t=><div className="row daily-detail" key={t.key}><span>{t.name}</span><small>{t.completed?'Completed':'Not completed'}</small></div>)}</details>}
@@ -63,7 +65,7 @@ export function Calendar({ today }) {
 }
 
 // Gaps remain gaps; no invented zero values for missing dates.
-export function TrendChart({ points, from, to, label, unit, ceiling }) {
+export function TrendChart({ points, from, to, label, unit, ceiling, color }) {
   const days=Math.max(1,Math.round((Date.parse(to)-Date.parse(from))/86400000))
   const clean=points.filter(p=>p.value!=null&&Number.isFinite(Number(p.value)))
   const max=Math.max(ceiling||1,...clean.map(p=>Number(p.value)))
@@ -71,12 +73,12 @@ export function TrendChart({ points, from, to, label, unit, ceiling }) {
   const y=v=>170-Number(v)/max*145
   const lines=[]
   for(let i=1;i<clean.length;i++)if(Date.parse(clean[i].date)-Date.parse(clean[i-1].date)===86400000)lines.push([clean[i-1],clean[i]])
-  return <div className="m07-chart"><h3>{label}</h3>
+  return <div className="m07-chart" style={{'--metric-color':'var(--'+(color||'accent')+')'}}><h3 className="m07-icon-label"><Icon name="progress"/>{label}</h3>
     {!clean.length?<p>No scored entries for this period.</p>:<>
       <svg viewBox="0 0 700 205" role="img" aria-label={label+' trend'} preserveAspectRatio="none">
         {[0,.25,.5,.75,1].map(n=><g key={n}><line x1="25" x2="675" y1={170-n*145} y2={170-n*145} stroke="var(--rule)"/><text x="3" y={174-n*145} fill="var(--sub)" fontSize="10">{Math.round(max*n)}</text></g>)}
-        {lines.map(([a,b])=><line key={b.date} x1={x(a.date)} y1={y(a.value)} x2={x(b.date)} y2={y(b.value)} stroke="var(--accent)" strokeWidth="3" strokeLinecap="round"/>)}
-        {clean.map(p=><circle key={p.date} cx={x(p.date)} cy={y(p.value)} r="4" fill="var(--accent)"><title>{p.date} · {p.value}{unit}</title></circle>)}
+        {lines.map(([a,b])=><line key={b.date} x1={x(a.date)} y1={y(a.value)} x2={x(b.date)} y2={y(b.value)} stroke="var(--metric-color)" strokeWidth="3" strokeLinecap="round"/>)}
+        {clean.map(p=><circle key={p.date} cx={x(p.date)} cy={y(p.value)} r="4" fill="var(--metric-color)"><title>{p.date} · {p.value}{unit}</title></circle>)}
       </svg>
       <div className="row"><small>{formatDate(from)}</small><small>{formatDate(to)}</small></div>
       <div className="row daily-detail"><span>Last recorded · {formatDate(clean.at(-1).date)}</span><strong>{number(clean.at(-1).value,unit)}</strong></div>
@@ -104,7 +106,7 @@ function ProgressView({today, finance=false}) {
         {skill&&<select aria-label="Skill measure" value={kind} onChange={e=>setKind(e.target.value)}><option value="minutes">Practice minutes</option><option value="skillXP">Skill XP</option></select>}
       </div>}
       {subject&&range>31&&<small>Individual series use a maximum of 31 days.</small>}
-      <Remote resource={resource}>{data=><TrendChart from={data.from} to={data.to} points={(subject?data.series||[]:data.days||[]).map(p=>({date:p.date,value:subject?(skill?p[kind]:p.score):p[metric]}))} label={skill?nameOf(skills.data?.find(s=>keyOf(s)===skill)||{key:skill}) : canonical[metric]||metricNames[metric]} unit={skill?(kind==='minutes'?' min':' XP'):metric==='xp'?' XP':'%'} ceiling={skill||metric==='xp'?1:100}/>}</Remote>
+      <Remote resource={resource}>{data=><TrendChart from={data.from} to={data.to} points={(subject?data.series||[]:data.days||[]).map(p=>({date:p.date,value:subject?(skill?p[kind]:p.score):p[metric]}))} label={skill?nameOf(skills.data?.find(s=>keyOf(s)===skill)||{key:skill}) : canonical[metric]||metricNames[metric]} unit={skill?(kind==='minutes'?' min':' XP'):metric==='xp'?' XP':'%'} ceiling={skill||metric==='xp'?1:100} color={scoreVisual(skill?skills.data?.find(s=>keyOf(s)===skill)?.Category__c:metric).color}/>}</Remote>
     </GlassCard>
 
   </div>
