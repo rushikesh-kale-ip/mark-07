@@ -1,0 +1,44 @@
+// Display-only performance tiers. Salesforce remains authoritative for lifetime XP and rewards.
+export const tiers = [
+  {name:'Bronze', min:0, tone:'bronze'}, {name:'Silver', min:40, tone:'silver'},
+  {name:'Gold', min:60, tone:'gold'}, {name:'Platinum', min:75, tone:'platinum'},
+  {name:'Diamond', min:90, tone:'diamond'}, {name:'Master', min:95, tone:'master'},
+  {name:'Eclipse', min:98, tone:'eclipse'}
+]
+export const categories = [
+  {id:'health',label:'Health',color:'green',icon:'health',key:'HEALTH',titles:['Healing','Health Builder','Healer','Health Guardian','Health Champion']},
+  {id:'mental',label:'Mental',color:'purple',icon:'moon',key:'MENTAL',titles:['Rebuilding','Recovery Focus','Steady Mind','Mind Guardian','Mind Master']},
+  {id:'happiness',label:'Happiness',color:'gold',icon:'happiness',titles:['Low Period','Finding Balance','Growing Joy','Joyful','Radiant']},
+  {id:'creativity',label:'Creativity',color:'pink',icon:'creativity',key:'CREATIVITY',titles:['Untapped','Explorer','Creator','Innovator','Visionary']},
+  {id:'control',label:'Self-Control',color:'accent',icon:'skills',titles:['Restarting','Rebuilding','Steady','Disciplined','Unshakable']},
+  {id:'mpds',label:'Bad Habit Control',color:'brown',icon:'skills',titles:['Restarting','Rebuilding Habits','Resilient','Habit Guardian','Habit Destroyer']},
+  {id:'consistency',label:'Consistency',color:'accent',icon:'calendar',titles:['Restarting','Building Rhythm','Persistent','Consistent','Unstoppable']},
+  {id:'execution',label:'Work & execution',color:'purple',icon:'tasks',titles:['Getting Started','Regrouping','Focused','Hardworker','Master Executor']}
+]
+export const validScore = n => typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100
+export function scoreBand(value) {
+  if(!validScore(value))return {tone:'none',label:'No score',level:-1}
+  if(value>=90)return {tone:'excellent',label:'Excellent',level:4}
+  if(value>=75)return {tone:'strong',label:'Good',level:3}
+  if(value>=60)return {tone:'moderate',label:'Moderate',level:2}
+  if(value>=40)return {tone:'attention',label:'Needs attention',level:1}
+  return {tone:'low',label:'Low',level:0}
+}
+export function badgeFor(value){return validScore(value)?tiers.findLast(t=>value>=t.min):null}
+export function rankTone(rank){return tiers.find(t=>String(rank||'').toLowerCase().startsWith(t.name.toLowerCase()))?.tone||'silver'}
+export function seriesSummary(points){
+  const unique=new Map()
+  for(const p of points||[])if(validScore(p.value)&&typeof p.date==='string')unique.set(p.date,p.value)
+  const values=[...unique.values()]
+  return {value:values.length?Math.round(values.reduce((a,b)=>a+b,0)/values.length*10)/10:null,count:values.length}
+}
+// Exclude dates before the profile journey start and an unfinished unrecorded today.
+// Never assume the first recorded day is the start of tracking.
+export function consistency30(days,from,to,start){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(start||'')||start>to)return {value:null,count:0,eligible:0}
+  const first=start>from?start:from
+  const recorded=new Set((days||[]).map(d=>d.date).filter(d=>d>=first&&d<=to))
+  const eligible=Math.round((Date.parse(to)-Date.parse(first))/86400000)+(recorded.has(to)?1:0)
+  return {value:eligible>0?Math.round(recorded.size/eligible*1000)/10:null,count:recorded.size,eligible:Math.max(eligible,0)}
+}
+export function categoryTitle(category,value){const band=scoreBand(value);return band.level<0?'Not recorded':category.titles[band.level]}

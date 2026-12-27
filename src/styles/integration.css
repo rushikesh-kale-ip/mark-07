@@ -49,13 +49,6 @@
 [data-theme=light] .glass-app { --brown:#85532e; --tracking-bad:#b32645; --tracking-mid:#a75b00 }
 .m07-four-actions { grid-template-columns:repeat(4,minmax(0,1fr)); margin-block:var(--gap-md) }
 .m07-four-actions a { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; color:var(--accent) }
-.glass-app .m07-color-card { text-align:left; border-top:2px solid var(--metric-color); background:linear-gradient(135deg,color-mix(in srgb,var(--metric-color) 13%,transparent),transparent 72%),var(--panel) }
-.m07-color-card .metric-name { flex-wrap:wrap; gap:8px }
-.m07-metric-track { width:100%; height:6px; border:0; border-radius:999px; overflow:hidden; background:var(--rule); accent-color:var(--metric-color) }
-.m07-metric-track::-webkit-progress-bar { background:var(--rule); border-radius:999px }
-.m07-metric-track::-webkit-progress-value { background:var(--metric-color); border-radius:999px }
-.m07-metric-track[data-tone=bad]::-webkit-progress-value { background:var(--tracking-bad) }
-.m07-metric-track[data-tone=mid]::-webkit-progress-value { background:var(--tracking-mid) }
 [data-tone=good] { color:var(--green) }
 [data-tone=bad] { color:var(--tracking-bad) }
 [data-tone=mid] { color:var(--tracking-mid) }
@@ -78,3 +71,70 @@
 .m07-contract-note { border-left:3px solid var(--gold); padding-left:12px; font-size:.86rem }
 .m07-reflection-history { white-space:pre-wrap; overflow-wrap:anywhere }
 @media(max-width:640px){.m07-four-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.m07-rating{grid-template-columns:1fr}.m07-rating-buttons button{min-width:42px}.m07-score-grid strong{font-size:1.15rem}}
+/* MARK 07 performance instruments and trophy cabinet. No category fill at rest. */
+.glass-app {
+  --perf-excellent:#47d7a1; --perf-strong:#a4de76; --perf-moderate:#f2cf6c; --perf-attention:#ffa36e; --perf-low:#ff8d9b;
+  --medal-bronze:#c58b65; --medal-silver:#a7b6d1; --medal-gold:#f3c85f; --medal-platinum:#73d2c1; --medal-diamond:#7ed8ff; --medal-master:#c5a3ff; --medal-eclipse:#a7b7ff;
+}
+[data-theme=light] .glass-app {
+  --perf-excellent:#007a53; --perf-strong:#4e771d; --perf-moderate:#946700; --perf-attention:#b74b13; --perf-low:#b92c4d;
+  --medal-bronze:#996247; --medal-silver:#65768f; --medal-gold:#9b7109; --medal-platinum:#247e72; --medal-diamond:#176a96; --medal-master:#7445b9; --medal-eclipse:#3b55a8;
+}
+[data-performance=excellent]{--performance-color:var(--perf-excellent)}
+[data-performance=strong]{--performance-color:var(--perf-strong)}
+[data-performance=moderate]{--performance-color:var(--perf-moderate)}
+[data-performance=attention]{--performance-color:var(--perf-attention)}
+[data-performance=low]{--performance-color:var(--perf-low)}
+[data-performance=none]{--performance-color:var(--sub)}
+[data-performance]{color:var(--performance-color)}
+.glass-app .m07-performance-card { display:grid; gap:14px; grid-template-rows:auto 1fr auto; min-width:0; background:var(--panel); border:var(--edge-border); padding:clamp(12px,1.65vw,22px); text-align:left }
+.m07-performance-card .metric-name { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px; align-items:center; min-height:34px; color:var(--ink) }
+.m07-performance-card .metric-name>span:nth-child(2) { overflow-wrap:anywhere }
+.m07-performance-card:focus-visible { border-color:var(--metric-color) }
+@media(hover:hover){.glass-app .m07-performance-card:hover { background:linear-gradient(130deg,color-mix(in srgb,var(--metric-color) 11%,transparent),transparent 65%),var(--panel); border-color:color-mix(in srgb,var(--metric-color) 60%,transparent) }}
+.m07-performance-body { display:grid; grid-template-columns:minmax(72px,112px) minmax(0,1fr); align-items:center; gap:14px }
+.m07-score-ring { position:relative; aspect-ratio:1; width:100%; max-width:112px; border-radius:50%; padding:7px; display:grid; place-items:center; background:conic-gradient(from -90deg,var(--performance-color) 0 var(--ring-value),var(--rule) var(--ring-value) 100%); box-shadow:inset 0 0 0 1px var(--rule); color:var(--performance-color) }
+.m07-ring-inner { width:100%; height:100%; min-width:0; border-radius:50%; background:var(--sheet); display:grid; place-items:center; box-shadow:inset 0 0 12px var(--rule) }
+.m07-ring-inner strong { font-size:clamp(16px,1.7vw,23px); font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.035em; line-height:1; white-space:nowrap }
+.m07-score-ring[data-performance=none] { background:var(--rule) }
+.m07-performance-meta { display:grid; gap:4px; min-width:0; overflow-wrap:anywhere }
+.m07-performance-meta strong { color:var(--ink); font-size:clamp(13px,1.1vw,16px); line-height:1.25; font-weight:600 }
+.m07-performance-meta small { line-height:1.35 }
+.m07-performance-meta small[data-performance] { color:var(--performance-color); font-weight:550 }
+.m07-performance-foot { display:flex; gap:4px; justify-content:space-between; align-items:center; border-top:var(--divider); padding-top:10px; min-width:0 }
+.m07-performance-foot span { color:var(--metric-color); font-size:16px }
+.m07-trophy { --medal:var(--sub); display:inline-grid; place-items:center; width:34px; height:37px; flex:none; color:var(--medal); background:linear-gradient(145deg,color-mix(in srgb,var(--medal) 22%,transparent),color-mix(in srgb,var(--medal) 3%,transparent)); clip-path:polygon(50% 0,94% 20%,94% 73%,50% 100%,6% 73%,6% 20%); position:relative }
+.m07-trophy::before { content:''; position:absolute; inset:3px; clip-path:inherit; background:color-mix(in srgb,var(--medal) 8%,transparent) }
+.m07-trophy svg { filter:drop-shadow(0 2px 4px color-mix(in srgb,var(--medal) 27%,transparent)); z-index:1 }
+.m07-trophy-large { width:56px; height:62px }
+.m07-trophy-hero { width:92px; height:102px }
+.m07-trophy[data-rank=bronze]{--medal:var(--medal-bronze)}.m07-trophy[data-rank=silver]{--medal:var(--medal-silver)}.m07-trophy[data-rank=gold]{--medal:var(--medal-gold)}.m07-trophy[data-rank=platinum]{--medal:var(--medal-platinum)}.m07-trophy[data-rank=diamond]{--medal:var(--medal-diamond)}.m07-trophy[data-rank=master]{--medal:var(--medal-master)}.m07-trophy[data-rank=eclipse]{--medal:var(--medal-eclipse)}.m07-trophy[data-rank=locked]{opacity:.40}
+.m07-rank-panel { display:grid; gap:12px; padding-block:16px }
+.m07-rank-heading { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center }
+.m07-rank-heading h2 { margin:3px 0; font-size:clamp(18px,2vw,25px) }
+.m07-rank-heading h2 small { font-size:12px; font-weight:400 }
+.m07-rank-heading>strong { color:var(--accent); text-align:right; font-variant-numeric:tabular-nums }
+.m07-xp-wrap { display:grid; gap:6px }
+.m07-xp-orbit { display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); gap:3px; height:12px; align-items:stretch }
+.m07-xp-orbit span { border-radius:3px; transform:skewX(-8deg); background:linear-gradient(90deg,var(--accent) var(--charge),var(--rule) var(--charge)); box-shadow:inset 0 1px 0 var(--rule) }
+.m07-xp-wrap>small { text-align:right }
+.m07-reward-link { display:block; justify-self:end; margin-top:4px; color:var(--accent) }
+.m07-reward-page section>div.row { flex-wrap:wrap }
+.m07-reward-hero { background:radial-gradient(ellipse at 15% 0,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%),var(--panel); display:grid; gap:18px }
+.m07-reward-hero-main { display:flex; gap:18px; align-items:center }
+.m07-reward-hero-main h2 { font-size:clamp(25px,3vw,40px); margin:0 }
+.m07-reward-hero-main p { margin:0 }
+.m07-reward-hero-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; border-top:var(--divider); padding-top:14px }
+.m07-reward-hero-stats>div { display:grid; gap:3px }
+.m07-reward-hero-stats strong { font-size:clamp(17px,2vw,24px); font-variant-numeric:tabular-nums }
+.m07-reward-note { font-size:13px }
+.m07-badge-ladder { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; margin-top:12px }
+.m07-badge-ladder>div { display:grid; justify-items:center; text-align:center; gap:4px; padding:10px 4px; min-width:0; border:var(--divider); border-radius:var(--field-radius) }
+.m07-badge-ladder strong { font-size:12px }
+.m07-mastery-grid,.m07-earned-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:12px; margin-top:12px }
+.m07-mastery-grid>div,.m07-earned-item { border:var(--divider); border-radius:var(--field-radius); padding:12px; display:grid; gap:5px; min-width:0 }
+.m07-mastery-grid strong { color:var(--accent); font-size:20px }
+.m07-earned-item { display:flex; align-items:center; gap:10px }
+.m07-earned-item>div { display:grid; gap:5px; min-width:0; overflow-wrap:anywhere }
+@media(max-width:900px){.m07-performance-body { grid-template-columns:1fr; justify-items:start; gap:9px }.m07-score-ring{max-width:92px}.m07-ring-inner strong{font-size:19px}.m07-badge-ladder{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:510px){.m07-performance-card .metric-name{grid-template-columns:auto minmax(0,1fr) auto;gap:4px}.m07-performance-card .symbol{width:26px;height:26px}.m07-trophy-small{width:28px;height:31px}.m07-performance-body{justify-items:start}.m07-score-ring{max-width:82px;padding:6px}.m07-ring-inner strong{font-size:17px}.m07-rank-heading{gap:8px}.m07-rank-heading>strong{font-size:13px}.m07-rank-heading h2 small{display:block}.m07-badge-ladder{grid-template-columns:repeat(3,minmax(0,1fr))}.m07-reward-hero-main{gap:10px}.m07-trophy-hero{width:76px;height:84px}.m07-reward-hero-stats{gap:6px}}

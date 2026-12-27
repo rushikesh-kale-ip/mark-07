@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import GlassCard from '../common/GlassCard'
-import Icon from '../common/Icon'
 import { api, keyOf, nameOf } from '../../services/mark07Api'
 import { useRemote } from '../../hooks/useRemote'
 import { Remote, ScoreList, number, formatDate } from './Common'
@@ -114,17 +113,4 @@ function ProgressView({today, finance=false}) {
 export const Progress=props=><ProgressView {...props}/>
 export const Finance=props=><ProgressView {...props} finance/>
 
-export function Rewards({ dashboard }) {
-  const resource=useRemote(api.rewards)
-  const standing=dashboard?.progression
-  return <div className="m07-page">
-    <GlassCard><h2>{standing?.rank||'Rank'} · Level {standing?.level??'—'}</h2>
-      <p>{number(standing?.xp,' XP')}{standing?.nextXP!=null?' / '+standing.nextXP+' XP':''}</p>
-      {standing?.nextXP>0&&<progress className="phase-track" value={Math.min(standing.xp,standing.nextXP)} max={standing.nextXP} aria-label="Rank progress"/>}
-      {standing?.nextRank&&<small>{standing.remaining} XP to {standing.nextRank}</small>}
-      <div className="m07-score-grid">{dashboard?.characterDevelopment?.map(p=><div key={p.key}><small>{p.key}</small><strong>{number(p.xp,' XP')}</strong><small>{p.mastery||'—'}</small></div>)}</div>
-    </GlassCard>
-    <Remote resource={resource}>{items=><GlassCard><h2>Unlocked achievements</h2><div className="reading-grid">{items.map(a=><div className="m07-list-row" key={keyOf(a)}><Icon name="rewards"/><strong>{a.Name||a.Rule_Key__c}</strong><small>{formatDate(a.Unlocked_At__c)} · {number(a.Reward_XP__c,' bonus XP')}</small></div>)}</div>
-      {!items.length&&<p>Your achievements will appear here as you earn them.</p>}</GlassCard>}</Remote>
-  </div>
-}
+export { default as Rewards } from './Rewards'
