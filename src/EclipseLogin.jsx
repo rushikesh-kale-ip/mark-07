@@ -1,14 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import ThemeToggle from './components/layout/ThemeToggle'
 import BackgroundScene from './components/layout/BackgroundScene'
-import greetings from './greetings.json'
-
-function pickGreeting() {
-  let last
-  try { last = localStorage.getItem('mark07:greeting') } catch {}
-  const choices = greetings.filter(text => text !== last)
-  return choices[Math.floor(Math.random() * choices.length)] || greetings[0] || 'One day at a time.'
-}
 
 function Fingerprint() {
   return <div className="e7-print" aria-hidden="true">
@@ -20,12 +12,6 @@ function Fingerprint() {
 }
 
 export default function EclipseLogin({ onLogin, error, loading }) {
-  const [greeting] = useState(pickGreeting)
-  useEffect(() => {
-    if (!loading) {
-      try { localStorage.setItem('mark07:greeting', greeting) } catch {}
-    }
-  }, [greeting, loading])
   const [pending, setPending] = useState(false)
   useEffect(() => {
     const reset = () => setPending(false)
@@ -44,8 +30,8 @@ export default function EclipseLogin({ onLogin, error, loading }) {
       <ThemeToggle />
       <div className="eclipse-art" aria-hidden="true" />
       <div className="eclipse-copy">
-        <h1>Welcome, Rushikesh<br /><em>to MARK-07</em></h1>
-        <p>{greeting}</p>
+        <h1>Welcome<br /><em>to MARK-07</em></h1>
+
       </div>
       <div className="e7-action">
         <button type="button" onClick={connect} disabled={loading || pending} aria-describedby="e7-hint">

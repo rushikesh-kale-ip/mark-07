@@ -5,6 +5,7 @@ import Icon from '../common/Icon'
 import { api, keyOf, nameOf } from '../../services/mark07Api'
 import { useRemote } from '../../hooks/useRemote'
 import { Remote, ScoreList, number, formatDate } from './Common'
+import { groups, ratings } from './recordModel'
 import { dateKey, localDay, monthDates, shift } from '../dashboard/dates'
 
 const metricNames = { life:'Life',health:'Health',career:'Career',happiness:'Happiness',mental:'Mental',creativity:'Creativity',execution:'Execution',consistency:'Consistency',xp:'XP' }
@@ -14,22 +15,20 @@ function DayDetails({ day, today }) {
   const load=useCallback(signal=>api.daily(day,signal),[day])
   const resource=useRemote(load,day)
   return <Remote resource={resource}>{d=><GlassCard className="m07-day-detail">
-    <div className="row"><h2>{formatDate(day)}</h2>{day===today&&<Link to="/today">Edit today ↗</Link>}</div>
+    <div className="row"><h2>{formatDate(day)}</h2>{day===today&&<Link to="/today">Edit health ↗</Link>}</div>
     {!d.exists?<p>No record on this date.</p>:<>
-      <p>{d.inputs?.mode||'Normal'} · {number(d.scores?.xp)} XP</p><ScoreList scores={d.scores?.scores}/>
+      <h3>Reflection</h3><div className="m07-reflection-history"><strong>{d.inputs?.feeling||'No day mode recorded'}</strong><p>{d.inputs?.thoughts||'No thoughts recorded.'}</p><h4>What’s next?</h4><p>{d.inputs?.journal||'No journal entry.'}</p></div>
+      <small>{d.inputs?.tags?.map(k=>d.configuration?.items?.find(c=>keyOf(c)===k)?.Name||k).join(' · ')}</small>
+      <h4>Life in control</h4><p>Effort: {d.inputs?.effort||'—'} · Expected result: {d.inputs?.expected||'—'} · Response: {d.inputs?.response||'—'}</p>
+      <h4>Emotions, habits & work</h4>{ratings.map(([k,label,negative])=>d.inputs?.ratings?.[k]!=null&&<div className="row daily-detail" key={k}>{label}<strong data-tone={(negative?6-d.inputs.ratings[k]:d.inputs.ratings[k])>=4?'good':(negative?6-d.inputs.ratings[k]:d.inputs.ratings[k])<=2?'bad':'mid'}>{d.inputs.ratings[k]}/5</strong></div>)}
       <h3>Health & activity</h3>
       <div className="m07-score-grid">{[['Sleep hours',d.inputs?.sleepHours],['Steps',d.inputs?.steps],['Work min',d.inputs?.workMinutes],['Thought min',d.inputs?.thoughtMinutes]].map(([title,v])=><div key={title}><small>{title}</small><strong>{number(v)}</strong></div>)}</div>
-      <details><summary>Daily actions & ratings</summary>{Object.entries(d.inputs?.actions||{}).map(([k,v])=><div className="row daily-detail" key={k}>{k.replace(/^routine-/,'').replaceAll('-',' ')}<strong>{number(v,'%')}</strong></div>)}
-        {Object.entries(d.inputs?.ratings||{}).map(([k,v])=><div className="row daily-detail" key={k}>{k.replaceAll('-',' ')}<strong>{v}/5</strong></div>)}</details>
+      {groups.map(([title,,items])=><details key={title}><summary>{title}</summary>{items.map(([k,label])=><div className="row daily-detail" key={k}>{label}<strong>{d.inputs?.exempt?.includes(k)?'N/A':number(d.inputs?.actions?.[k],'%')}</strong></div>)}</details>)}
       <h3>Skill practice</h3>{Object.entries(d.inputs?.practice||{}).map(([key,v])=><div key={key} className="row daily-detail"><span>{d.configuration?.items?.find(c=>keyOf(c)===key)?.Name||key}</span><strong>{v} min</strong></div>)}
-      {!Object.keys(d.inputs?.practice||{}).length&&<small>No practice logged.</small>}
-      <h3>Tasks on the day</h3>{d.completedTasks?.map(t=><div className="row daily-detail" key={t.key}><span>{t.name}</span><small>{t.completed?'Completed':'Not completed'}</small></div>)}
-      {!d.completedTasks?.length&&<small>No task history.</small>}
-      <h3>Reflection</h3><strong>{d.inputs?.feeling||'No feeling recorded'}</strong>
-      <p>{d.inputs?.thoughts}</p><p>{d.inputs?.journal||'No journal entry.'}</p>
-      <small>{d.inputs?.tags?.map(k=>d.configuration?.items?.find(c=>keyOf(c)===k)?.Name||k).join(' · ')}</small>
+      <h3>All scores</h3><p>{number(d.scores?.xp,' XP')}</p><ScoreList scores={d.scores?.scores}/>
+      {d.completedTasks?.length>0&&<details><summary>Tasks on the day</summary>{d.completedTasks.map(t=><div className="row daily-detail" key={t.key}><span>{t.name}</span><small>{t.completed?'Completed':'Not completed'}</small></div>)}</details>}
     </>}
-    <Link to={'/tasks?date='+day}>Tasks for this day ↗</Link>
+
   </GlassCard>}</Remote>
 }
 
@@ -108,10 +107,7 @@ function ProgressView({today, finance=false}) {
       {subject&&range>31&&<small>Individual series use a maximum of 31 days.</small>}
       <Remote resource={resource}>{data=><TrendChart from={data.from} to={data.to} points={(subject?data.series||[]:data.days||[]).map(p=>({date:p.date,value:subject?(skill?p[kind]:p.score):p[metric]}))} label={skill?nameOf(skills.data?.find(s=>keyOf(s)===skill)||{key:skill}) : canonical[metric]||metricNames[metric]} unit={skill?(kind==='minutes'?' min':' XP'):metric==='xp'?' XP':'%'} ceiling={skill||metric==='xp'?1:100}/>}</Remote>
     </GlassCard>
-    {!finance&&<Remote resource={resource}>{data=><GlassCard><div className="row"><h2>Development & mastery</h2><Link to="/skills">Skills ↗</Link></div>
-      {data.progression?.map(p=><div key={keyOf(p)} className="m07-list-row"><div className="row"><strong>{p.Scope__c==='Skill'?nameOf(skills.data?.find(s=>keyOf(s)===p.Subject_Key__c)||{key:p.Subject_Key__c}):p.Subject_Key__c}</strong><small>{number(p.Total_XP__c)} XP</small></div>
-      <small>Level {p.Level__c??'—'} · {p.Mastery__c||'No mastery yet'}{p.Scope__c==='Skill'?' · '+number(p.Practice_Minutes__c,' min'):''}</small></div>)}
-      {!data.progression?.length&&<p>No progression yet.</p>}</GlassCard>}</Remote>}
+
   </div>
 }
 

@@ -38,6 +38,7 @@ export const api = {
   knowledgeSave: (key, data) => write('knowledge', key ? 'PATCH' : 'POST', data, key ? [key] : []),
   knowledgeDelete: key => write('knowledge', 'DELETE', undefined, [key]),
   calendar: (from, to, signal) => read('calendar', signal, { from, to }),
+  scoreSeries: (from, to, subject, signal) => read('progress', signal, { from, to, subject }).then(r => r.series || []),
   progress: async (from, to, subject, signal) => {
     const first = await read('progress', signal, { from, to, subject })
     const items = await collectPages(after => after ? read('progress', signal, { from, to, after }).then(r => r.progression) : first.progression)

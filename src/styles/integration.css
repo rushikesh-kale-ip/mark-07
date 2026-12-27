@@ -44,3 +44,37 @@
   .m07-skill-row > label:first-child { grid-column:1/-1 }
   .m07-page :is(input,select,textarea) { font-size:16px }
 }
+/* Refined tracking UI. Color is presentation only, not a second XP engine. */
+.glass-app { --brown:#ba926e; --tracking-bad:#ff8d9b; --tracking-mid:#ffc283 }
+[data-theme=light] .glass-app { --brown:#85532e; --tracking-bad:#b32645; --tracking-mid:#a75b00 }
+.m07-four-actions { grid-template-columns:repeat(4,minmax(0,1fr)); margin-block:var(--gap-md) }
+.m07-four-actions a { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; color:var(--accent) }
+.glass-app .m07-color-card { text-align:left; border-top:2px solid var(--metric-color); background:linear-gradient(135deg,color-mix(in srgb,var(--metric-color) 13%,transparent),transparent 72%),var(--panel) }
+.m07-color-card .metric-name { flex-wrap:wrap; gap:8px }
+.m07-metric-track { width:100%; height:6px; border:0; border-radius:999px; overflow:hidden; background:var(--rule); accent-color:var(--metric-color) }
+.m07-metric-track::-webkit-progress-bar { background:var(--rule); border-radius:999px }
+.m07-metric-track::-webkit-progress-value { background:var(--metric-color); border-radius:999px }
+.m07-metric-track[data-tone=bad]::-webkit-progress-value { background:var(--tracking-bad) }
+.m07-metric-track[data-tone=mid]::-webkit-progress-value { background:var(--tracking-mid) }
+[data-tone=good] { color:var(--green) }
+[data-tone=bad] { color:var(--tracking-bad) }
+[data-tone=mid] { color:var(--tracking-mid) }
+.m07-health-value { color:var(--green); font-size:1.55rem }
+.m07-health-section { border-block-start:var(--divider); padding-block:10px }
+.m07-health-section>summary { display:flex; justify-content:space-between; gap:10px; cursor:pointer; min-height:44px; align-items:center }
+.m07-health-section>summary:before { content:'▸'; color:var(--green) }
+.m07-health-section[open]>summary:before { content:'▾' }
+.m07-health-section>summary strong { margin-right:auto }
+.m07-health-content { display:grid; gap:14px; padding-block:10px }
+.m07-rating { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; padding-block:8px; border-bottom:var(--divider) }
+.m07-rating-label { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0 }
+.m07-reference { color:var(--sub); font-size:.85rem }
+.m07-reference summary { cursor:pointer; color:var(--accent); list-style:none; padding:6px }
+.m07-reference ol { margin:8px 0; padding-left:22px; line-height:1.5 }
+.m07-rating-buttons { display:flex; gap:5px; flex-wrap:wrap }
+.m07-rating-buttons button { min-width:40px; min-height:44px; padding:4px 8px; border-radius:10px; border:var(--divider); background:var(--hover); font:inherit }
+.m07-rating-buttons button[aria-pressed=true] { background:color-mix(in srgb,currentColor 14%,transparent); border:2px solid currentColor; font-weight:700 }
+.m07-rating-buttons button:disabled { opacity:.3; cursor:not-allowed }
+.m07-contract-note { border-left:3px solid var(--gold); padding-left:12px; font-size:.86rem }
+.m07-reflection-history { white-space:pre-wrap; overflow-wrap:anywhere }
+@media(max-width:640px){.m07-four-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.m07-rating{grid-template-columns:1fr}.m07-rating-buttons button{min-width:42px}.m07-score-grid strong{font-size:1.15rem}}

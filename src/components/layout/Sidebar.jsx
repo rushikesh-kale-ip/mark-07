@@ -12,12 +12,7 @@ export default function Sidebar({ phase }) {
       <Navigation />
       <div className="sidebar-footer">
         <div className="phase">
-          {phase?.key ? <><small>Current phase</small><p>{phase.name}</p><small>Since {phase.startDate}</small></> : phase ? <>
-            <small>Phase {phase.number} · Sample</small>
-            <p>{phase.name}</p>
-            <progress className="phase-track" aria-label="Phase progress" value={phase.day} max={phase.totalDays} />
-            <small>Day {phase.day} of {phase.totalDays}</small>
-          </> : <>
+          {phase?.key ? <><small>Current phase</small><p>{phase.name}</p><small>Since {phase.startDate}</small></> : <>
             <small>Phase of Life</small>
             <p>No phase data yet</p>
           </>}

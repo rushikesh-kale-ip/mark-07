@@ -6,13 +6,13 @@ import LiveDashboard, { useDashboard } from './components/dashboard/LiveDashboar
 import Record from './components/live/Record'
 import Tasks from './components/live/Tasks'
 import { Skills, Configuration, Knowledge, Phases, Profile, Notifications } from './components/live/Catalog'
-import { Calendar, Progress, Rewards, Finance } from './components/live/History'
+import { Calendar, Progress, Rewards } from './components/live/History'
 import Backup from './components/live/Backup'
 import Personal from './components/pages/Personal'
 import ThemeProvider from './theme/ThemeProvider'
 import { watchMinute } from './components/layout/clock'
 import AppShell from './components/layout/AppShell'
-import { DailyNavigation } from './components/layout/Navigation'
+import { dateKey } from './components/dashboard/dates'
 import { pages } from './config/navigation'
 import './styles/tokens.css'
 import './styles/typography.css'
@@ -40,8 +40,10 @@ function AuthenticatedApp() {
   const [now, setNow] = useState(() => new Date())
   const pathname = useLocation().pathname
   const dashboard = useDashboard(now, true)
-  const today = dashboard.data?.date
-  const [options, setOptions] = useState({ reduce: false, clock24: false, indicator: true, links: true })
+  const today = dateKey(now)
+  const serverDate = dashboard.data?.date
+  const dateMismatch = !!serverDate && serverDate !== today
+  const [options, setOptions] = useState({ reduce: false, clock24: false, indicator: true })
   const header = {
     live: true, displayName: dashboard.data?.profile?.displayName,
     count: dashboard.data?.unreadCount,
@@ -52,22 +54,23 @@ function AuthenticatedApp() {
   }), [])
   const refresh = dashboard.reload
   // Salesforce day is authoritative. Do not write to a guessed device-local date.
-  const dated = component => today ? component : <LiveDashboard {...dashboard} now={now} options={options} today />
+  const dated = component => serverDate ? component : <LiveDashboard {...dashboard} now={now} options={options} today />
 
   return <AppShell inbox={header} motion={options.reduce ? "reduce" : "system"} phase={dashboard.data?.phase}>
     {pathname !== '/dashboard' && <div className="page-intro">
       <div><h1 id="page-title" tabIndex={-1}>{pages[pathname]}</h1>
         {today && <small>{today}</small>}</div>
-      {options.links && <DailyNavigation />}
+
     </div>}
     <div className="reflection-page">
+      {dateMismatch && <p className="m07-error" role="status">Device date {today} differs from Salesforce date {serverDate}. Align your Salesforce user timezone to save today’s data safely.</p>}
       <Routes>
         <Route path="/dashboard" element={<LiveDashboard {...dashboard} now={now} options={options} />} />
-        <Route path="/today" element={dated(<Record date={today} onChange={refresh} />)} />
-        <Route path="/tasks" element={dated(<Tasks today={today} onChange={refresh} />)} />
-        <Route path="/journal" element={dated(<Record date={today} onChange={refresh} journalOnly />)} />
-        <Route path="/progress" element={dated(<Progress today={today} />)} />
-        <Route path="/calendar" element={dated(<Calendar today={today} />)} />
+        <Route path="/today" element={dated(<Record date={today} onChange={refresh} dateMismatch={dateMismatch} />)} />
+        <Route path="/tasks" element={dated(<Tasks today={serverDate} onChange={refresh} dateMismatch={dateMismatch} />)} />
+        <Route path="/journal" element={dated(<Record date={today} onChange={refresh} journalOnly dateMismatch={dateMismatch} />)} />
+        <Route path="/progress" element={dated(<Progress today={serverDate} />)} />
+        <Route path="/calendar" element={dated(<Calendar today={serverDate} />)} />
         <Route path="/rewards" element={<Rewards dashboard={dashboard.data} />} />
         <Route path="/library" element={<Knowledge onChange={refresh} />} />
         <Route path="/personality" element={<Knowledge type="Personality" onChange={refresh} />} />
@@ -76,7 +79,6 @@ function AuthenticatedApp() {
         <Route path="/profile" element={<Profile onChange={refresh} />} />
         <Route path="/phase" element={<Phases onChange={refresh} />} />
         <Route path="/goals" element={<Phases onChange={refresh} goals />} />
-        <Route path="/finance" element={dated(<Finance today={today} />)} />
         <Route path="/notifications" element={<Notifications onChange={refresh} />} />
         <Route path="/backup" element={<Backup onChange={refresh} />} />
         {['/settings','/preferences'].map(path => <Route key={path} path={path} element={<Personal path={path} options={options} setOptions={setOptions} />} />)}

@@ -183,7 +183,7 @@ export function Profile({ onChange }) {
         <label>Display name<input name="name" key={p.Display_Name__c} defaultValue={p.Display_Name__c || ''} required maxLength={80}/></label>
         <Status {...mutation}/><button className="daily-action" disabled={mutation.busy}>Save profile</button>
       </form></GlassCard>
-    <div className="reading-grid">{[['/personality','My Personality'],['/library?type=Philosophy','My Philosophy'],['/phase','Phase of Life'],['/skills','My Skills'],['/goals','Goals'],['/finance','Economic Tracking'],['/configuration','Record Configuration'],['/preferences','Preferences']].map(([to,title])=><GlassCard key={to}><h2><Link to={to}>{title} ↗</Link></h2></GlassCard>)}</div>
+    <div className="reading-grid">{[['/personality','My Personality'],['/library?type=Philosophy','My Philosophy'],['/phase','Phase of Life'],['/skills','My Skills'],['/goals','Goals'],['/configuration','Record Configuration'],['/preferences','Preferences']].map(([to,title])=><GlassCard key={to}><h2><Link to={to}>{title} ↗</Link></h2></GlassCard>)}</div>
   </div>}</Remote>
 }
 

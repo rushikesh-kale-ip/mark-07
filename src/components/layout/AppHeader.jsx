@@ -7,7 +7,7 @@ import { personalPages } from '../../config/navigation'
 
 export default function AppHeader({ title, inbox }) {
   const [expanded, setExpanded] = useState(null)
-  const name = inbox.live ? inbox.displayName || 'Profile' : 'Rushikesh Kale'
+  const name = inbox.displayName || 'Profile'
   const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()
   const controls = useRef(null)
   const profile = useRef(null)

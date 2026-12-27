@@ -37,5 +37,5 @@ export function Choice({ label, value, onChange, values, blank = 'Not recorded',
 export function ScoreList({ scores = {} }) {
   const labels = { LIFE: 'Life', HEALTH: 'Health', CAREER: 'Career', HAPPINESS: 'Happiness', MENTAL: 'Mental', ECONOMIC: 'Economic', CONTROL: 'Self-control', CREATIVITY: 'Creativity', PERSONALITY: 'Personality', SPIRITUALITY: 'Spirituality', EXECUTION: 'Execution', DISCIPLINE: 'Discipline', MPDS: 'Bad habit control', COVERAGE: 'Coverage' }
   return <div className="m07-score-grid">{Object.entries(labels).map(([key, label]) =>
-    <div key={key}><small>{label}</small><strong>{number(scores[key], '%')}</strong></div>)}</div>
+    <div key={key}><small>{label}</small><strong data-tone={scores[key]==null?'none':scores[key]>=70?'good':scores[key]<40?'bad':'mid'}>{number(scores[key], '%')}</strong></div>)}</div>
 }

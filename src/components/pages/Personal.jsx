@@ -15,7 +15,6 @@ function Preferences({ settings, options, setOptions }) {
       <div className="appearance-row">{theme === 'light' ? 'Light' : 'Dark'} theme <ThemeToggle /></div>
       <label className="appearance-row">Reduce motion<input type="checkbox" checked={options.reduce} onChange={() => toggle('reduce')} /></label>
       <label className="appearance-row">24-hour clock<input type="checkbox" checked={options.clock24} onChange={() => toggle('clock24')} /></label>
-      <label className="appearance-row">Show quick links<input type="checkbox" checked={options.links} onChange={() => toggle('links')} /></label>
       <p>Theme is saved on this device. Other preferences reset on refresh.</p>
     </GlassCard>
     {settings && <GlassCard>
@@ -23,8 +22,6 @@ function Preferences({ settings, options, setOptions }) {
       <label className="appearance-row">Show unread indicator<input type="checkbox" checked={options.indicator} onChange={() => toggle('indicator')} /></label>
       <Link className="notice" to="/notifications">Notifications ↗</Link>
       <Link className="notice" to="/phase">Phase of Life ↗</Link>
-      <Link className="notice" to="/tasks">Tasks ↗</Link>
-      <Link className="notice" to="/journal">Journal ↗</Link>
       <Link className="notice" to="/skills">Skills ↗</Link>
       <Link className="notice" to="/configuration">Record configuration ↗</Link>
       <Link className="notice" to="/backup">Backup and restore ↗</Link>

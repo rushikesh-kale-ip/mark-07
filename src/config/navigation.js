@@ -3,14 +3,13 @@ export const personalPages = {
   '/personality': 'My Personality',
   '/phase': 'Phase of Life',
   '/goals': 'My Goals',
-  '/finance': 'Financial Overview',
   '/preferences': 'Preferences'
 }
 
 // Only these existing hash routes can be restored after sign-in.
 export const pages = {
   '/dashboard': 'Dashboard',
-  '/today': 'Today',
+  '/today': 'Health',
   '/tasks': 'Tasks',
   '/journal': 'Journal',
   '/progress': 'Progress',
@@ -31,9 +30,4 @@ export const primaryNavigation = [
   { label: 'Progress', icon: 'progress', to: '/progress' },
   { label: 'Calendar', icon: 'calendar', to: '/calendar' },
   { label: 'Rewards', icon: 'rewards', to: '/rewards' }
-]
-
-export const dailyNavigation = [
-  { to: '/tasks', icon: 'tasks' },
-  { to: '/journal', icon: 'journal' }
 ]

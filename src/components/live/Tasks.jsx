@@ -29,7 +29,7 @@ function TaskEditor({ row, skills, date, onClose, onSaved }) {
   </Modal>
 }
 
-export default function Tasks({ today, onChange }) {
+export default function Tasks({ today, onChange, dateMismatch }) {
   const [params] = useSearchParams()
   const selectedDate = params.get('date')
   const filterDate = /^\d{4}-\d{2}-\d{2}$/.test(selectedDate || '') ? selectedDate : null
@@ -51,7 +51,7 @@ export default function Tasks({ today, onChange }) {
         <div className="row"><h3>{nameOf(t)}</h3><small>{t.Priority__c} · {t.Status__c}</small></div>
         <small>{t.Due_Date__c ? 'Due ' + formatDate(t.Due_Date__c) : 'No due date'}</small>
         {t.Details__c && <p>{t.Details__c}</p>}{t.Obstacle__c && <p>Difficulty · {t.Obstacle__c}</p>}
-        <Actions><button disabled={mutation.busy} onClick={() => setConfirm({ row:t, complete:true })}>Complete</button>
+        <Actions><button disabled={mutation.busy||dateMismatch} onClick={() => setConfirm({ row:t, complete:true })}>Complete</button>
           <button disabled={mutation.busy} onClick={() => setEditor({ row:t })}>Edit / blocker</button>
           <button disabled={mutation.busy} onClick={() => setConfirm({ row:t, complete:false })}>Delete</button></Actions>
       </div>)}
