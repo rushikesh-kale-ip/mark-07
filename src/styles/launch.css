@@ -5,9 +5,8 @@
   z-index: 100;
   display: grid;
   place-items: center;
-  background: var(--theme-color, #e3eafb);
+  background: var(--theme-color, #ffffff);
 }
-[data-theme="dark"] .launch { background: var(--theme-color, #17163a) }
 .launch[aria-hidden="true"] {
   opacity: 0;
   visibility: hidden;
@@ -39,7 +38,6 @@
   letter-spacing: .2em;
   color: var(--ink, #192843);
 }
-[data-theme="dark"] .launch-wordmark { color: var(--ink, #f0f4ff) }
 .launch[aria-hidden="true"] span::after { animation-play-state: paused }
 @keyframes mark07-orbit { to { transform: rotate(360deg) } }
 @media (prefers-reduced-motion: reduce) {

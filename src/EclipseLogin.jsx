@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import ThemeToggle from './components/layout/ThemeToggle'
 import BackgroundScene from './components/layout/BackgroundScene'
 
 function Fingerprint() {
@@ -27,7 +26,6 @@ export default function EclipseLogin({ onLogin, error, loading }) {
     <main className="glass-app entry-screen">
       <BackgroundScene />
       <header className="eclipse-name">MARK <span>07</span></header>
-      <ThemeToggle />
       <div className="eclipse-art" aria-hidden="true" />
       <div className="eclipse-copy">
         <h1>Welcome<br /><em>to MARK-07</em></h1>

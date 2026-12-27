@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Icon from '../common/Icon'
-import ThemeToggle from './ThemeToggle'
 
 import { Link } from 'react-router'
 import { personalPages } from '../../config/navigation'
@@ -8,7 +7,6 @@ import { personalPages } from '../../config/navigation'
 export default function AppHeader({ title, inbox }) {
   const [expanded, setExpanded] = useState(null)
   const name = inbox.displayName || 'Profile'
-  const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()
   const controls = useRef(null)
   const profile = useRef(null)
   const bell = useRef(null)
@@ -53,11 +51,9 @@ export default function AppHeader({ title, inbox }) {
           <p>{inbox.count == null ? 'Count unavailable' : inbox.count + ' unread'}</p>
           <Link to="/notifications" onClick={() => setExpanded(null)}>View notifications ↗</Link>
         </section>
-        <ThemeToggle />
-        <span className="control-divider" aria-hidden="true" />
         <button type="button" className="round-control avatar" ref={profile} aria-label="Profile"
           aria-expanded={expanded === 'profile'} aria-controls="profile-menu"
-          onClick={() => toggle('profile')}>{initials}</button>
+          onClick={() => toggle('profile')}><span className="astro-avatar" aria-hidden="true"><span className="astro-helmet"><i/></span></span></button>
         <section className="header-panel" id="profile-menu" hidden={expanded !== 'profile'}>
           <h2>{name}</h2>
           {Object.entries(personalPages).map(([to, label]) => (

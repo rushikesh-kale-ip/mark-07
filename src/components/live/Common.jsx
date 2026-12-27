@@ -37,13 +37,13 @@ export function Choice({ label, value, onChange, values, blank = 'Not recorded',
     })}
   </select></label>
 }
-export function ScoreList({ scores = {} }) {
+export function ScoreList({ scores = {}, showMeters = true }) {
   return <div className="m07-score-grid m07-saved-scores">{Object.entries(scoreVisuals).filter(([key])=>!['CONSISTENCY','XP'].includes(key)).map(([key, visual])=>{
     const value=scores?.[key], valid=validScore(value)
     return <div key={key} className="m07-score-tile" style={metricStyle(key)}>
       <span className="m07-score-label"><span>{visual.label}</span><span className="symbol"><Icon name={visual.icon} size={17}/></span></span>
       <strong data-performance={scoreBand(value).tone}>{number(valid?value:null,'%')}</strong>
-      {valid?<div className="m07-mini-meter" role="progressbar" aria-label={visual.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}><span data-filled={value>0} style={{'--meter':value+'%'}}/></div>:<small>Not scored</small>}
+      {valid&&showMeters?<div className="m07-mini-meter" role="progressbar" aria-label={visual.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}><span data-filled={value>0} style={{'--meter':value+'%'}}/></div>:!valid?<small>Not scored</small>:null}
     </div>
   })}</div>
 }

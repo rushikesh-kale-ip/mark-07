@@ -52,7 +52,7 @@ export function Skills({ dashboard, onChange }) {
     {skillStates.map(status => <GlassCard key={status}><div className="row"><h2>{status}</h2><small>{items.filter(s => s.Skill_Status__c === status && s.Active__c).length} skills</small></div>
       <div className="reading-grid">{items.filter(s => s.Skill_Status__c === status && s.Active__c).map(s => {
         const live = dashboard?.activeSkills?.find(x => x.key === keyOf(s))
-        return <div className="m07-list-row m07-category-card" style={metricStyle(s.Category__c)} key={keyOf(s)}><h3 className="m07-icon-label"><span className="symbol"><Icon name={scoreVisual(s.Category__c).icon}/></span>{nameOf(s)}</h3><small>{label(s.Category__c)} · {parseJson(s.Settings_JSON__c, {}).targetMinutes ?? 'Default'} min target</small>
+        return <div className="m07-list-row m07-category-card" data-skill-status={status} style={metricStyle(s.Category__c)} key={keyOf(s)}><h3 className="m07-icon-label"><span className="symbol"><Icon name={scoreVisual(s.Category__c).icon}/></span>{nameOf(s)}</h3><small>{label(s.Category__c)} · {parseJson(s.Settings_JSON__c, {}).targetMinutes ?? 'Default'} min target</small>
           {live && <p>{live.xp} XP · Level {live.level} · {live.mastery || 'No mastery yet'} · {live.practiceMinutes} min</p>}
           <Actions><button onClick={() => setEditor({row:s})}>Edit</button>{skillStates.filter(x => x !== status).map(x => <button key={x} disabled={mutation.busy} onClick={() => mutation.run(() => api.skillSave(keyOf(s), { Skill_Status__c:x }), 'Skill updated.')}>{x === 'Active' ? 'Activate' : x}</button>)}</Actions></div>
       })}</div>
@@ -70,7 +70,7 @@ export function Configuration({ onChange }) {
     <GlassCard><div className="row"><h2 className="m07-icon-label"><Icon name="settings"/>Record configuration</h2><Link to="/skills">Manage skills ↗</Link></div>
       <p>Enable or disable seeded permanent routines, metrics and reflection tags. Scoring rules remain controlled by Salesforce.</p><Status {...mutation}/></GlassCard>
     {['Daily Task','Metric','Reflection Tag'].map(type => <GlassCard key={type}><h2>{type === 'Daily Task' ? 'Permanent daily tasks' : type + 's'}</h2>
-      {items.filter(c => c.Type__c === type).sort((a,b) => (a.Display_Order__c || 0) - (b.Display_Order__c || 0)).map(c => <label className="row daily-detail" key={keyOf(c)}><span>{nameOf(c)}</span><input type="checkbox" checked={!!c.Active__c} disabled={mutation.busy || resource.loading} onChange={e => mutation.run(() => api.configSave(keyOf(c), {Active__c:e.target.checked}))}/></label>)}
+      {items.filter(c => c.Type__c === type && !(type==='Daily Task' && (keyOf(c)==='walking'||keyOf(c)?.endsWith('-walking')))).sort((a,b) => (a.Display_Order__c || 0) - (b.Display_Order__c || 0)).map(c => <label className="row daily-detail" key={keyOf(c)}><span>{nameOf(c)}</span><input type="checkbox" checked={!!c.Active__c} disabled={mutation.busy || resource.loading} onChange={e => mutation.run(() => api.configSave(keyOf(c), {Active__c:e.target.checked}))}/></label>)}
       {!items.some(c => c.Type__c === type) && <p>No configuration records.</p>}</GlassCard>)}
   </div>}</Remote>
 }
@@ -118,12 +118,12 @@ export function Knowledge({ type: fixedType, onChange }) {
         <select aria-label="Archive filter" value={archive?'archive':'active'} onChange={e => setArchive(e.target.value==='archive')}><option value="active">Active</option><option value="archive">Archived</option></select>
         <button className="daily-action" onClick={() => setEditor({})}>+ Add entry</button>
       </div><small>{filtered.length} entries · Salesforce</small><Status {...mutation}/></GlassCard>
-      <div className="reading-grid">{filtered.map(i => <GlassCard className="reading" key={keyOf(i)}><div className="eyebrow m07-icon-label"><Icon name={i.Type__c==='Affirmation'?'quote':i.Type__c==='Personality'?'people':i.Type__c==='Philosophy'?'lotus':'library'} size={17}/>{i.Type__c}</div><h2>{nameOf(i)}</h2>
+      <div className="reading-grid">{filtered.map(i => <GlassCard className="reading m07-library-card" data-kind={i.Type__c} key={keyOf(i)}><div className="eyebrow m07-icon-label"><Icon name={i.Type__c==='Affirmation'?'quote':i.Type__c==='Personality'?'people':i.Type__c==='Philosophy'?'lotus':'library'} size={17}/>{i.Type__c}</div><h2>{nameOf(i)}</h2>
         <p>{i.Content__c}</p>{i.Skill_Key__c && <small>Skill · {nameOf(skills.find(s => keyOf(s) === i.Skill_Key__c) || {key:i.Skill_Key__c})}</small>}
         <small>{tagList(i.Tags_JSON__c).join(' · ')}</small>
         {/^https?:\/\//i.test(i.Source_URL__c || '') && <a href={i.Source_URL__c} target="_blank" rel="noreferrer">Source ↗</a>}
-        <Actions><button onClick={() => setEditor({row:i})}>Edit</button><button disabled={mutation.busy} onClick={() => mutation.run(() => api.knowledgeSave(keyOf(i), {Active__c:!i.Active__c}))}>{i.Active__c ? 'Archive' : 'Restore'}</button>
-          <button disabled={mutation.busy} onClick={() => setRemove(i)}>Delete</button></Actions></GlassCard>)}</div>
+        <Actions><button data-action="edit" onClick={() => setEditor({row:i})}><Icon name="edit" size={16}/>Edit</button><button data-action="archive" disabled={mutation.busy} onClick={() => mutation.run(() => api.knowledgeSave(keyOf(i), {Active__c:!i.Active__c}))}><Icon name="archive" size={16}/>{i.Active__c ? 'Archive' : 'Restore'}</button>
+          <button data-action="delete" disabled={mutation.busy} onClick={() => setRemove(i)}><Icon name="trash" size={16}/>Delete</button></Actions></GlassCard>)}</div>
       {!filtered.length && <GlassCard>No matching entries.</GlassCard>}
       {editor && <KnowledgeEditor row={editor.row} type={fixedType || type} skills={skills} onClose={() => setEditor(null)} onSaved={updated}/>}
       {remove && <Modal title="Delete entry?" onClose={() => !mutation.busy && setRemove(null)}><p>{nameOf(remove)}</p><Status {...mutation}/>

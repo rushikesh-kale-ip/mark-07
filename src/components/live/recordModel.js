@@ -18,7 +18,7 @@ export const groups = [
   ['Sleep','30%', [['sleep','Sleep quality',description.sleep]]],
   ['Personal Care','10%', [['routine-bath','Overall hygiene',description.hygiene],['routine-skincare','Skincare',description.care],['routine-haircare','Haircare',description.care]]],
   ['Diet & Nutrition','30%', [['routine-nutrition','Diet quality',description.diet],['routine-hydration','Water intake',description.water]]],
-  ['Exercise & Meditation','30%', [['routine-gym','Gym',description.intensity],['routine-meditation','Meditation',description.meditation],['routine-surya-namaskar','Surya Namaskar',description.routine],['routine-pranayama','Pranayama',description.routine],['routine-yoga','Yogasana',description.routine],['routine-cardio','Cardio',description.intensity],['walking','Walking',description.intensity]]],
+  ['Exercise & Meditation','30%', [['routine-gym','Gym',description.intensity],['routine-meditation','Meditation',description.meditation],['routine-surya-namaskar','Surya Namaskar',description.routine],['routine-pranayama','Pranayama',description.routine],['routine-yoga','Yogasana',description.routine],['routine-cardio','Cardio',description.intensity]]],
   ['Spirituality',null,[['routine-spiritual-learning','Spiritual knowledge',description.routine],['routine-affirmations','Affirmations',description.routine],['routine-gratitude','Gratitude',description.routine]]],
   ['Career & Creativity',null,[['office','Office work',description.routine],['project','Personal project',description.routine],['learning','Learning',description.routine],['routine-enjoyable-activity','Enjoyable / creative activity',description.routine]]]
 ]
@@ -57,6 +57,13 @@ export function buildDailyPatch(changed,input,latest,feeling,journalOnly) {
   if(journalOnly){
     if(!dayModes.includes(feeling.mode)||feeling.friction.length<1||feeling.friction.length>3||feeling.friction.some(v=>!frictionOptions.includes(v)))throw new Error('Choose DayMode and 1–3 Friction and Booster options.')
     patch.feeling=encodeFeeling(feeling.mode,feeling.friction,feeling.legacy)
-  } else if(latest.actions?.['routine-review-spending']==null)patch.exempt=toggle(patch.exempt||latest.exempt||[],'routine-review-spending',true)
+  } else {
+    // Removed inputs must not make a planned rest day incomplete. Retain past
+    // recorded walking and leave its historical score contribution intact.
+    for(const key of ['routine-review-spending','walking']){
+      if(latest.actions?.[key]==null && !(patch.exempt||latest.exempt||[]).includes(key))
+        patch.exempt=toggle(patch.exempt||latest.exempt||[],key,true)
+    }
+  }
   return patch
 }

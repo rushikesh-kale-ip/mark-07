@@ -2,52 +2,22 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { runInNewContext } from 'node:vm'
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url))
 const html = read('index.html').toString()
-const init = html.match(/<script id="theme-init">([\s\S]*?)<\/script>/)[1]
-
-function initialTheme(saved, dark) {
-  const meta = {content: html.match(/name="theme-color" content="([^"]+)"/)[1]}
-  const document = {documentElement: {dataset: {}}, querySelector: () => meta}
-  const localStorage = {
-    getItem(key) {
-      assert.equal(key, 'mark07-theme')
-      if (saved instanceof Error) throw saved
-      return saved
-    }
-  }
-  const matchMedia = query => {
-    assert.equal(query, '(prefers-color-scheme: dark)')
-    return {matches: dark}
-  }
-  runInNewContext(init, { document, localStorage, matchMedia })
-  assert.equal(meta.content, document.documentElement.dataset.theme === 'dark' ? '#17163a' : '#e3eafb')
-  return document.documentElement.dataset.theme
-}
-
-test('first visit opens light before the application loads, even on dark devices', () => {
-  assert.ok(html.indexOf(init) < html.indexOf('</head>'))
-  assert.equal(initialTheme(null, true), 'light')
-  assert.equal(initialTheme(null, false), 'light')
-})
-
-test('the stored choice overrides system preference in both directions', () => {
-  assert.equal(initialTheme('light', true), 'light')
-  assert.equal(initialTheme('dark', false), 'dark')
-})
-
-test('unavailable storage and invalid settings fall back to light', () => {
-  assert.equal(initialTheme(new Error('Blocked storage'), true), 'light')
-  assert.equal(initialTheme('invalid', true), 'light')
+test('light mode is fixed before React loads, including a device with an old dark preference', () => {
+  assert.match(html, /<html lang="en" data-theme="light">/)
+  assert.match(html, /name="theme-color" content="#ffffff"/)
+  assert.doesNotMatch(html, /mark07-theme|data-theme="dark"/)
+  for(const path of ['src/EclipseLogin.jsx','src/components/layout/AppHeader.jsx','src/components/pages/Personal.jsx','src/main.jsx'])
+    assert.doesNotMatch(read(path).toString(), /ThemeToggle|ThemeProvider|useTheme/)
 })
 
 test('PWA opening colors match the default page and the side panel stays script-free', () => {
   const manifest = JSON.parse(read('public/manifest.webmanifest'))
   const side = read('public/eclipse.html').toString()
-  assert.equal(manifest.background_color, '#e3eafb')
-  assert.equal(manifest.theme_color, '#e3eafb')
+  assert.equal(manifest.background_color, '#ffffff')
+  assert.equal(manifest.theme_color, '#ffffff')
   assert.deepEqual(manifest.icons.map(icon => icon.src), ['192.png', '512.png'])
   assert.doesNotMatch(side, /<script\b/i)
   for (const page of [html, side]) {

@@ -2,7 +2,9 @@ import React from 'react'
 import GlassCard from '../common/GlassCard'
 import Icon from '../common/Icon'
 import {number} from '../live/Common'
-import {badgeFor,categoryTitle,rankTone,scoreBand} from './performanceModel'
+import {api} from '../../services/mark07Api'
+import {useRemote} from '../../hooks/useRemote'
+import {badgeFor,categoryTitle,rankTone,scoreBand,lifetimeRankPath} from './performanceModel'
 
 export function Trophy({rank,size='small'}){
   return <span className={'m07-trophy m07-trophy-'+size} data-rank={rank?rankTone(rank):'locked'} aria-label={rank?rank+' trophy':'Not ranked'} role="img"><Icon name="rewards" size={size==='hero'?48:size==='large'?30:19}/></span>
@@ -26,4 +28,10 @@ export function PerformanceCard({category,summary,progress,onOpen}){
     <div className="m07-performance-body"><Ring value={value} label={category.label}/><div className="m07-performance-meta"><strong>{title}</strong><small className="m07-rank-caption" data-rank={badge?.tone||'locked'}>{badge?`${badge.name} · ${band.label}`:'Unranked'}</small><small>{eligible!=null?`${count}/${eligible} eligible days`:`${count} recorded days`}{badge&&(eligible??count)<3?' · Early result':''}</small></div></div>
     <div className="m07-performance-foot"><small className="m07-icon-label"><Icon name={progress?.xp!=null?'bolt':'rewards'} size={15}/>{progress?.xp!=null?number(progress.xp,' lifetime XP'):'30-day badge'}</small>{onOpen&&<span aria-hidden="true">↗</span>}</div>
   </GlassCard>
+}
+
+export function LifetimeRankPath({standing,source}){
+  const resource=useRemote(api.config)
+  const path=lifetimeRankPath(resource.data,standing,source)
+  return path.length>0&&<div className="m07-lifetime-path" aria-label="Lifetime XP rank journey">{path.map(rank=><div key={rank.name} data-state={rank.state} aria-current={rank.state==='current'?'step':undefined}><Trophy rank={rank.name}/><small>{rank.name}</small></div>)}</div>
 }

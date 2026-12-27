@@ -9,7 +9,6 @@ import { Skills, Configuration, Knowledge, Phases, Profile, Notifications } from
 import { Calendar, Progress, Rewards } from './components/live/History'
 import Backup from './components/live/Backup'
 import Personal from './components/pages/Personal'
-import ThemeProvider from './theme/ThemeProvider'
 import { watchMinute } from './components/layout/clock'
 import AppShell from './components/layout/AppShell'
 import { dateKey } from './components/dashboard/dates'
@@ -29,6 +28,8 @@ import './styles/tracking.css'
 import './styles/live.css'
 import './styles/integration.css'
 import './styles/living.css'
+import './styles/pearl.css'
+import './styles/chroma.css'
 import { HashRouter, Routes, Route, Navigate, useLocation } from "react-router"
 import { login, handleCallback } from "./services/authService"
 
@@ -167,7 +168,7 @@ function App() {
   </>
 }
 
-createRoot(document.getElementById('root')).render(<ThemeProvider><App /></ThemeProvider>)
+createRoot(document.getElementById('root')).render(<App />)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => console.warn('Offline mode unavailable'))
 }

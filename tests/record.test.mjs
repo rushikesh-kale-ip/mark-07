@@ -9,11 +9,20 @@ test('four proposed health sections total 100%',()=>assert.equal(groups.slice(0,
 test('journal and health saves retain existing fields and send only supported patch keys',()=>{
   const latest={actions:{office:100,'routine-gym':50},ratings:{energy:4},journal:'existing',exempt:['routine-cardio']}
   const health=buildDailyPatch({actions:{sleep:true},sleepHours:true},{actions:{sleep:100},sleepHours:8},latest,{},false)
-  assert.deepEqual(health,{actions:{office:100,'routine-gym':50,sleep:100},sleepHours:8,exempt:['routine-cardio','routine-review-spending']})
+  assert.deepEqual(health,{actions:{office:100,'routine-gym':50,sleep:100},sleepHours:8,exempt:['routine-cardio','routine-review-spending','walking']})
   const feeling={mode:dayModes[0],friction:[frictionOptions[4]],legacy:''}
   const journal=buildDailyPatch({ratings:{happiness:true},journal:true},{ratings:{happiness:5},journal:'tomorrow'},latest,feeling,true)
   assert.deepEqual(journal,{ratings:{energy:4,happiness:5},journal:'tomorrow',feeling:'DayMode: Flow and Peak\nFriction and Booster: Deep Focus'})
   assert.throws(()=>buildDailyPatch({}, {},latest,{mode:dayModes[0],friction:[]},true),/Choose DayMode/)
 })
 
-test('daily section order and hygiene retain existing action key',()=>{assert.deepEqual(groups.map(g=>g[0]),['Sleep','Personal Care','Diet & Nutrition','Exercise & Meditation','Spirituality','Career & Creativity']);assert.deepEqual(groups[1][2][0].slice(0,2),['routine-bath','Overall hygiene']);assert.equal(groups[3][2].some(([key])=>key==='walking'),true)})
+test('daily section order and hygiene retain existing action key',()=>{assert.deepEqual(groups.map(g=>g[0]),['Sleep','Personal Care','Diet & Nutrition','Exercise & Meditation','Spirituality','Career & Creativity']);assert.deepEqual(groups[1][2][0].slice(0,2),['routine-bath','Overall hygiene']);assert.equal(groups[3][2].some(([key])=>key==='walking'),false)})
+
+
+test('hidden legacy walking, steps and work minutes stay untouched; known walking is not exempted',()=>{
+ const latest={actions:{walking:100},steps:3000,workMinutes:120,exempt:[]}
+ const patch=buildDailyPatch({actions:{sleep:true}},{actions:{sleep:100}},latest,{},false)
+ assert.deepEqual(patch.actions,{walking:100,sleep:100})
+ assert.deepEqual(patch.exempt,['routine-review-spending'])
+ assert.ok(!('steps' in patch)&&!('workMinutes' in patch))
+})

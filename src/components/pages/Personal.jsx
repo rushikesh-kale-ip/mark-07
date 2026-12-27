@@ -2,21 +2,17 @@ import React from 'react'
 import { Link } from 'react-router'
 import Icon from '../common/Icon'
 import GlassCard from '../common/GlassCard'
-import ThemeToggle from '../layout/ThemeToggle'
-import { useTheme } from '../../theme/ThemeProvider'
 
 function Preferences({ settings, options, setOptions }) {
-  const { theme } = useTheme()
   function toggle(name) {
     setOptions(prev => ({ ...prev, [name]: !prev[name] }))
   }
   return <>
     <GlassCard>
       <h2 className="m07-icon-label"><Icon name="sun"/>Appearance</h2>
-      <div className="appearance-row">{theme === 'light' ? 'Light' : 'Dark'} theme <ThemeToggle /></div>
       <label className="appearance-row">Reduce motion<input type="checkbox" checked={options.reduce} onChange={() => toggle('reduce')} /></label>
       <label className="appearance-row">24-hour clock<input type="checkbox" checked={options.clock24} onChange={() => toggle('clock24')} /></label>
-      <p>Theme is saved on this device. Other preferences reset on refresh.</p>
+      <p>Preferences reset on refresh.</p>
     </GlassCard>
     {settings && <GlassCard>
       <h2 className="m07-icon-label"><Icon name="settings"/>Application</h2>

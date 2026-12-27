@@ -26,7 +26,7 @@
 .m07-dashboard-stats .m07-score-grid > div + div { border-left:var(--divider) }
 .m07-quick-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap-md) }
 .m07-quick-actions a { display:grid; place-items:center; text-decoration:none; text-align:center; min-height:44px; padding-block:8px!important }
-.m07-chart svg { display:block; width:100%; height:auto; min-height:150px }
+.m07-chart .m07-trend-plot { display:block; width:100%; height:auto; min-height:150px }
 .m07-chart details,.m07-day-detail details { margin-top:var(--gap-md) }
 .m07-day-detail h3 { margin-top:var(--gap-lg) }
 .m07-error { color:var(--ink)!important; border-left:3px solid var(--pink); padding:8px 12px; background:var(--hover); white-space:pre-wrap; overflow-wrap:anywhere }

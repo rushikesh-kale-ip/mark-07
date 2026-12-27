@@ -4,10 +4,12 @@ import Icon from './Icon'
 export default function Modal({ title, onClose, children, className = '' }) {
   const ref = useRef(null)
   const titleId = useId()
+  const heading = useRef(null)
 
   useLayoutEffect(() => {
     const dialog = ref.current
     dialog.showModal()
+    heading.current?.focus({preventScroll:true})
     return () => dialog.close()
   }, [])
 
@@ -16,7 +18,7 @@ export default function Modal({ title, onClose, children, className = '' }) {
       onClick={event => { if (event.target === event.currentTarget) onClose() }}>
       <div className="modal-body">
         <div className="modal-heading">
-          <h2 id={titleId}>{title}</h2>
+          <h2 ref={heading} id={titleId} tabIndex={-1}>{title}</h2>
           <button className="round-control" type="button" aria-label="Close" onClick={onClose}>
             <Icon name="close" />
           </button>

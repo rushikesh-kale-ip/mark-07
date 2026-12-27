@@ -119,7 +119,7 @@
 .m07-rating-buttons button[aria-pressed=true]:not([data-tone]) { color:var(--sub); border-color:var(--sub); background:var(--sheet); box-shadow:none }
 .m07-save { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; }
 .m07-save>small { flex-basis:100% }
-.m07-chart svg { background:color-mix(in srgb,var(--sheet) 66%,transparent); border:var(--divider); border-radius:12px; margin-block:12px; }
+.m07-chart .m07-trend-plot { background:color-mix(in srgb,var(--sheet) 66%,transparent); border:var(--divider); border-radius:12px; margin-block:12px; }
 .m07-mastery-grid>div { background:var(--control-surface) }
 .m07-mastery-grid strong { color:var(--metric-color,var(--accent)) }
 .glass-app .calendar .dates button[aria-pressed=true] { background:var(--action-fill); color:white }
@@ -138,7 +138,7 @@
   .m07-score-tile:nth-child(3n) { animation-delay:80ms }
   .m07-health-section>summary::after { transition:transform .22s ease-out }
   .m07-success { animation:living-confirm .25s ease-out both }
-  .m07-chart svg { animation:living-confirm .42s ease-out both }
+  .m07-chart .m07-trend-plot { animation:living-confirm .42s ease-out both }
   .glass-app .m07-performance-card,.glass-app .m07-four-actions a { transition:transform .22s,box-shadow .22s,border-color .22s,background-color .22s }
   @media(hover:hover) {
     .glass-app .m07-performance-card:hover { transform:translateY(-3px); box-shadow:0 12px 30px var(--shadow),0 0 0 1px color-mix(in srgb,var(--metric-color) 20%,transparent) }
