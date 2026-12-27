@@ -11,16 +11,16 @@ const description = {
   diet:['No meal recorded','Irregular meals','Partially followed planned meals','Mostly followed planned meals','Followed planned meals; adequacy is separate'],
   water:['Neglected hydration','Low attention','Moderate attention','Good hydration routine','Consistent and appropriate hydration'],
   intensity:['None','Light','Medium','Strong','Hard'], meditation:['None','Brief','Moderate','Focused','Deep'],
-  routine:['None','Started','Partial','Most','Complete'], bath:['Skipped','Just freshened up','Good but irregular timing','Good','Excellent'],
+  routine:['None','Started','Partial','Most','Complete'], hygiene:['Skipped','Minimal hygiene','Basic hygiene completed','Good overall hygiene','Complete and timely hygiene routine'],
   care:['Skipped','Incomplete','Bare minimum','Proper','Proper and on time']
 }
 export const groups = [
   ['Sleep','30%', [['sleep','Sleep quality',description.sleep]]],
+  ['Personal Care','10%', [['routine-bath','Overall hygiene',description.hygiene],['routine-skincare','Skincare',description.care],['routine-haircare','Haircare',description.care]]],
   ['Diet & Nutrition','30%', [['routine-nutrition','Diet quality',description.diet],['routine-hydration','Water intake',description.water]]],
   ['Exercise & Meditation','30%', [['routine-gym','Gym',description.intensity],['routine-meditation','Meditation',description.meditation],['routine-surya-namaskar','Surya Namaskar',description.routine],['routine-pranayama','Pranayama',description.routine],['routine-yoga','Yogasana',description.routine],['routine-cardio','Cardio',description.intensity],['walking','Walking',description.intensity]]],
-  ['Personal Care','10%', [['routine-bath','Bath',description.bath],['routine-skincare','Skincare',description.care],['routine-haircare','Haircare',description.care]]],
-  ['Career & Creativity',null,[['office','Office work',description.routine],['project','Personal project',description.routine],['learning','Learning',description.routine],['routine-enjoyable-activity','Enjoyable / creative activity',description.routine]]],
-  ['Spirituality',null,[['routine-spiritual-learning','Spiritual knowledge',description.routine],['routine-affirmations','Affirmations',description.routine],['routine-gratitude','Gratitude',description.routine]]]
+  ['Spirituality',null,[['routine-spiritual-learning','Spiritual knowledge',description.routine],['routine-affirmations','Affirmations',description.routine],['routine-gratitude','Gratitude',description.routine]]],
+  ['Career & Creativity',null,[['office','Office work',description.routine],['project','Personal project',description.routine],['learning','Learning',description.routine],['routine-enjoyable-activity','Enjoyable / creative activity',description.routine]]]
 ]
 // Preserve legacy free-text feelings, while using the existing feeling string for new selections.
 export function decodeFeeling(value) {

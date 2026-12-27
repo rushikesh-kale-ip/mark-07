@@ -14,7 +14,7 @@ function DayDetails({ day, today }) {
   const load=useCallback(signal=>api.daily(day,signal),[day])
   const resource=useRemote(load,day)
   return <Remote resource={resource}>{d=><GlassCard className="m07-day-detail">
-    <div className="row"><h2>{formatDate(day)}</h2>{day===today&&<Link to="/today">Edit health ↗</Link>}</div>
+    <div className="row"><h2>{formatDate(day)}</h2>{day===today&&<Link to="/today">Edit today’s day ↗</Link>}</div>
     {!d.exists?<p>No record on this date.</p>:<>
       <h3>Reflection</h3><div className="m07-reflection-history"><strong>{d.inputs?.feeling||'No day mode recorded'}</strong><p>{d.inputs?.thoughts||'No thoughts recorded.'}</p><h4>What’s next?</h4><p>{d.inputs?.journal||'No journal entry.'}</p></div>
       <small>{d.inputs?.tags?.map(k=>d.configuration?.items?.find(c=>keyOf(c)===k)?.Name||k).join(' · ')}</small>

@@ -15,3 +15,5 @@ test('journal and health saves retain existing fields and send only supported pa
   assert.deepEqual(journal,{ratings:{energy:4,happiness:5},journal:'tomorrow',feeling:'DayMode: Flow and Peak\nFriction and Booster: Deep Focus'})
   assert.throws(()=>buildDailyPatch({}, {},latest,{mode:dayModes[0],friction:[]},true),/Choose DayMode/)
 })
+
+test('daily section order and hygiene retain existing action key',()=>{assert.deepEqual(groups.map(g=>g[0]),['Sleep','Personal Care','Diet & Nutrition','Exercise & Meditation','Spirituality','Career & Creativity']);assert.deepEqual(groups[1][2][0].slice(0,2),['routine-bath','Overall hygiene']);assert.equal(groups[3][2].some(([key])=>key==='walking'),true)})

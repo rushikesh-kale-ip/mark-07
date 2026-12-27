@@ -55,8 +55,8 @@ export default function LiveDashboard({data,error,reload,now,options,today}) {
   const date=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
   const clock=now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:!options.clock24})
   const title=greeting(now.getHours())+(data.profile?.displayName?', '+data.profile.displayName:'')
-  return <><div className="page-intro"><div><h1 id="page-title" tabIndex={-1}>{title}</h1><time dateTime={now.toISOString()}>{date}<span className="daily-clock">{clock}</span></time></div></div>
+  return <>
     {error&&<GlassCard><Status error={error}/><button onClick={reload}>Retry</button></GlassCard>}
-    <Dashboard data={data} now={now} reload={reload}/>
+    <Dashboard data={data} now={now} reload={reload} title={title} date={date} clock={clock}/>
   </>
 }

@@ -93,14 +93,14 @@
 .m07-performance-card:focus-visible { border-color:var(--metric-color) }
 @media(hover:hover){.glass-app .m07-performance-card:hover { background:linear-gradient(130deg,color-mix(in srgb,var(--metric-color) 11%,transparent),transparent 65%),var(--panel); border-color:color-mix(in srgb,var(--metric-color) 60%,transparent) }}
 .m07-performance-body { display:grid; grid-template-columns:minmax(72px,112px) minmax(0,1fr); align-items:center; gap:14px }
-.m07-score-ring { position:relative; aspect-ratio:1; width:100%; max-width:112px; border-radius:50%; padding:7px; display:grid; place-items:center; background:conic-gradient(from -90deg,var(--performance-color) 0 var(--ring-value),var(--rule) var(--ring-value) 100%); box-shadow:inset 0 0 0 1px var(--rule); color:var(--performance-color) }
+.m07-score-ring { position:relative; aspect-ratio:1; width:100%; max-width:112px; border-radius:50%; padding:7px; display:grid; place-items:center; background:conic-gradient(from -90deg,var(--metric-color) 0 var(--ring-value),var(--rule) var(--ring-value) 100%); box-shadow:inset 0 0 0 1px var(--rule); color:var(--performance-color) }
 .m07-ring-inner { width:100%; height:100%; min-width:0; border-radius:50%; background:var(--sheet); display:grid; place-items:center; box-shadow:inset 0 0 12px var(--rule) }
 .m07-ring-inner strong { font-size:clamp(16px,1.7vw,23px); font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.035em; line-height:1; white-space:nowrap }
 .m07-score-ring[data-performance=none] { background:var(--rule) }
 .m07-performance-meta { display:grid; gap:4px; min-width:0; overflow-wrap:anywhere }
 .m07-performance-meta strong { color:var(--ink); font-size:clamp(13px,1.1vw,16px); line-height:1.25; font-weight:600 }
 .m07-performance-meta small { line-height:1.35 }
-.m07-performance-meta small[data-performance] { color:var(--performance-color); font-weight:550 }
+.m07-performance-meta .m07-rank-caption { color:var(--medal,var(--sub)); font-weight:600 }
 .m07-performance-foot { display:flex; gap:4px; justify-content:space-between; align-items:center; border-top:var(--divider); padding-top:10px; min-width:0 }
 .m07-performance-foot span { color:var(--metric-color); font-size:16px }
 .m07-trophy { --medal:var(--sub); display:inline-grid; place-items:center; width:34px; height:37px; flex:none; color:var(--medal); background:linear-gradient(145deg,color-mix(in srgb,var(--medal) 22%,transparent),color-mix(in srgb,var(--medal) 3%,transparent)); clip-path:polygon(50% 0,94% 20%,94% 73%,50% 100%,6% 73%,6% 20%); position:relative }
@@ -108,7 +108,7 @@
 .m07-trophy svg { filter:drop-shadow(0 2px 4px color-mix(in srgb,var(--medal) 27%,transparent)); z-index:1 }
 .m07-trophy-large { width:56px; height:62px }
 .m07-trophy-hero { width:92px; height:102px }
-.m07-trophy[data-rank=bronze]{--medal:var(--medal-bronze)}.m07-trophy[data-rank=silver]{--medal:var(--medal-silver)}.m07-trophy[data-rank=gold]{--medal:var(--medal-gold)}.m07-trophy[data-rank=platinum]{--medal:var(--medal-platinum)}.m07-trophy[data-rank=diamond]{--medal:var(--medal-diamond)}.m07-trophy[data-rank=master]{--medal:var(--medal-master)}.m07-trophy[data-rank=eclipse]{--medal:var(--medal-eclipse)}.m07-trophy[data-rank=locked]{opacity:.40}
+:is(.m07-trophy,.m07-rank-caption)[data-rank=bronze]{--medal:var(--medal-bronze)}:is(.m07-trophy,.m07-rank-caption)[data-rank=silver]{--medal:var(--medal-silver)}:is(.m07-trophy,.m07-rank-caption)[data-rank=gold]{--medal:var(--medal-gold)}:is(.m07-trophy,.m07-rank-caption)[data-rank=platinum]{--medal:var(--medal-platinum)}:is(.m07-trophy,.m07-rank-caption)[data-rank=diamond]{--medal:var(--medal-diamond)}:is(.m07-trophy,.m07-rank-caption)[data-rank=master]{--medal:var(--medal-master)}:is(.m07-trophy,.m07-rank-caption)[data-rank=eclipse]{--medal:var(--medal-eclipse)}.m07-trophy[data-rank=locked]{opacity:.40}
 .m07-rank-panel { display:grid; gap:12px; padding-block:16px }
 .m07-rank-heading { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center }
 .m07-rank-heading h2 { margin:3px 0; font-size:clamp(18px,2vw,25px) }
@@ -138,3 +138,41 @@
 .m07-earned-item>div { display:grid; gap:5px; min-width:0; overflow-wrap:anywhere }
 @media(max-width:900px){.m07-performance-body { grid-template-columns:1fr; justify-items:start; gap:9px }.m07-score-ring{max-width:92px}.m07-ring-inner strong{font-size:19px}.m07-badge-ladder{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:510px){.m07-performance-card .metric-name{grid-template-columns:auto minmax(0,1fr) auto;gap:4px}.m07-performance-card .symbol{width:26px;height:26px}.m07-trophy-small{width:28px;height:31px}.m07-performance-body{justify-items:start}.m07-score-ring{max-width:82px;padding:6px}.m07-ring-inner strong{font-size:17px}.m07-rank-heading{gap:8px}.m07-rank-heading>strong{font-size:13px}.m07-rank-heading h2 small{display:block}.m07-badge-ladder{grid-template-columns:repeat(3,minmax(0,1fr))}.m07-reward-hero-main{gap:10px}.m07-trophy-hero{width:76px;height:84px}.m07-reward-hero-stats{gap:6px}}
+
+/* Compact daily command center; category hue stays independent of score quality. */
+.m07-rank-intro { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px 16px; padding-bottom:10px; border-bottom:var(--divider) }
+.m07-rank-intro h1 { font-size:clamp(21px,2.3vw,32px); line-height:1.2; margin:0; letter-spacing:-.035em; overflow-wrap:anywhere }
+.m07-rank-intro time { color:var(--sub); font-size:12px; font-variant-numeric:tabular-nums; line-height:1.5 }
+.m07-rank-intro .daily-clock { margin-left:8px; padding-left:8px; white-space:nowrap }
+.m07-inline-affirmation { display:flex; gap:8px; justify-content:space-between; align-items:center; padding:6px 10px; border-left:2px solid var(--purple); background:color-mix(in srgb,var(--purple) 6%,transparent); border-radius:6px; color:var(--purple); font-size:13px; line-height:1.5; text-align:left }
+.m07-inline-affirmation span { min-width:0; overflow-wrap:anywhere }
+.m07-inline-affirmation button { flex:none; padding:0; width:44px; height:44px; border:0; background:none; color:inherit; cursor:pointer; font:inherit }
+.m07-rank-panel { margin-top:var(--gap-md) }
+@property --ring-value { syntax:'<percentage>'; inherits:false; initial-value:0% }
+@property --charge { syntax:'<percentage>'; inherits:false; initial-value:0% }
+@keyframes m07-ring-reveal { from { --ring-value:0% } }
+@keyframes m07-charge-reveal { from { --charge:0% } }
+@keyframes m07-surface-reveal { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:translateY(0) } }
+@keyframes m07-affirmation-reveal { from { opacity:0; transform:translateY(3px) } to { opacity:1; transform:translateY(0) } }
+@keyframes m07-medal-reveal { from { opacity:.55; transform:scale(.88) } to { opacity:1; transform:scale(1) } }
+@media(prefers-reduced-motion:no-preference) {
+  .m07-rank-panel { animation:m07-surface-reveal .44s ease-out both }
+  .m07-performance-card { animation:m07-surface-reveal .4s ease-out both }
+  .m07-performance-card:nth-child(2n) { animation-delay:45ms }
+  .m07-performance-card:nth-child(3n) { animation-delay:90ms }
+  .m07-score-ring:not([data-performance=none]) { animation:m07-ring-reveal .85s cubic-bezier(.2,.75,.2,1) both; transition:--ring-value .45s ease-out }
+  .m07-xp-orbit span { animation:m07-charge-reveal .62s ease-out var(--charge-delay,0ms) both }
+  .m07-trophy:not([data-rank=locked]) svg { animation:m07-medal-reveal .48s ease-out both }
+  .m07-inline-affirmation span { animation:m07-affirmation-reveal .4s ease-out both }
+  .m07-health-section[open]>.m07-health-content { animation:m07-surface-reveal .23s ease-out both }
+  .m07-rating-buttons button { transition:background .18s,border-color .18s,transform .18s }
+  .m07-rating-buttons button:active:not(:disabled) { transform:scale(.94) }
+  .m07-performance-card .symbol,.m07-performance-card .m07-trophy { transition:transform .25s ease-out }
+  @media(hover:hover) {
+    .m07-performance-card:hover .symbol { transform:scale(1.08) }
+    .m07-performance-card:hover .m07-trophy:not([data-rank=locked]) { transform:translateY(-2px) }
+  }
+}
+.glass-app[data-motion=reduce] :is(.m07-performance-card,.m07-rank-panel,.m07-score-ring,.m07-xp-orbit span,.m07-trophy svg,.m07-inline-affirmation span,.m07-health-content) { animation:none!important; transition:none!important }
+.glass-app[data-motion=reduce] :is(.m07-performance-card .symbol,.m07-performance-card .m07-trophy,.m07-rating-buttons button) { transform:none!important }
+@media(max-width:510px) { .m07-rank-intro { display:grid; gap:5px } .m07-inline-affirmation { font-size:12px } }
