@@ -7,7 +7,6 @@
 .day-v2 .m07-rating-label { flex-wrap:wrap }
 .day-v2 .m07-rating-label:has(details[open]) details { flex-basis:100% }
 .day-v2 .m07-reference ul { margin:4px 0; padding-left:20px; line-height:1.6 }
-.glass-app .day-v2 .m07-rating-buttons button[aria-pressed=true] { border-color:var(--metric-color); color:var(--metric-color); background:color-mix(in srgb,var(--metric-color) 10%,white) }
 .day-v2 .m07-tags { display:flex; gap:7px; flex-wrap:wrap }
 .day-v2 .m07-tags .m07-check { background:#f4f7fc; border-radius:20px; padding:7px 12px; cursor:pointer }
 .day-v2 .m07-tags .m07-check:has(:checked) { background:color-mix(in srgb,var(--metric-color) 10%,white); color:var(--metric-color) }
@@ -28,4 +27,71 @@
  .day-v2 .day-tabs button { font-size:13px }
  .day-v2 .m07-rating-buttons { gap:4px }
  .glass-app .day-v2 .m07-rating-buttons button { min-width:36px; padding-inline:5px; flex:1 }
+}
+
+.day-v2 .day-help { display:block; color:var(--sub); font-size:.85rem; font-weight:400; line-height:1.45; margin:4px 0 }
+.day-v2 .day-field { display:grid; gap:3px; min-width:0; padding-block:8px }
+.day-v2 .day-field label { font-weight:550 }
+.day-v2 .day-count { font-size:.8rem; color:var(--sub); font-variant-numeric:tabular-nums; margin-left:auto }
+.day-v2 .m07-rating-copy { flex:1 1 120px }
+.glass-app .day-v2 .m07-category-label { font-size:.87rem; margin-top:3px; line-height:1.4 }
+.day-v2 .m07-reference summary { font-size:1.1rem; padding:9px }
+.day-v2 .m07-reference table { width:100%; border-collapse:collapse; text-align:left; line-height:1.5 }
+.day-v2 .m07-reference :is(th,td) { padding:6px 10px; vertical-align:top }
+.day-v2 .m07-reference th { white-space:nowrap; color:var(--metric-color) }
+.day-v2 .m07-reference tr:nth-child(odd) { background:#f4f7fc }
+.glass-app .day-v2 .m07-rating-buttons { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); width:min(100%,320px); gap:5px }
+.glass-app .day-v2 .m07-rating-buttons[data-scale=percent] { grid-template-columns:repeat(5,minmax(0,1fr)) }
+.glass-app .day-v2 .m07-rating-buttons button { min-width:0; min-height:44px; padding:3px 0; font-variant-numeric:tabular-nums }
+.glass-app .day-v2 .m07-rating-buttons button:disabled { opacity:.42; background:#f2f5fa; box-shadow:none; cursor:not-allowed }
+.day-v2 .day-results { margin-top:14px; padding:14px; border-radius:16px; background:#f6f9fd }
+.day-results summary { cursor:pointer; font-weight:550; color:var(--ink) }
+.day-results dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); gap:8px; margin-bottom:0 }
+.day-results dl div { padding:12px; border-radius:12px; background:white }
+.day-results dt { font-size:.84rem; color:var(--sub) }
+.day-results dd { margin:4px 0 0; font-weight:600; font-variant-numeric:tabular-nums; color:var(--metric-color) }
+.day-v2 .m07-save { flex-wrap:wrap; gap:10px }
+.day-v2 .day-continue { min-height:44px; border-radius:12px; background:#eaf2ff; color:#164e9e; border:0; padding:10px 16px; font:inherit }
+.day-v2 .day-continue:disabled { opacity:.5 }
+.day-v2 .day-tabs { scroll-margin-top:85px }
+@media(min-width:801px){
+  .glass-app .day-v2 .m07-rating { grid-template-columns:minmax(0,1fr) minmax(260px,320px) }
+}
+@media(max-width:800px){
+  .glass-app .day-v2 .m07-rating { grid-template-columns:minmax(0,1fr) }
+  .glass-app .day-v2 .m07-rating-buttons { width:100% }
+  .day-v2 .m07-save button { width:100% }
+  .day-v2 .m07-health-section>summary { flex-wrap:wrap }
+}
+.day-v2 .m07-health-content { grid-template-columns:minmax(0,1fr) }
+.day-v2 .m07-fieldset { margin-inline:0; padding-inline:0 }
+.day-v2 :is(button,summary,select,input,textarea):focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+@media(max-width:480px){
+  .day-v2 .m07-fold-state { font-size:0; gap:0 }
+  .day-v2 .m07-health-section>summary strong { flex:1; min-width:0 }
+  .day-v2 .m07-rating-buttons button { font-size:14px }
+}
+
+/* The answer and its explanation share a colour. Unavailable buttons stay faded. */
+.day-v2 [data-rating=low] { --answer:#bd233e; --wash:#fff1f3 }
+.day-v2 [data-rating=fair] { --answer:#bb4817; --wash:#fff2ea }
+.day-v2 [data-rating=average] { --answer:#9b5400; --wash:#fff4da }
+.day-v2 [data-rating=good] { --answer:#547411; --wash:#f2f9df }
+.day-v2 [data-rating=high] { --answer:#04734d; --wash:#e0faf0 }
+.day-v2 [data-rating=na] { --answer:#475569; --wash:white }
+.day-v2 [data-rating=intensity-1] { --answer:#52667e; --wash:#f5f8fb }
+.day-v2 [data-rating=intensity-2] { --answer:#466788; --wash:#eff6fc }
+.day-v2 [data-rating=intensity-3] { --answer:#24639a; --wash:#e8f4ff }
+.day-v2 [data-rating=intensity-4] { --answer:#1756a8; --wash:#e2efff }
+.day-v2 [data-rating=intensity-5] { --answer:#283fa8; --wash:#e4eaff }
+.glass-app .day-v2 [data-rating] .m07-category-label { color:var(--answer); font-weight:650 }
+.glass-app .day-v2 .m07-rating[data-rating] .m07-rating-buttons button[aria-pressed=true]:not(:disabled) {
+  color:var(--answer); background:var(--wash); border:2px solid currentColor;
+  box-shadow:0 2px 9px color-mix(in srgb,var(--answer) 18%,transparent);
+  font-weight:750
+}
+@media(prefers-reduced-motion:no-preference){
+  .glass-app:not([data-motion=reduce]) .day-v2 .m07-rating-buttons button:not(:disabled) {
+    transition:color .16s, background-color .16s, box-shadow .16s, transform .16s
+  }
 }
