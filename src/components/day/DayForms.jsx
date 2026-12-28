@@ -10,6 +10,8 @@ import {skills,sampleProfile} from './sampleHistory'
 import {useDayPreview} from './Preview'
 import {ratingTone,hints,answered,ratingSlots,ratingText,optionText,percentField,sectionScores,scoreLabel,scoreText} from './presentation'
 import './day.css'
+import {Impact,TraitRadar,HealthWeights} from './Impact.jsx'
+import {impacts} from './impact.js'
 
 function Input({field:f,value,change}){
   if(f.type==='rating'){
@@ -18,7 +20,7 @@ function Input({field:f,value,change}){
     return <div className="m07-rating" data-rating={selected?ratingTone(f,selected.button):undefined}>
     <div className="m07-rating-label"><span className="symbol"><Icon name={f.icon} size={18}/></span>
       <span className="m07-rating-copy">{f.label}<small className="day-help" id={'hint-'+f.key}>{hints[f.key]}</small>
-        {value!=null&&<small className="m07-category-label" aria-live="polite">{ratingText(f,value)}</small>}</span>
+        {value!=null&&<small className="m07-category-label" aria-live="polite">{ratingText(f,value)}</small>}<Impact field={f} value={value}/></span>
       <details className="m07-reference"><summary aria-label={f.label+' rating reference'}>ⓘ</summary>
         <table aria-label={f.label}><tbody>{slots.filter(s=>s.label).map(s=>
           <tr key={s.value}><th scope="row">{s.button}</th><td>{s.label}</td></tr>
@@ -40,6 +42,7 @@ function Input({field:f,value,change}){
         <input type="checkbox" checked={list.includes(option)} disabled={!!f.limit&&list.length>=f.limit&&!list.includes(option)} onChange={e=>change(toggle(list,option,e.target.checked))}/>{optionText(option)}
       </label>)}</div>
       {!f.limit&&<label className="m07-check"><input type="checkbox" checked={Array.isArray(value)&&!value.length} onChange={e=>change(e.target.checked?[]:null)}/>None</label>}
+      <Impact field={f} value={value}/>
     </fieldset>
   }
   const select=f.type==='select'||f.type==='skill'
@@ -57,6 +60,7 @@ function Input({field:f,value,change}){
     </>:<input id={'field-'+f.key} aria-describedby={id} type={money?'number':'time'} inputMode={money?'decimal':undefined}
       placeholder={money?'0.00':undefined} step={money?'0.01':60} min={money?0:undefined} value={value??''}
       onChange={e=>change(e.target.value===''?null:money?e.target.valueAsNumber:e.target.value)}/>}
+    <Impact field={f} value={value}/>
   </div>
 }
 function Form({section,date,onNext,next}){
@@ -67,7 +71,11 @@ function Form({section,date,onNext,next}){
   const pending=Object.keys(drafts).some(id=>id.startsWith(date+'/'))
   const [message,setMessage]=useState('')
   const [open,setOpen]=useState(section.groups[0][0])
+  const [last,setLast]=useState('')
+  const example=rows.filter(r=>r.date<date&&r.source==='sample').at(-1)
+  const chartRow=pending||!row||!Object.keys(row.scores).length?example:row
   function update(k,v){
+    setLast(v==null||v==='NA'?'':k)
     setDrafts(old=>({...old,[key]:editField(section,values,k,v)}))
     setMessage('')
   }
@@ -87,7 +95,7 @@ function Form({section,date,onNext,next}){
     <GlassCard className="daily-form">
       <div className="row"><h2 className="m07-icon-label"><Icon name={section.icon}/>{section.label}</h2><small>{formatDate(date)}</small></div>
       {section.id==='finance'&&<small>Sample opening balance ₹{sampleProfile.openingBalance.toLocaleString('en-IN')} · Goal ₹{sampleProfile.savingsGoal.toLocaleString('en-IN')}</small>}
-      <small className="day-help">Tap a rating again to clear it. Select ⓘ for the full scale. Faded choices are unavailable. Blue shows intensity.</small>
+      <small className="day-help">Tap a rating again to clear it. Select ⓘ for the full scale. Faded choices are unavailable. Blue shows intensity. Arrows compare ratings with the midpoint. Tap a hexagon for details.</small>
       {section.groups.map(([title,icon,fields])=>{
         const shown=fields.filter(f=>visible(f,values))
         const count=shown.filter(f=>answered(values[f.key])&&(!f.limit||values[f.key]?.length)).length
@@ -99,6 +107,11 @@ function Form({section,date,onNext,next}){
         </summary>
         <div className="m07-health-content">{shown.map(f=><Input field={f} value={values[f.key]} key={f.key} change={v=>update(f.key,v)}/>)}</div>
       </details>})}
+      <details className="day-results impact-panel">
+        <summary>◇ Explore daily traits{section.id==='health'?' and health weights':''}</summary>
+        <TraitRadar key={last} row={chartRow} links={impacts[last]} pending={pending||chartRow!==row}/>
+        {section.id==='health'&&<HealthWeights/>}
+      </details>
       <details className="day-results">
         <summary>Daily results · Read only</summary>
         <small>{pending?'Results are hidden while this date has unsaved changes.':row?.source==='sample'?'Sample results for this date':'Results will appear when Apex returns them.'}</small>

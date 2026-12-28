@@ -1,0 +1,36 @@
+.day-v2 .field-impact,.impact-list,.trait-head,.weight-options { display:flex; align-items:center; gap:5px; flex-wrap:wrap }
+.day-v2 .field-impact { margin:4px 0; font-size:12px; line-height:1.5 }
+.day-v2 .impact-list { flex:1 1 110px }
+.day-v2 .impact-toggle { display:grid; place-items:center; padding:0; width:34px; height:34px; min-height:34px; border:0; border-radius:10px; background:#eef3ff; color:#375dbc }
+.day-v2 .impact-toggle:is(:hover,[aria-expanded=true]) { color:white; background:#315bcc }
+.impact-list span,.day-v2 .impact-context { display:inline-block; color:#475774; background:#f2f5fa; padding:3px 8px; border-radius:13px; font-size:12px; font-weight:500 }
+.impact-list [data-dir=up] { color:#026649; background:#e2f8ef }
+.impact-list :is([data-dir=down],[data-dir=pressure]) { color:#aa2843; background:#fff0f2 }
+.impact-list :is([data-dir=mid],[data-dir=conditional]) { color:#8d5008; background:#fff4d9 }
+.impact-note { flex-basis:100%; color:#465778; padding:9px; background:#f5f8ff; border-radius:10px }
+.day-v2 .trait-radar,.day-v2 .health-weights { margin-block:12px; padding:clamp(10px,2vw,22px); background:linear-gradient(125deg,#f2f8ff,#f9f8ff 65%,#edfaf8); border-radius:19px; color:#203754 }
+.day-v2 .trait-head { justify-content:space-between }
+.trait-body,.health-weights { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); align-items:center; gap:14px }
+.day-v2 .trait-body svg { width:100%; max-width:330px; height:auto; justify-self:center; overflow:visible }
+.day-v2 .health-weights { grid-template-columns:125px minmax(0,1fr); background:white; border:1px solid #e6ecfa }
+.day-v2 .health-weights svg { width:100%; max-width:135px; height:auto; justify-self:center }
+.trait-buttons { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr)); gap:8px }
+.day-v2 :is(.trait-buttons,.weight-options) button { display:grid; gap:4px; color:var(--axis); background:white; font:inherit; font-size:13px; text-align:left; border:1px solid #e2e9f4; border-radius:13px; padding:10px; font-variant-numeric:tabular-nums; min-height:42px; align-items:center }
+.day-v2 :is(.trait-buttons,.weight-options) button:is(:hover,[data-linked=true],[aria-pressed=true]) { background:color-mix(in srgb,var(--axis) 7%,white); border-color:var(--axis) }
+.day-v2 .trait-buttons button strong { color:#203754; font-size:15px }
+.weight-options { margin-block:9px }
+@media(max-width:700px){
+  .trait-body,.day-v2 .health-weights { grid-template-columns:minmax(0,1fr); margin-bottom:10px }
+  .trait-buttons { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .day-v2 .trait-buttons button { padding:8px }
+}
+@keyframes impact-in { from { opacity:0; transform:translateY(4px) } }
+@keyframes trait-in { from { opacity:0; transform:scale(.55) } }
+@keyframes weights-in { from { stroke-width:0; opacity:0 } }
+@media(prefers-reduced-motion:no-preference){
+  .glass-app:not([data-motion=reduce]) .day-v2 :is(.impact-list span,.impact-note,.day-plot) { animation:impact-in .25s ease-out }
+  .glass-app:not([data-motion=reduce]) .trait-shape { transform-origin:150px 119px; animation:trait-in .55s ease-out }
+  .glass-app:not([data-motion=reduce]) .health-weights circle { animation:weights-in .5s ease-out; transition:stroke-width .2s,opacity .2s }
+  .glass-app:not([data-motion=reduce]) :is(.trait-buttons,.weight-options,.field-impact) button { transition:transform .2s,background .2s }
+  .glass-app:not([data-motion=reduce]) :is(.trait-buttons,.weight-options,.field-impact) button:hover { transform:translateY(-2px) }
+}

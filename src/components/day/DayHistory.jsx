@@ -6,6 +6,7 @@ import {formatDate,Choice} from '../live/Common'
 import {sections,fieldsFor} from './fields'
 import {useDayPreview} from './Preview'
 import {optionText,ratingText,scoreLabel,scoreText} from './presentation'
+import {TraitRadar,HealthWeights} from './Impact.jsx'
 import {sampleProfile} from './sampleHistory'
 
 const currency=n=>n==null?'—':n.toLocaleString('en-IN',{style:'currency',currency:'INR'})
@@ -26,6 +27,7 @@ function exportHistory(rows){
 function Day({row}){
   return <GlassCard className="m07-day-detail">
     <h2>{formatDate(row.date)}</h2>
+    <TraitRadar row={row}/>
     {sections.map(section=>{
       const values=row.inputs[section.id]
       return values&&<section key={section.id} className="m07-history-section" data-section={section.id==='reflection'?'reflection':section.id==='health'?'health':'scores'}>
@@ -118,7 +120,12 @@ function Plot({rows,definition:[label,path,color]}){
 }
 function Graphs({rows}){
   const [chart,setChart]=useState('Sleep')
+  const [date,setDate]=useState('')
+  const snapshot=rows.find(r=>r.date===date)||rows.filter(r=>Object.keys(r.scores).length).at(-1)||rows.at(-1)
   return <GlassCard className="daily-form">
+    <Choice label="Trait chart date" value={snapshot?.date} values={rows.map(r=>[r.date,formatDate(r.date)])} onChange={setDate} blank={null}/>
+    <TraitRadar row={snapshot} key={snapshot?.date}/>
+    {['Sleep','Nutrition','Activity','Hygiene'].includes(chart)&&<HealthWeights/>}
     <Choice label="Daily graphs" values={Object.keys(charts)} value={chart} onChange={setChart} blank={null}/>
     <div className="day-plots">{charts[chart].map(def=><Plot rows={rows} definition={def} key={def[1]}/>)}</div>
     {chart==='Savings'&&<><h3>Money history</h3><div className="day-money"><table><thead><tr><th>Date</th><th>Saved</th><th>Allocated</th><th>Balance</th><th/></tr></thead><tbody>
