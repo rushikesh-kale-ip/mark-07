@@ -1,0 +1,31 @@
+.day-v2 .row { flex-wrap:wrap; gap:12px }
+.day-v2 .day-tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:8px }
+.glass-app .day-tabs button { display:flex; gap:7px; align-items:center; justify-content:center; min-height:48px; padding:9px; background:#f4f7fb; border-radius:14px; font-weight:550; color:var(--ink); border:1px solid transparent }
+.day-tabs svg { flex:none; color:var(--metric-color) }
+.glass-app .day-tabs button:is(:hover,[aria-pressed=true]) { background:color-mix(in srgb,var(--metric-color) 9%,white); color:var(--metric-color); border-color:var(--metric-color) }
+.day-v2 :is(.m07-rating,.m07-health-content,.m07-health-section,.m07-fieldset,.daily-form,.m07-rating-label) { min-width:0 }
+.day-v2 .m07-rating-label { flex-wrap:wrap }
+.day-v2 .m07-rating-label:has(details[open]) details { flex-basis:100% }
+.day-v2 .m07-reference ul { margin:4px 0; padding-left:20px; line-height:1.6 }
+.glass-app .day-v2 .m07-rating-buttons button[aria-pressed=true] { border-color:var(--metric-color); color:var(--metric-color); background:color-mix(in srgb,var(--metric-color) 10%,white) }
+.day-v2 .m07-tags { display:flex; gap:7px; flex-wrap:wrap }
+.day-v2 .m07-tags .m07-check { background:#f4f7fc; border-radius:20px; padding:7px 12px; cursor:pointer }
+.day-v2 .m07-tags .m07-check:has(:checked) { background:color-mix(in srgb,var(--metric-color) 10%,white); color:var(--metric-color) }
+.day-v2 input[type=checkbox] { accent-color:var(--metric-color) }
+.day-v2 .m07-health-content :is(textarea,select,input:not([type=checkbox])) { width:100%; box-sizing:border-box; min-width:0 }
+.day-v2 .m07-health-content textarea { min-height:108px }
+.day-v2 .m07-history-value strong { white-space:pre-wrap }
+.day-v2 .reading-actions { align-items:center; flex-wrap:wrap; gap:14px }
+.day-plots { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr)); gap:14px }
+.day-plot { padding:14px; border-radius:18px; background:#f7f9fe; min-width:0 }
+.day-plot svg { display:block; width:100%; margin:10px 0 }
+.day-values { display:flex; gap:10px; justify-content:space-between; overflow:auto; font-variant-numeric:tabular-nums }
+.day-values small { white-space:nowrap }
+.day-money { overflow:auto }
+.day-money table { border-spacing:12px; white-space:nowrap; text-align:right; width:100% }
+@media(max-width:640px){
+ .day-v2 .day-tabs { grid-template-columns:repeat(2,minmax(0,1fr)) }
+ .day-v2 .day-tabs button { font-size:13px }
+ .day-v2 .m07-rating-buttons { gap:4px }
+ .glass-app .day-v2 .m07-rating-buttons button { min-width:36px; padding-inline:5px; flex:1 }
+}

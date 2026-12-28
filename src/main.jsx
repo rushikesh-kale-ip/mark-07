@@ -4,6 +4,9 @@ import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import LiveDashboard, { useDashboard } from './components/dashboard/LiveDashboard'
 import Record from './components/live/Record'
+import DayForms from './components/day/DayForms'
+import DayHistory from './components/day/DayHistory'
+import {DayPreviewProvider} from './components/day/Preview'
 import Tasks from './components/live/Tasks'
 import { Skills, Configuration, Knowledge, Phases, Profile, Notifications } from './components/live/Catalog'
 import { Calendar, Progress, Rewards } from './components/live/History'
@@ -40,7 +43,10 @@ function knownRoute(route) {
 
 function AuthenticatedApp() {
   const [now, setNow] = useState(() => new Date())
-  const pathname = useLocation().pathname
+  const {pathname,search} = useLocation()
+  const params = new URLSearchParams(search)
+  const liveForm = params.get('live') === '1'
+  const previewHistory = params.get('preview') === '1'
   const dashboard = useDashboard(now, true)
   const today = dateKey(now)
   const serverDate = dashboard.data?.date
@@ -66,13 +72,16 @@ function AuthenticatedApp() {
     </div>}
     <div className="reflection-page">
       {dateMismatch && <p className="m07-error" role="status">Device date {today} differs from Salesforce date {serverDate}. Align your Salesforce user timezone to save today’s data safely.</p>}
+      <DayPreviewProvider today={today}>
+      {['/progress','/calendar'].includes(pathname)&&!previewHistory&&<a className="text-link" href={'#'+pathname+'?preview=1'}>View sample history ↗</a>}
+      {['/today','/journal'].includes(pathname)&&liveForm&&<a className="text-link" href={'#'+pathname}>Open six-form preview ↗</a>}
       <Routes>
         <Route path="/dashboard" element={<LiveDashboard {...dashboard} now={now} options={options} />} />
-        <Route path="/today" element={dated(<Record date={today} onChange={refresh} dateMismatch={dateMismatch} />)} />
+        <Route path="/today" element={!liveForm ? <DayForms today={today}/> : dated(<Record date={today} onChange={refresh} dateMismatch={dateMismatch} />)} />
         <Route path="/tasks" element={dated(<Tasks today={serverDate} onChange={refresh} dateMismatch={dateMismatch} />)} />
-        <Route path="/journal" element={dated(<Record date={today} onChange={refresh} journalOnly dateMismatch={dateMismatch} />)} />
-        <Route path="/progress" element={dated(<Progress today={serverDate} />)} />
-        <Route path="/calendar" element={dated(<Calendar today={serverDate} />)} />
+        <Route path="/journal" element={!liveForm ? <DayForms today={today} journalOnly/> : dated(<Record date={today} onChange={refresh} journalOnly dateMismatch={dateMismatch} />)} />
+        <Route path="/progress" element={previewHistory ? <DayHistory today={today} graphs/> : dated(<Progress today={serverDate} />)} />
+        <Route path="/calendar" element={previewHistory ? <DayHistory today={today}/> : dated(<Calendar today={serverDate} />)} />
         <Route path="/rewards" element={<Rewards dashboard={dashboard.data} />} />
         <Route path="/library" element={<Knowledge onChange={refresh} />} />
         <Route path="/personality" element={<Knowledge type="Personality" onChange={refresh} />} />
@@ -86,6 +95,7 @@ function AuthenticatedApp() {
         {['/settings','/preferences'].map(path => <Route key={path} path={path} element={<Personal path={path} options={options} setOptions={setOptions} />} />)}
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
+      </DayPreviewProvider>
     </div>
   </AppShell>
 }
