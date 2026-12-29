@@ -259,15 +259,27 @@ const methods = {
     phases: ['GET', 'POST', 'PATCH'], backup: ['GET', 'POST']
 };
 
-export async function requestMark07(module, { method = 'GET', segments = [], query, body, signal } = {}) {
-    if (!Object.hasOwn(methods, module) || !methods[module].includes(method)
+const v2Methods = {
+    daily: ['GET','PUT'], history:['GET'], calendar:['GET'], progress:['GET'],
+    finance:['GET'], dashboard:['GET'], rewards:['GET'], profile:['GET','PUT'],
+    schema:['GET'], backup:['GET'], tasks:['POST']
+};
+
+export async function requestMark07(module, { method = 'GET', segments = [], query, body, signal, version = 1 } = {}) {
+    const allowed = version === 2 ? v2Methods : version === 1 ? methods : {};
+    if (!Object.hasOwn(allowed, module) || !allowed[module].includes(method)
         || segments.length > 2 || segments.some(s => !s || !/^[a-zA-Z0-9_-]+$/.test(s))) {
         throw new Error('Invalid MARK 07 request');
     }
     if (!accessToken) throw new Error('SESSION_EXPIRED');
     // Salesforce requires / before the wildcard. Dashboard is the only exact mapping.
-    const path = '/services/apexrest/mark07/v1/' + module +
-        (module === 'dashboard' ? '' : '/' + segments.map(encodeURIComponent).join('/'));
+    if (version === 2 && !(
+        module === 'backup' ? segments.length === 1 && segments[0] === 'history' :
+        module === 'tasks' ? segments.length === 2 && segments[1] === 'complete' : segments.length === 0
+    )) throw new Error('Invalid V2 endpoint');
+    const path = '/services/apexrest/mark07/v' + version + '/' + module +
+        (version === 2 ? (segments.length ? '/' + segments.map(encodeURIComponent).join('/') : '') :
+            (module === 'dashboard' ? '' : '/' + segments.map(encodeURIComponent).join('/')));
     const url = new URL(path, config.domain);
     for (const [key, value] of Object.entries(query || {})) {
         if (value != null && value !== '') url.searchParams.set(key, String(value));
@@ -284,7 +296,9 @@ export async function requestMark07(module, { method = 'GET', segments = [], que
     const result = await response.json().catch(() => null);
     if (!response.ok || result?.ok !== true || !Object.hasOwn(result, 'data')) {
         const code = typeof result?.error === 'string' ? result.error : 'HTTP ' + response.status;
-        throw new Error(response.status === 403 ? 'CHECK_READ_ACCESS' : code);
+        const error = new Error(response.status === 403 ? 'CHECK_READ_ACCESS' : code);
+        error.status = response.status;
+        throw error;
     }
     return result.data;
 }

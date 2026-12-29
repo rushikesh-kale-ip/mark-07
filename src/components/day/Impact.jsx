@@ -36,7 +36,7 @@ export function Impact({field,value}){
 
 const point=(i,r)=>[150+Math.sin(i*Math.PI/3)*r,119-Math.cos(i*Math.PI/3)*r]
 const polygon=r=>axes.map((_,i)=>point(i,r).join(',')).join(' ')
-export function TraitRadar({row,links=[],pending=false}){
+export function TraitRadar({row,links=[],pending=false,period}){
   const [selected,setSelected]=useState(null)
   const uid='trait'+useId().replace(/[^a-zA-Z0-9]/g,'')
   const values=axes.map(([key])=>{
@@ -47,11 +47,11 @@ export function TraitRadar({row,links=[],pending=false}){
   const complete=values.every(n=>n!==null)
   const active=i=>selected===null?links.includes(axes[i][1]):selected===i
   return <section className="trait-radar" aria-label="Daily traits">
-    <div className="trait-head"><strong>Daily traits</strong>
-      <small>{row?.source==='sample'?'Sample · ':''}{row?formatDate(row.date):'Awaiting scores'}</small>
+    <div className="trait-head"><strong>{period?"Development traits":"Daily traits"}</strong>
+      <small>{row?.source==='sample'?'Sample · ':''}{period|| (row?formatDate(row.date):'Awaiting scores')}</small>
     </div>
     <div className="trait-body">
-      <svg viewBox="0 0 300 238" role="img" aria-label="Six daily scores. Values are listed beside the chart.">
+      <svg viewBox="0 0 300 238" role="img" aria-label="Six scores. Values are listed beside the chart.">
         <defs><linearGradient id={uid} x2="1" y2="1"><stop stopColor="#15caaa"/><stop offset="1" stopColor="#7059ef"/></linearGradient></defs>
         {[1,.75,.5,.25].map(n=><polygon key={n} points={polygon(n*89)} fill="#edf3ff" fillOpacity=".45" stroke="#c8d7ea"/>)}
         {axes.map(([,name,color],i)=>{

@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import GlassCard from '../common/GlassCard'
 import Modal from '../common/Modal'
-import { api, keyOf, nameOf } from '../../services/mark07Api'
+import { api, v2, keyOf, nameOf } from '../../services/mark07Api'
 import { useRemote, useMutation } from '../../hooks/useRemote'
 import { Actions, Remote, Status, formatDate } from './Common'
 import { visibleTasks } from './viewModel'
@@ -31,15 +31,17 @@ function TaskEditor({ row, skills, date, onClose, onSaved }) {
   </Modal>
 }
 
-export default function Tasks({ today, onChange, dateMismatch }) {
+export default function Tasks({ today, profile, onChange, dateMismatch }) {
   const [params,setParams] = useSearchParams()
   const tomorrow=dateKey(shift(localDay(today,new Date()),1))
   const selectedDate = params.get('date')
   const filterDate = /^\d{4}-\d{2}-\d{2}$/.test(selectedDate || '') ? selectedDate : null
   const load = useCallback(async signal => {
-    const [tasks, skills, day] = await Promise.all([api.tasks(signal), api.skills(signal), api.daily(filterDate && filterDate <= today ? filterDate : today, signal)])
+    const historyDate=filterDate && filterDate <= today ? filterDate : today
+    const [tasks, skills, snapshot] = await Promise.all([api.tasks(signal), api.skills(signal), v2.daily(historyDate, signal)])
+    const day=!snapshot.exists&&(!profile?.v2Start||historyDate<profile.v2Start)?await api.daily(historyDate,signal):snapshot
     return { tasks, skills, day }
-  }, [today, filterDate])
+  }, [today, filterDate, profile?.v2Start])
   const resource = useRemote(load, today + ':' + filterDate)
   const updated = () => { resource.reload(); onChange?.() }
   const mutation = useMutation(updated)
@@ -51,7 +53,7 @@ export default function Tasks({ today, onChange, dateMismatch }) {
   async function complete(row) {
     const key=keyOf(row)
     setPending(key)
-    if(await mutation.run(()=>api.taskComplete(key),'Task completed and removed from active tasks.'))setHidden(old=>new Set([...old,key]))
+    if(await mutation.run(()=>v2.completeTask(key),'Task completed and removed from active tasks.'))setHidden(old=>new Set([...old,key]))
     setPending(null)
   }
   const chooseDate=date=>setParams(date?{date}:{},{replace:true})

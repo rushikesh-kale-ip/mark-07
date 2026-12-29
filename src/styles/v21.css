@@ -1,0 +1,80 @@
+.glass-app {
+  --lumen-career:#308cff; --lumen-money:#10b995;
+  --lumen-coverage:#1eb9c8; --lumen-discipline:#6a65ff; --lumen-spiritual:#a25ff9;
+}
+.glass-app .m07-v2-card-link { display:grid; min-width:0; text-align:left; scroll-margin:16px }
+.glass-app .m07-v2-card-link .m07-performance-card { height:100%; box-sizing:border-box }
+.glass-app .m07-v2-card-link .metric-name .symbol {
+  background:linear-gradient(135deg,var(--metric-lumen),color-mix(in srgb,var(--metric-color) 75%,var(--metric-lumen)));
+  color:white; border:0; border-radius:13px; box-shadow:0 5px 14px color-mix(in srgb,var(--metric-lumen) 25%,transparent)
+}
+.glass-app .m07-v2-card-link .metric-name .symbol svg {color:white}
+.glass-app .m07-v2-card-link .m07-performance-body { display:grid; grid-template-columns:minmax(0,1fr) clamp(78px,8vw,110px);align-items:center }
+.glass-app .m07-v2-card-link .m07-performance-meta { grid-column:1; grid-row:1;min-width:0; overflow-wrap:anywhere }
+.glass-app .m07-v2-card-link .m07-score-ring {grid-column:2;grid-row:1;width:100%;box-sizing:border-box}
+.glass-app .m07-v2-card-link .m07-score-ring[data-filled=true] {
+  background:conic-gradient(from -90deg,var(--metric-lumen),color-mix(in srgb,var(--metric-lumen) 64%,white) var(--ring-value),#e8edf5 var(--ring-value));
+}
+.glass-app .m07-dashboard-stats .m07-score-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
+.glass-app .m07-dashboard-stats a.m07-summary-metric { display:grid;align-content:start;justify-items:start;text-align:left;gap:9px;min-width:0 }
+.glass-app .m07-dashboard-stats a.m07-summary-metric strong { font-size:clamp(22px,2.1vw,32px);line-height:1.12;white-space:nowrap }
+.glass-app .m07-dashboard-stats .m07-icon-label { flex-wrap:wrap }
+.v21-results,.v21-trend,.v21-plot { display:grid; gap:16px; min-width:0; grid-template-columns:minmax(0,1fr) }
+.glass-app .v21-results .v21-score-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:12px }
+.glass-app .v21-score-grid .m07-score-tile { min-width:0; display:flex; flex-direction:column; gap:9px; padding:14px; text-align:left; align-items:stretch; justify-content:flex-start }
+.glass-app .v21-score-grid .m07-score-tile .m07-score-label { display:flex; gap:6px; justify-content:space-between; align-items:center; min-height:38px; overflow-wrap:anywhere }
+.glass-app .v21-score-grid .m07-score-tile strong { font-size:clamp(21px,2vw,30px); line-height:1.15; font-variant-numeric:tabular-nums }
+.v21-charts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:14px}
+.v21-charts>* {min-width:0}
+.v21-switches,.v21-readout,.v21-cursor { display:flex;align-items:center;flex-wrap:wrap;gap:9px }
+.glass-app .v21-switches button {border-radius:30px;background:white;border:1px solid #dde4ee;padding:9px 14px;min-height:42px;color:#3f4b60;display:inline-flex;align-items:center;gap:8px}
+.glass-app .v21-switches button:before {content:"";height:9px;width:9px;border-radius:50%;background:var(--line,#2960ba)}
+.glass-app .v21-switches button[aria-pressed=true] {color:var(--line,#2453be);background:color-mix(in srgb,var(--line,#2960ba) 8%,white);border-color:color-mix(in srgb,var(--line,#2960ba) 44%,white)}
+.v21-cursor {justify-content:space-between}
+.glass-app .v21-cursor input[type=range] { width:min(100%,340px); flex:1 1 160px; min-width:0; min-height:36px; padding:0;accent-color:#346de5; background:none;box-shadow:none }
+.v21-plot {border-radius:18px; padding:14px;background:linear-gradient(140deg,#f6f9ff,#fcfdff)}
+.v21-readout { font-size:14px; gap:8px 18px }
+.v21-readout b {color:#192c47}
+.v21-axis {display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.v21-axis>div { display:flex;flex-direction:column;justify-content:space-between; padding:9px 0; text-align:right }
+.v21-axis>div:has(:only-child){justify-content:center}
+.v21-axis svg { width:100%;height:clamp(145px,18vw,225px); touch-action:pan-y;cursor:crosshair;overflow:visible }
+.v21-trend details {min-width:0}
+.v21-trend summary {cursor:pointer;padding:10px 0;font-weight:600}
+.v21-trend .day-money {overflow-x:auto;max-width:100%}
+.v21-trend td,.v21-trend th { white-space:nowrap;padding:8px 12px;text-align:left }
+@media(max-width:760px){
+ .glass-app .metrics:has(.m07-v2-card-link) { grid-template-columns:1fr }
+ .glass-app .m07-v2-card-link .m07-performance-body {grid-template-columns:minmax(0,1fr) 90px}
+ .glass-app .m07-dashboard-stats .m07-score-grid {grid-template-columns:1fr;gap:8px}
+ .glass-app .m07-dashboard-stats a.m07-summary-metric {gap:5px;padding:13px}
+ .glass-app .v21-results .v21-score-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px }
+ .glass-app .v21-score-grid .m07-score-tile {padding:10px}
+ .glass-app .v21-score-grid .m07-score-label {font-size:13px}
+ .glass-app .v21-score-grid .symbol {flex:none;width:24px;height:24px}
+ .v21-plot {padding:10px}
+ .v21-axis svg {height:144px}
+ .v21-switches {gap:7px}
+ .glass-app .v21-switches button {padding:8px 11px;font-size:13px}
+ .glass-app .m07-v2-compact .metric-name {flex-wrap:wrap;overflow-wrap:anywhere}
+}
+@keyframes v21-arrive {from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes v21-draw {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes v21-pop {0%{transform:scale(.85)}55%{transform:scale(1.1) rotate(-4deg)}100%{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .glass-app:not([data-motion=reduce]) :is(.m07-v2-card-link,.v21-plot,.v21-charts>section,.m07-earned-item,.m07-mastery-grid>div,.m07-history-section,.v21-results .m07-score-tile,.m07-summary-metric,.m07-health-section[open]>.m07-health-content) {animation:v21-arrive .38s cubic-bezier(.16,.8,.3,1) backwards;transition:transform .18s ease,box-shadow .18s ease}
+ .glass-app:not([data-motion=reduce]) :is(.m07-v2-card-link,.v21-results .m07-score-tile,.m07-earned-item):nth-child(3n+2){animation-delay:.06s}
+ .glass-app:not([data-motion=reduce]) :is(.m07-v2-card-link,.v21-results .m07-score-tile,.m07-earned-item):nth-child(3n){animation-delay:.12s}
+ .glass-app:not([data-motion=reduce]) .v21-trace {stroke-dasharray:1;animation:v21-draw .72s ease-out}
+ .glass-app:not([data-motion=reduce]) :is(.v21-switches button,.m07-rating-buttons button)[aria-pressed=true] {animation:v21-pop .27s ease-out}
+ .glass-app:not([data-motion=reduce]) :is(.m07-v2-card-link,.m07-summary-metric,.m07-score-tile,.daily-action,.m07-earned-item,.m07-mastery-grid>div,.dates button):active {transform:scale(.965);transition:transform .09s ease-out}
+ .glass-app:not([data-motion=reduce]) .m07-v2-card-link:active .m07-trophy {animation:v21-pop .35s ease-out}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .glass-app:not([data-motion=reduce]) :is(.v21-score-grid .m07-score-tile,.m07-earned-item,.m07-mastery-grid>div,.v21-plot):hover {transform:translateY(-4px);box-shadow:0 12px 25px #223a631a}
+}
+.glass-app .m07-reward-page .m07-mastery-grid>div {background:linear-gradient(130deg,color-mix(in srgb,var(--metric-color) 9%,white),white);border:1px solid color-mix(in srgb,var(--metric-color) 10%,white)}
+.glass-app .m07-mastery-grid>div strong {color:var(--metric-color)}
+.v21-progress {scroll-margin-top:80px}
+.glass-app .day-v2 .v21-results .m07-xp-chip {color:#966000}
+.glass-app .v21-progress .m07-v2-card-link .m07-v2-compact {height:100%;box-sizing:border-box}

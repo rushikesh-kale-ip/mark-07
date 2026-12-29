@@ -1,19 +1,21 @@
-import React,{useState} from 'react'
+import React,{useState,useCallback,useEffect,useRef} from 'react'
 import {Link,useSearchParams} from 'react-router'
 import GlassCard from '../common/GlassCard'
 import Icon from '../common/Icon'
-import {formatDate} from '../live/Common'
+import {formatDate,Remote,Status} from '../live/Common'
+import {useRemote,useMutation} from '../../hooks/useRemote'
+import {api,v2} from '../../services/mark07Api'
+import {activeSkillOptions,sectionPayload} from '../../services/v2Client'
 import {toggle} from '../live/recordModel'
 import {localDay} from '../dashboard/dates'
-import {sections,editField,visible,updateHistory} from './fields'
-import {skills,sampleProfile} from './sampleHistory'
-import {useDayPreview} from './Preview'
-import {ratingTone,hints,answered,ratingSlots,ratingText,optionText,percentField,sectionScores,scoreLabel,scoreText} from './presentation'
+import {sections,editField,visible} from './fields'
+import {useDayState} from './DayState'
+import {ratingTone,hints,answered,ratingSlots,ratingText,optionText,percentField} from './presentation'
 import './day.css'
-import {Impact,TraitRadar,HealthWeights} from './Impact.jsx'
-import {impacts} from './impact.js'
+import {Impact} from './Impact.jsx'
+import {editable,earliestEdit} from './window.js'
 
-function Input({field:f,value,change}){
+function Input({field:f,value,change,skills=[],savedSkillLabel}){
   if(f.type==='rating'){
     const slots=ratingSlots(f)
     const selected=slots.find(s=>s.label&&s.value===value)
@@ -53,7 +55,7 @@ function Input({field:f,value,change}){
     <small id={id} className="day-help">{hints[f.key]}</small>
     {select?<select id={'field-'+f.key} aria-describedby={id} value={value??''} onChange={e=>change(e.target.value||null)}>
       <option value="">Choose an option</option>
-      {(f.type==='skill'?skills:f.options).map(o=><option key={o} value={o}>{f.type==='skill'?o:optionText(o)}</option>)}
+      {f.type==='skill'?<>{value&&!skills.some(s=>s.key===value)&&<option value={value}>{savedSkillLabel||value} · Previously recorded</option>}{skills.map(s=><option key={s.key} value={s.key}>{s.label}</option>)}</>:f.options.map(o=><option key={o} value={o}>{optionText(o)}</option>)}
     </select>:f.type==='textarea'?<>
       <textarea id={'field-'+f.key} aria-describedby={id} rows={4} maxLength={4000} value={value??''} onChange={e=>change(e.target.value)}/>
       <small className="day-count">{value?.length||0} / 4,000</small>
@@ -63,39 +65,81 @@ function Input({field:f,value,change}){
     <Impact field={f} value={value}/>
   </div>
 }
-function Form({section,date,onNext,next}){
-  const {rows,setRows,drafts,setDrafts}=useDayPreview()
+const money=value=>value==null?'—':Number(value).toLocaleString('en-IN',{style:'currency',currency:'INR'})
+const makeId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
+function FinanceSettings({profile,onChange}){
+  const [opening,setOpening]=useState(String(profile?.openingBalance??''))
+  const [goal,setGoal]=useState(String(profile?.savingsGoal??''))
+  const mutation=useMutation(onChange)
+  return <GlassCard><details><summary>Financial settings · Opening balance {money(profile?.openingBalance)} · Goal {money(profile?.savingsGoal)}</summary>
+    <form className="daily-form" onSubmit={async e=>{
+      e.preventDefault()
+      await mutation.run(()=>v2.saveProfile({openingBalance:opening===''?null:Number(opening),savingsGoal:goal===''?null:Number(goal)}),'Financial settings saved.')
+    }}><label>Opening balance (₹, negative for debt)<input type="number" step=".01" value={opening} onChange={e=>setOpening(e.target.value)} disabled={mutation.busy}/></label>
+    <label>Savings goal (₹)<input type="number" min=".01" step=".01" value={goal} onChange={e=>setGoal(e.target.value)} disabled={mutation.busy}/></label>
+    <Status {...mutation}/><button type="submit" className="daily-action" disabled={mutation.busy}>Save financial settings</button></form>
+  </details></GlassCard>
+}
+function Form({section,date,row,skills,next,onNext,profile,onSaved,onReload,busy,setBusy}){
+  const {drafts,setDrafts,attempts,lock}=useDayState()
   const key=date+'/'+section.id
-  const row=rows.find(r=>r.date===date)
-  const values=drafts[key]??row?.inputs[section.id]??{}
-  const pending=Object.keys(drafts).some(id=>id.startsWith(date+'/'))
+  const draft=drafts[key]
+  const values=draft?.values??row.inputs?.[section.id]??{}
   const [message,setMessage]=useState('')
+  const [error,setError]=useState(null)
   const [open,setOpen]=useState(section.groups[0][0])
-  const [last,setLast]=useState('')
-  const example=rows.filter(r=>r.date<date&&r.source==='sample').at(-1)
-  const chartRow=pending||!row||!Object.keys(row.scores).length?example:row
+  const mounted=useRef(false)
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false}},[])
+  const conflict=draft&&draft.baseRevision!==row.revision
   function update(k,v){
-    setLast(v==null||v==='NA'?'':k)
-    setDrafts(old=>({...old,[key]:editField(section,values,k,v)}))
-    setMessage('')
+    setDrafts(old=>({...old,[key]:{baseRevision:old[key]?.baseRevision??row.revision,values:editField(section,old[key]?.values??values,k,v)}}))
+    setMessage('');setError(null)
   }
-  function save(event){
+  async function save(event){
     event.preventDefault()
+    if(!draft||lock.current||conflict)return
     if(section.id==='reflection'&&(!values.dayMode||!values.friction?.length)){
-      setOpen(section.groups[0][0])
-      setMessage('Describe your day and choose one to three things that affected it.')
-      return
+      setOpen(section.groups[0][0]);setMessage('Describe your day and choose one to three things that affected it.');return
     }
-    setRows(old=>updateHistory(old,date,section,values))
-    setDrafts(old=>{const next={...old};delete next[key];return next})
-    setMessage('Saved for this preview. Scores are pending.')
-    if(event.nativeEvent.submitter?.value==='next')onNext()
+    const continueNext=event.nativeEvent.submitter?.value==='next'
+    const signature=JSON.stringify([date,section.id,values,draft.baseRevision])
+    const previous=attempts.current.get(key)
+    const payload=previous?.signature===signature?previous.payload:sectionPayload(date,section.id,values,draft.baseRevision,makeId())
+    attempts.current.set(key,{signature,payload})
+    lock.current=true;setBusy(true);setMessage('');setError(null)
+    try{
+      const saved=await v2.saveSection(payload)
+      if(saved?.date!==date||!Number.isInteger(saved.revision)||!saved.inputs||!saved.scores)throw new Error('Unexpected save response; reload this date before retrying.')
+      attempts.current.delete(key)
+      setDrafts(old=>{
+        const remaining={...old};delete remaining[key]
+        for(const id of Object.keys(remaining)){
+          // Other local sections are safe to rebase only when this save advanced their known revision.
+          if(id.startsWith(date+'/')&&remaining[id].baseRevision===draft.baseRevision)
+            remaining[id]={...remaining[id],baseRevision:saved.revision}
+        }
+        return remaining
+      })
+      onSaved(saved);setMessage('Saved in Salesforce.')
+      if(continueNext&&next&&mounted.current)onNext()
+    }catch(e){setError(e)}
+    finally{lock.current=false;setBusy(false)}
+  }
+  function rebase(){
+    attempts.current.delete(key)
+    setDrafts(old=>({...old,[key]:{...old[key],baseRevision:row.revision}}))
+    setError(null);setMessage('Draft kept. Review your answers before saving.')
+  }
+  function discard(){
+    setDrafts(old=>{const remaining={...old};delete remaining[key];return remaining})
+    attempts.current.delete(key);setError(null);setMessage('')
   }
   return <form onSubmit={save} onInvalidCapture={e=>{const group=e.target.closest("details");if(group)setOpen(group.querySelector("strong").textContent)}} className="m07-page" style={{'--metric-color':'var(--'+section.tone+')'}}>
     <GlassCard className="daily-form">
-      <div className="row"><h2 className="m07-icon-label"><Icon name={section.icon}/>{section.label}</h2><small>{formatDate(date)}</small></div>
-      {section.id==='finance'&&<small>Sample opening balance ₹{sampleProfile.openingBalance.toLocaleString('en-IN')} · Goal ₹{sampleProfile.savingsGoal.toLocaleString('en-IN')}</small>}
+      <div className="row"><h2 className="m07-icon-label"><Icon name={section.icon}/>{section.label}</h2><small>{formatDate(date)}{row.finalized?.[section.id]===true?' · Complete':''}</small></div>
+      {section.id==='finance'&&<small>Opening balance {money(profile?.openingBalance)} · Goal {money(profile?.savingsGoal)}</small>}
       <small className="day-help">Tap a rating again to clear it. Select ⓘ for the full scale. Faded choices are unavailable. Blue shows intensity. Arrows compare ratings with the midpoint. Tap a hexagon for details.</small>
+      <fieldset className="day-edit-fields" disabled={busy}>
       {section.groups.map(([title,icon,fields])=>{
         const shown=fields.filter(f=>visible(f,values))
         const count=shown.filter(f=>answered(values[f.key])&&(!f.limit||values[f.key]?.length)).length
@@ -105,44 +149,53 @@ function Form({section,date,onNext,next}){
           <small className="day-count" aria-label={count+' of '+shown.length+' answered'}>{count}/{shown.length}</small>
           <span className="m07-fold-state">{open===title?'Collapse':'Expand'}<i aria-hidden="true"/></span>
         </summary>
-        <div className="m07-health-content">{shown.map(f=><Input field={f} value={values[f.key]} key={f.key} change={v=>update(f.key,v)}/>)}</div>
+        <div className="m07-health-content">{shown.map(f=><Input field={f} value={values[f.key]} key={f.key} change={v=>update(f.key,v)} skills={skills} savedSkillLabel={row.series?.skillLabel}/>)}</div>
       </details>})}
-      <details className="day-results impact-panel">
-        <summary>◇ Explore daily traits{section.id==='health'?' and health weights':''}</summary>
-        <TraitRadar key={last} row={chartRow} links={impacts[last]} pending={pending||chartRow!==row}/>
-        {section.id==='health'&&<HealthWeights/>}
-      </details>
-      <details className="day-results">
-        <summary>Daily results · Read only</summary>
-        <small>{pending?'Results are hidden while this date has unsaved changes.':row?.source==='sample'?'Sample results for this date':'Results will appear when Apex returns them.'}</small>
-        <dl>{sectionScores[section.id].map(k=>{
-          const unit=row?.scoreUnits?.[k]
-          return <div key={k}><dt>{scoreLabel(k,unit)}</dt><dd>{pending?'—':scoreText(k,row?.scores?.[k],unit)}</dd></div>
-        })}</dl>
-      </details>
+      </fieldset>
     </GlassCard>
     <GlassCard className="m07-save">
-      <button className="daily-action m07-icon-label" disabled={!drafts[key]}><Icon name="save"/>Save this form</button>
-      {next&&<button type="submit" className="day-continue" value="next" disabled={!drafts[key]}>Save and continue →</button>}
-      <small role="status">{message|| (drafts[key]?'Unsaved changes':'One shared daily record')}</small>
+      <Status error={error} busy={busy}/>
+      {(conflict||error?.status===409)&&<div className="day-conflict"><p>A newer revision may exist. Your draft is preserved.</p><button type="button" onClick={onReload} disabled={busy}>Reload saved date</button>{conflict&&<button type="button" onClick={rebase} disabled={busy}>Keep draft over loaded revision</button>}<button type="button" onClick={discard} disabled={busy}>Discard draft</button></div>}
+      <button className="daily-action m07-icon-label" disabled={!draft||busy||conflict}><Icon name="save"/>Save this form</button>
+      {next&&<button type="submit" className="day-continue" value="next" disabled={!draft||busy||conflict}>Save and continue →</button>}
+      {draft&&!conflict&&<button type="button" onClick={discard} disabled={busy}>Discard changes</button>}
+      <small role="status">{message||(draft?'Unsaved changes':'One shared daily record · Salesforce')}</small>
     </GlassCard>
   </form>
 }
-export default function DayForms({today,journalOnly}){
+export default function DayForms({today,profile,onChange,journalOnly}){
   const [params,setParams]=useSearchParams()
   const selected=params.get('date')
   const date=localDay(selected)&&selected<=today?selected:today
   const section=sections.find(s=>s.id===params.get('section'))||sections[journalOnly?5:0]
-  const {drafts}=useDayPreview()
+  const {drafts}=useDayState()
   const next=sections[sections.indexOf(section)+1]
+  const [busy,setBusy]=useState(false)
+  const [savedRow,setSavedRow]=useState(null)
+  const load=useCallback(async signal=>{
+    const [row,allSkills]=await Promise.all([v2.daily(date,signal),api.skills(signal)])
+    let legacy=false
+    if(!row.exists&&(!profile?.v2Start||date<profile.v2Start)){
+      const old=await api.daily(date,signal)
+      legacy=old.exists===true
+    }
+    return {row,skills:activeSkillOptions(allSkills),legacy}
+  },[date,profile?.v2Start])
+  const resource=useRemote(load,date)
+  function onSaved(row){setSavedRow(row);resource.reload();onChange?.()}
+  const lockedDate=!editable(date,today,profile)
   return <div className="m07-page day-v2">
-    <div className="row"><small>Preview · Sample data and edits last until reload.</small><Link to={(journalOnly?'/journal':'/today')+'?live=1'}>Open live Salesforce form ↗</Link></div>
-    <div className="row"><input aria-label="Record date" type="date" max={today} value={date} onChange={e=>{if(e.target.value)setParams({date:e.target.value,section:section.id})}}/>
-      <Link to={'/calendar?preview=1&date='+date}>Day history ↗</Link><Link to="/progress?preview=1">Graphs ↗</Link></div>
-    <div className="day-tabs" role="group" aria-label="Daily forms">{sections.map(s=><button type="button" key={s.id} style={{'--metric-color':'var(--'+s.tone+')'}} aria-pressed={section===s} onClick={()=>setParams({date,section:s.id})}><Icon name={s.icon} size={18}/>{s.label}{drafts[date+'/'+s.id]?' •':''}</button>)}</div>
-    <Form key={date+section.id} section={section} date={date} next={next} onNext={()=>{
-      setParams({date,section:next.id})
-      document.querySelector('.day-tabs')?.scrollIntoView?.({block:'start'})
-    }}/>
+    <div className="row"><input aria-label="Record date" type="date" min={earliestEdit(today,profile)} max={today} value={date} disabled={busy} onChange={e=>{if(e.target.value)setParams({date:e.target.value,section:section.id})}}/>
+      <Link to={date===today?'/today-score':'/calendar?date='+date}>{date===today?"Today’s Score":"Day history"} ↗</Link><Link to="/progress">Graphs ↗</Link></div>
+    <div className="day-tabs" role="group" aria-label="Daily forms">{sections.map(s=><button type="button" key={s.id} style={{'--metric-color':'var(--'+s.tone+')'}} aria-pressed={section===s} disabled={busy} onClick={()=>setParams({date,section:s.id})}><Icon name={s.icon} size={18}/>{s.label}{drafts[date+'/'+s.id]?' •':''}</button>)}</div>
+    <Remote resource={resource}>{({row,skills,legacy})=>{
+      const current=savedRow?.date===date&&savedRow.revision>row.revision?savedRow:row
+      if(legacy||lockedDate)return <GlassCard><p>Read only. You can edit today and the previous four days within V2 tracking.</p><Link to={date===today?'/today-score':'/calendar?date='+date}>View history ↗</Link></GlassCard>
+      return <>{section.id==='finance'&&<FinanceSettings key={String(profile?.openingBalance)+'/'+String(profile?.savingsGoal)} profile={profile} onChange={()=>{resource.reload();onChange?.()}}/>}
+        <Form key={date+section.id} section={section} row={current} skills={skills} date={date} profile={profile} next={next} busy={busy} setBusy={setBusy} onSaved={onSaved} onReload={()=>{setSavedRow(null);resource.reload()}} onNext={()=>{
+          setParams({date,section:next.id})
+          document.querySelector('.day-tabs')?.scrollIntoView?.({block:'start'})
+        }}/></>
+    }}</Remote>
   </div>
 }

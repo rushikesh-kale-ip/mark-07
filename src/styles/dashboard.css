@@ -104,3 +104,25 @@
   .metric-value { font-size: 24px }
   .metric small, .metric-caption { font-size: 10px }
 }
+/* V2 overview: distinct score rings and compact practice indicators, using the existing palette. */
+.m07-v2-card-link { display:block; min-width:0; text-decoration:none!important; color:inherit; border-radius:22px }
+.m07-v2-metric { position:relative; min-width:0; height:100%; display:flex; flex-direction:column; gap:15px; padding:19px; overflow:hidden }
+.m07-v2-metric .metric-name { display:flex; align-items:center; gap:9px; min-width:0; font-weight:650 }
+.m07-v2-metric .metric-name .symbol { color:var(--metric-color); background:color-mix(in srgb,var(--metric-color) 12%,white) }
+.m07-v2-metric .metric-name .m07-trophy { margin-left:auto }
+.m07-v2-ring-body { display:flex; align-items:center; gap:15px; min-width:0 }
+.m07-v2-ring-body>div:last-child { display:flex; flex-direction:column; gap:7px }
+.m07-v2-ring-body .m07-score-ring { width:92px; height:92px; min-width:92px }
+.m07-v2-metric .m07-v2-card-arrow { position:absolute; bottom:12px; right:14px; color:var(--metric-color); font-size:17px; opacity:.75 }
+.m07-v2-trait-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); gap:13px }
+.m07-v2-compact { gap:10px; padding:15px; min-height:130px }
+.m07-v2-trait-value strong { color:var(--metric-color); font-size:clamp(22px,2vw,30px); font-variant-numeric:tabular-nums }
+.m07-v2-compact small { padding-right:17px; font-size:12px; color:var(--sub) }
+.m07-dashboard-stats a.m07-summary-metric { text-decoration:none; color:inherit; border-radius:14px; padding:16px; transition:background .2s,transform .2s }
+.m07-dashboard-stats a.m07-summary-metric strong { color:var(--metric-color) }
+@media(prefers-reduced-motion:no-preference){
+  .glass-app:not([data-motion=reduce]) .m07-v2-card-link .m07-v2-metric { transition:transform .23s,box-shadow .23s,border-color .23s }
+  .glass-app:not([data-motion=reduce]) .m07-v2-card-link:is(:hover,:focus-visible) .m07-v2-metric { transform:translateY(-4px); border-color:color-mix(in srgb,var(--metric-color) 42%,transparent); box-shadow:0 12px 26px color-mix(in srgb,var(--metric-color) 17%,transparent) }
+  .glass-app:not([data-motion=reduce]) .m07-dashboard-stats a.m07-summary-metric:hover { background:color-mix(in srgb,var(--metric-color) 6%,white); transform:translateY(-2px) }
+}
+@media(max-width:640px){.m07-v2-ring-body .m07-score-ring { width:75px;height:75px;min-width:75px }.m07-v2-trait-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }.m07-v2-compact { padding:11px }.m07-v2-compact .metric-name { font-size:13px;gap:5px }.m07-v2-compact .symbol { width:28px;height:28px;flex:none }}

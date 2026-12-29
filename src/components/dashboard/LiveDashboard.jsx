@@ -3,6 +3,8 @@ import { getDashboard, login } from '../../services/authService'
 import GlassCard from '../common/GlassCard'
 import Dashboard from './Dashboard'
 import { Status } from '../live/Common'
+import {v2} from '../../services/mark07Api'
+import {mergeDashboard} from '../../services/v2Client'
 import { greeting } from './summary'
 
 const errors = {
@@ -29,7 +31,7 @@ export function useDashboard(now, live) {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort('timeout'), 25000)
     setState(s => ({...s, error:undefined, refreshing:true}))
-    getDashboard(controller.signal).then(data => {
+    Promise.all([getDashboard(controller.signal),v2.dashboard(controller.signal)]).then(([legacy,overview])=>mergeDashboard(legacy,overview)).then(data => {
       if (!controller.signal.aborted) setState({ data })
     }).catch(error => {
       if (controller.signal.aborted && controller.signal.reason !== 'timeout') return

@@ -1,0 +1,16 @@
+const purple='#7342b9',blue='#185bb5',red='#b52e4f',green='#08734f',gold='#ab7700',black='#162131',cyan='#117d9c',pink='#ad428a'
+// Each series points to a response field. No client-side score or money formulas.
+export const charts={
+  Sleep:[['Quality','health.sleepQuality',purple],['Wake time','series.wakeTime',gold],['Bedtime','series.bedtime',blue],['Morning energy','health.morningEnergy',red],['Sleep score','scores.sleep',black]],
+  Hygiene:[['Hygiene score','scores.hygiene',blue]],
+  Nutrition:[['Avoiding foods I planned to limit','health.badFood',red],['Meal quality','health.goodFood',green],['Water','health.water',blue],['Nutrition score','scores.nutrition',purple]],
+  Activity:[['Gym','health.gym',black],['Pranayama','health.pranayama',green],['Yoga','health.yoga',purple],['Surya Namaskar','health.surya',gold],['Cardio','health.cardio',red],['Meditation','health.meditation',cyan],['Activity score','scores.activity',pink]],
+  Career:[['Office experience','career.office',blue],['Independent study','career.grind',green],['Side project','career.sideHustle',gold],['Career score','scores.career',purple]],
+  Wellness:[['Creative learning','wellness.creative',pink],['Skill learning','wellness.learning',blue],['Entertainment','wellness.entertainment',gold],['Spirituality','wellness.spiritual',purple],['Habit control (MPDS)','wellness.mpds',red],['Switching','wellness.switching',green],['Time management','wellness.timeManagement',cyan],['Wellness score','scores.wellness',black]],
+  Mental:[['Emotion balance','series.emotion',purple],['Emotional intensity','mental.emotionIntensity',blue],['Thought burden','series.thoughts',red],['Thought intensity','mental.thoughtIntensity',gold],['Negative behaviours','series.negative',pink],['Good feelings','mental.goodFeeling',green],['Bad feelings','mental.badFeeling','#9b351c'],['Mental score','scores.mental',black]],
+  Savings:[['Amount saved','finance.saved',green],['Allocated savings','series.allocated',blue],['Smoothed balance','series.balance',purple],['Actual balance','series.actualBalance',cyan],['Economic score','scores.economic',gold]],
+  Reflection:[['Effort','reflection.effort',green],['Expected result','reflection.outcome',blue],['Reaction','reflection.reaction',purple],['Life in control','scores.control',black]],
+  Training:[['Strength','scores.strength',black],['Endurance','scores.endurance',green],['Stamina','scores.stamina',blue],['Flexibility','scores.flexibility',gold],['Mobility','scores.mobility',cyan],['Energy','scores.energy',pink],['Focus','scores.focus',purple],['Willpower','scores.willpower',red]],
+  Behaviour:[['Happiness','scores.happiness',gold],['Work consistency','scores.consistency',blue],['Check-in consistency','scores.checkinConsistency',cyan],['Self-control','scores.selfControl',purple],['Comfort zone','scores.comfortZone',pink],['Discipline','scores.discipline',green],['Execution','scores.execution',black]],
+  Overview:[['Life','scores.life',purple],['Physical health','scores.health',green],['Endurance','scores.endurance',blue],['Focus','scores.focus',red],['Intellectual practice','scores.intelligence',cyan],['Recovery support','scores.recovery','#98a40c'],['Work strain','scores.workStrain','#c46519'],['Form coverage','scores.coverage','#48318a'],['Daily XP','scores.xp',gold]]
+}

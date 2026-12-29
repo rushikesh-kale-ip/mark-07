@@ -1,0 +1,438 @@
+{
+  "health": {
+    "dayType": {
+      "type": "select",
+      "options": [
+        "Normal",
+        "Weekend",
+        "Holiday",
+        "Recovery",
+        "Travel",
+        "Emergency",
+        "Custom"
+      ]
+    },
+    "sleepQuality": {
+      "type": "rating",
+      "choices": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "bedtime": {
+      "type": "time"
+    },
+    "wakeTime": {
+      "type": "time"
+    },
+    "morningEnergy": {
+      "type": "rating",
+      "choices": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "skin": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "hair": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "body": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "oral": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "badFood": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "goodFood": {
+      "type": "rating",
+      "choices": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "water": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "gym": {
+      "type": "rating",
+      "choices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        "NA"
+      ]
+    },
+    "pranayama": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "yoga": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5,
+        "NA"
+      ]
+    },
+    "surya": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5,
+        "NA"
+      ]
+    },
+    "cardio": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5,
+        "NA"
+      ]
+    },
+    "meditation": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "outdoor": {
+      "type": "select",
+      "options": [
+        "Yes",
+        "NA"
+      ]
+    }
+  },
+  "career": {
+    "office": {
+      "type": "rating",
+      "choices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        "NA"
+      ]
+    },
+    "grind": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "topic": {
+      "type": "select",
+      "options": [
+        "DSA",
+        "System design",
+        "Technical learning",
+        "AI"
+      ],
+      "parent": "grind"
+    },
+    "sideHustle": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    }
+  },
+  "wellness": {
+    "creative": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "learning": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "skill": {
+      "type": "skill",
+      "options": null,
+      "parent": "learning"
+    },
+    "entertainment": {
+      "type": "rating",
+      "choices": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "spiritual": {
+      "type": "rating",
+      "choices": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "mpds": {
+      "type": "rating",
+      "choices": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "switching": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "timeManagement": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "spontaneous": {
+      "type": "select",
+      "options": [
+        "Yes",
+        "No"
+      ]
+    }
+  },
+  "mental": {
+    "emotions": {
+      "type": "multi",
+      "options": [
+        "Happiness",
+        "Excitement",
+        "Peace",
+        "Satisfaction",
+        "Gratitude",
+        "Confidence",
+        "Hope",
+        "Anxiety",
+        "Fear",
+        "Sadness",
+        "Anger",
+        "Envy",
+        "Jealousy",
+        "Frustration",
+        "Guilt",
+        "Shame",
+        "Loneliness",
+        "Boredom",
+        "Numbness"
+      ]
+    },
+    "emotionIntensity": {
+      "type": "rating",
+      "choices": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "patterns": {
+      "type": "multi",
+      "options": [
+        "Past rumination",
+        "Future worry",
+        "Result attachment",
+        "Social comparison",
+        "Overthinking",
+        "Catastrophizing",
+        "Self-criticism",
+        "Mind-wandering"
+      ]
+    },
+    "thoughtIntensity": {
+      "type": "rating",
+      "choices": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "behaviours": {
+      "type": "multi",
+      "options": [
+        "Excessive scrolling",
+        "Procrastination",
+        "Impulsive spending",
+        "Unwanted habits",
+        "Avoidance"
+      ]
+    },
+    "description": {
+      "type": "textarea"
+    },
+    "goodFeeling": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "badFeeling": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    }
+  },
+  "finance": {
+    "saved": {
+      "type": "money"
+    },
+    "impulse": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    }
+  },
+  "reflection": {
+    "dayMode": {
+      "type": "select",
+      "options": [
+        "Flow and Peak",
+        "Grind and Burnout",
+        "Restless and Untapped",
+        "Drained and pushing",
+        "Stuck and Guilty",
+        "Recharge and Enjoy",
+        "Recovery and Low"
+      ]
+    },
+    "friction": {
+      "type": "multi",
+      "options": [
+        "Dopamine trap",
+        "Comparison spiral",
+        "Procrastination",
+        "Overcommitted",
+        "Deep Focus",
+        "Social fun",
+        "Physically drained"
+      ],
+      "limit": 3
+    },
+    "thoughts": {
+      "type": "textarea"
+    },
+    "next": {
+      "type": "textarea"
+    },
+    "effort": {
+      "type": "rating",
+      "choices": [
+        20,
+        40,
+        60,
+        80,
+        100
+      ]
+    },
+    "outcome": {
+      "type": "rating",
+      "choices": [
+        20,
+        40,
+        60,
+        80,
+        100
+      ]
+    },
+    "reaction": {
+      "type": "rating",
+      "choices": [
+        1,
+        3,
+        5
+      ]
+    }
+  }
+}

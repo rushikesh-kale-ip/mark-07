@@ -12,6 +12,7 @@ export const pages = {
   '/today': 'Today’s Day',
   '/tasks': 'Tasks',
   '/journal': 'Journal',
+  '/today-score': 'Today’s Score',
   '/progress': 'Progress',
   '/calendar': 'Calendar',
   '/rewards': 'Rewards',

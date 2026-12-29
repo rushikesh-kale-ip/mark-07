@@ -1,4 +1,6 @@
 import { requestMark07 } from './authService.js'
+import { createV2Client } from './v2Client.js'
+export const v2 = createV2Client(requestMark07)
 
 const read = (module, signal, query, segments = []) => requestMark07(module, { signal, query, segments })
 const write = (module, method, body, segments = []) => requestMark07(module, { method, body, segments })

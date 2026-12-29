@@ -17,7 +17,7 @@ test('priority and date filters work together and completed tasks are excluded',
  assert.deepEqual(visibleTasks(tasks,'2026-12-28','P2').map(t=>t.key),['1'])
  assert.deepEqual(visibleTasks(tasks,'2026-12-28','All',new Set(['2'])).map(t=>t.key),['1'])
  const ui=read('src/components/live/Tasks.jsx')
- assert.match(ui,/mutation\.run\(\(\)=>api\.taskComplete\(key\)/)
+ assert.match(ui,/mutation\.run\(\(\)=>v2\.completeTask\(key\)/)
  assert.match(ui,/if\(await mutation\.run[\s\S]*?setHidden/)
 })
 test('scoreboard appears only in Progress, with badge ladder in Rewards hero',()=>{

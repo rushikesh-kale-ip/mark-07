@@ -20,7 +20,7 @@ function HistorySection({title,icon,tone,children}){
 function HistoryValues({items}){
   return <div className="m07-history-values">{items.map(([label,value,icon,tone],i)=><div key={label+'-'+i} className="m07-history-value"><span className="m07-icon-label">{icon&&<Icon name={icon} size={17}/>} {label}</span><strong data-tone={tone}>{value}</strong></div>)}</div>
 }
-function RecordedDay({d}){
+export function RecordedDay({d}){
   const inputs=d.inputs||{}
   const feeling=decodeFeeling(inputs.feeling)
   const ratingItems=ratings.filter(([k])=>inputs.ratings?.[k]!=null).map(([k,label,negative])=>{
