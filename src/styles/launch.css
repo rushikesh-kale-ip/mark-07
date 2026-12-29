@@ -1,8 +1,29 @@
-/* Fixed original emblem, no rotating loading ring. */
+/* One four-dot loader for startup and Salesforce requests. */
 .launch {
- position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#fff;
+ position:fixed;inset:0;z-index:100;display:grid;place-items:center;
+ background:radial-gradient(ellipse at 30% 35%,#10435b 0%,transparent 58%),#071e32;
+ color:#e5faff;
 }
 .launch[aria-hidden="true"] {opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease-out,visibility 0s .25s}
-.launch span {position:relative;display:block;width:clamp(150px,42vw,210px);aspect-ratio:1}
-.launch-wordmark {position:absolute;inset-inline:0;bottom:calc(32px + env(safe-area-inset-bottom,0px));text-align:center;font:600 14px/1.4 var(--ui-font,system-ui,sans-serif);letter-spacing:.2em;color:#192843}
-@media(prefers-reduced-motion:reduce){.launch[aria-hidden="true"]{transition:none}}
+.m07-loading {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 12px;text-align:center}
+.m07-loader-dots {display:flex;align-items:center;justify-content:center;gap:10px}
+.m07-loader-dots i {width:12px;height:12px;flex:none;border-radius:50%;background:#3c9fe2;animation:m07-dot-wave 1.28s ease-in-out infinite}
+.m07-loader-dots i:nth-child(2){animation-delay:.16s}
+.m07-loader-dots i:nth-child(3){animation-delay:.32s}
+.m07-loader-dots i:nth-child(4){animation-delay:.48s}
+.launch .m07-loader-dots {gap:22px}
+.launch .m07-loader-dots i {width:19px;height:19px;background:#50b5ee}
+.m07-loading-label {font:500 13px/1.5 var(--ui-font,system-ui,sans-serif);color:inherit}
+.m07-loading-compact {flex-direction:row;padding:6px 0;gap:9px}
+.m07-loading-compact .m07-loader-dots {gap:5px}
+.m07-loading-compact .m07-loader-dots i {width:7px;height:7px}
+@keyframes m07-dot-wave {
+ 0%,65%,100% {transform:scale(.82);background:#3c9fe2;box-shadow:none}
+ 25% {transform:scale(1.24);background:#42e8e7;box-shadow:0 0 16px #1ad2e9ab}
+}
+.launch[aria-hidden="true"] .m07-loader-dots i,
+.glass-app[data-motion="reduce"] .m07-loader-dots i {animation:none}
+@media(prefers-reduced-motion:reduce){
+ .launch[aria-hidden="true"]{transition:none}
+ .m07-loader-dots i{animation:none}
+}
