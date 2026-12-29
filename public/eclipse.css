@@ -79,7 +79,8 @@
 .eclipse-side .eclipse-art { width:min(68vw,40svh,350px) }
 .eclipse-side h1 { font-size:clamp(24px,5vmin,42px) }
 
-
+/* A shared transparent asset for both the pre-React and React launch screens. */
+.launch span { background: url("./mark07-logo.png") center / contain no-repeat }
 
 @font-face {
   font-family: Inter;

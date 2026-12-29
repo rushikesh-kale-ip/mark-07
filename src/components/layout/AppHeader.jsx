@@ -53,7 +53,7 @@ export default function AppHeader({ title, inbox, onLogout }) {
         </section>
         <button type="button" className="round-control avatar" ref={profile} aria-label="Profile"
           aria-expanded={expanded === 'profile'} aria-controls="profile-menu"
-          onClick={() => toggle('profile')}><img className="m07-profile-emblem" src={import.meta.env.BASE_URL + 'mark07-dark-logo.png'} alt=""/></button>
+          onClick={() => toggle('profile')}><Icon name="people" size={22}/></button>
         <section className="header-panel" id="profile-menu" hidden={expanded !== 'profile'}>
           <h2>{name}</h2>
           {Object.entries(personalPages).map(([to, label]) => (

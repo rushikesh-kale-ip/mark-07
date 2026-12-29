@@ -1,6 +1,5 @@
 import React from 'react'
 import Icon from '../common/Icon'
-import Loader from '../common/Loader'
 import {metricStyle,scoreVisuals} from '../common/visualLanguage'
 import {scoreBand,validScore} from '../dashboard/performanceModel'
 import GlassCard from '../common/GlassCard'
@@ -17,16 +16,16 @@ export function Status({ error, message, busy }) {
       login().catch(() => location.reload())
     }}> Sign in again</button>}</p>}
     {message && <p className="m07-success" role="status">{message}</p>}
-    {busy && <Loader compact label="Saving…"/>}</>
+    {busy && <small role="status">Saving…</small>}</>
 }
 export function Remote({ resource, children, empty = 'Nothing recorded yet.' }) {
   if (resource.data == null) return <GlassCard>
-    {resource.loading ? <Loader/> : resource.error ? <>
+    {resource.loading ? <p role="status">Loading from Salesforce…</p> : resource.error ? <>
       <Status error={resource.error} /><button className="daily-action" onClick={resource.reload}>Retry</button>
     </> : <p>{empty}</p>}
   </GlassCard>
   return <><Status error={resource.error} />{resource.error && <button onClick={resource.reload}>Retry</button>}
-    {resource.loading && <Loader compact label="Refreshing from Salesforce"/>}{children(resource.data)}</>
+    {resource.loading && <small role="status">Refreshing…</small>}{children(resource.data)}</>
 }
 export function Actions({ children }) { return <div className="reading-actions m07-actions">{children}</div> }
 export function Choice({ label, value, onChange, values, blank = 'Not recorded', disabled = false }) {

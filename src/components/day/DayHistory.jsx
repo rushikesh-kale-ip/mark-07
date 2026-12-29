@@ -2,7 +2,6 @@ import React,{useState,useCallback} from 'react'
 import {Link,useSearchParams} from 'react-router'
 import {dateKey,localDay,monthDates,shift} from '../dashboard/dates'
 import GlassCard from '../common/GlassCard'
-import Loader from '../common/Loader'
 import {formatDate,Choice,Remote,Status} from '../live/Common'
 import {RecordedDay} from '../live/History'
 import {api,v2} from '../../services/mark07Api'
@@ -118,7 +117,7 @@ function Graphs({today,profile,overview}){
       }):rows
       return <>
         {chart==='Savings'&&<><Status error={finance.error}/>{finance.error&&<button onClick={finance.reload}>Retry money history</button>}</>}
-        {chart==='Savings'&&finance.loading&&<Loader compact label="Loading money history"/>}
+        {chart==='Savings'&&finance.loading&&<small>Loading money history…</small>}
         <Trend key={chart+range+(selected?.key||'')+focusMetric} rows={selected?rows.map(r=>({...r,scores:{xp:r.xp?.skillXP?.[selected.key]??null}})):chart==='Skill XP'?[]:series}
           definitions={selected?[[selected.label+' XP','scores.xp','#2869ca']]:definitions} from={from} to={today} focus={selected?null:focusMetric} controls={<>
           <Choice label="Period" value={String(range)} values={[['7','7 days'],['30','30 days'],['90','90 days']]} blank={null} onChange={n=>setRange(Number(n))}/>
