@@ -4,23 +4,21 @@ import Icon from '../common/Icon'
 import { Link } from 'react-router'
 import { personalPages } from '../../config/navigation'
 
-export default function AppHeader({ title, inbox, onLogout }) {
-  const [expanded, setExpanded] = useState(null)
-  const name = inbox.displayName || 'Profile'
+export default function AppHeader({ title, date, displayName, onLogout }) {
+  const [expanded, setExpanded] = useState(false)
+  const name = displayName || 'Profile'
   const controls = useRef(null)
   const profile = useRef(null)
-  const bell = useRef(null)
 
   useEffect(() => {
     if (!expanded) return
     function dismiss(event) {
-      if (!controls.current?.contains(event.target)) setExpanded(null)
+      if (!controls.current?.contains(event.target)) setExpanded(false)
     }
     function escape(event) {
       if (event.key !== 'Escape') return
-      setExpanded(null)
-      const trigger = expanded === 'profile' ? profile : bell
-      trigger.current?.focus()
+      setExpanded(false)
+      profile.current?.focus()
     }
     document.addEventListener('pointerdown', dismiss)
     document.addEventListener('focusin', dismiss)
@@ -32,34 +30,22 @@ export default function AppHeader({ title, inbox, onLogout }) {
     }
   }, [expanded])
 
-  function toggle(name) {
-    setExpanded(expanded === name ? null : name)
-  }
-
   return (
     <header className="app-header">
-      <div className="section-title">{title}</div>
+      {title && <div className="page-intro"><div>
+        <h1 id="page-title" tabIndex={-1}>{title}</h1>
+        <time dateTime={date}>{date}</time>
+      </div></div>}
       <div className="header-controls" ref={controls}>
-        <button type="button" className="round-control" ref={bell} aria-label={inbox.indicator ? "Notifications, unread items" : "Notifications"}
-          aria-expanded={expanded === 'notifications'} aria-controls="notifications"
-          onClick={() => toggle('notifications')}>
-          <Icon name="bell" />
-          {inbox.indicator && <span className="unread-dot" aria-hidden="true" />}
-        </button>
-        <section className="header-panel" id="notifications" hidden={expanded !== 'notifications'}>
-          <h2>Notifications</h2>
-          <p>{inbox.count == null ? 'Count unavailable' : inbox.count + ' unread'}</p>
-          <Link to="/notifications" onClick={() => setExpanded(null)}>View notifications ↗</Link>
-        </section>
         <button type="button" className="round-control avatar" ref={profile} aria-label="Profile"
-          aria-expanded={expanded === 'profile'} aria-controls="profile-menu"
-          onClick={() => toggle('profile')}><Icon name="people" size={22}/></button>
-        <section className="header-panel" id="profile-menu" hidden={expanded !== 'profile'}>
+          aria-expanded={expanded} aria-controls="profile-menu"
+          onClick={() => setExpanded(open => !open)}><img className="m07-profile-emblem" src={import.meta.env.BASE_URL + 'mark07-dark-logo.png'} alt=""/></button>
+        <section className="header-panel" id="profile-menu" hidden={!expanded}>
           <h2>{name}</h2>
           {Object.entries(personalPages).map(([to, label]) => (
-            <Link key={to} to={to} onClick={() => setExpanded(null)}>{label}</Link>
+            <Link key={to} to={to} onClick={() => setExpanded(false)}>{label}</Link>
           ))}
-          <button className="v22-logout" type="button" onClick={()=>{setExpanded(null);onLogout()}}><Icon name="logout"/>Sign out</button>
+          <button className="v22-logout" type="button" onClick={()=>{setExpanded(false);onLogout()}}><Icon name="logout"/>Sign out</button>
         </section>
       </div>
     </header>

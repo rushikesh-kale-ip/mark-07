@@ -10,7 +10,7 @@ import { Actions, Remote, Status, formatDate, number } from './Common'
 
 const skillCategories = ['CAREER','CREATIVITY','PERSONALITY','HEALTH','SPIRITUALITY']
 const skillStates = ['Active','Future','Conquered']
-const knowledgeTypes = ['Learning','Personality','Philosophy','Affirmation']
+const knowledgeTypes = ['Learning','Personality','Philosophy','Affirmation','Sticky Note','Manifestation']
 const phasesStatus = ['Active','Completed','Planned']
 const experiences = ['Learning','Struggling','Positive','Excellent','Negative','Recovery','Neutral','Transformation','Rebuilding','Bad']
 const opts = values => values.map(v => <option key={v}>{v}</option>)
@@ -173,14 +173,4 @@ export function Profile({ onChange,dashboard }) {
       </form></GlassCard>
     <div className="reading-grid">{[['/personality','My Personality','people'],['/library?type=Philosophy','My Philosophy','lotus'],['/phase','Phase of Life','calendar'],['/goals','My Goals','target']].map(([to,title,icon])=><Link className="v22-profile-link" key={to} to={to}><span className="v22-feature-icon"><Icon name={icon}/></span><strong>{title}</strong><span>›</span></Link>)}</div>
   </div>}</Remote>
-}
-
-export function Notifications({ onChange }) {
-  const resource=useRemote(api.notifications)
-  const mutation=useMutation(()=>{resource.reload();onChange?.()})
-  return <Remote resource={resource}>{items=><GlassCard><div className="row"><h2>{items.length} unread</h2><button disabled={!items.length||mutation.busy} onClick={()=>mutation.run(async()=>{for(const i of items)await api.dismiss(keyOf(i))},'Notifications cleared.')}>Mark all read</button></div>
-    <Status {...mutation}/>
-    {items.map(i=><div className="m07-list-row" key={keyOf(i)}><small>{i.Type__c} · {formatDate(i.Occurred_At__c)}</small><h3 className="m07-icon-label"><Icon name="bell"/>{i.Title__c}</h3><p>{i.Message__c}</p><Actions><button disabled={mutation.busy} onClick={()=>mutation.run(()=>api.dismiss(keyOf(i)),'Marked as read.')}>Mark read</button></Actions></div>)}
-    {!items.length&&<p>No new notifications.</p>}
-  </GlassCard>}</Remote>
 }

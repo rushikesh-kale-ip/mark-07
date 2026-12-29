@@ -7,7 +7,7 @@ import DayForms from './components/day/DayForms'
 import DayHistory from './components/day/DayHistory'
 import {DayStateProvider} from './components/day/DayState'
 import Tasks from './components/live/Tasks'
-import { Knowledge, Phases, Profile, Notifications } from './components/live/Catalog'
+import { Knowledge, Phases, Profile } from './components/live/Catalog'
 import Rewards from './components/live/Rewards'
 import Backup from './components/live/Backup'
 import Personal,{Goals,readPreferences,preferenceKey} from './components/pages/Personal'
@@ -34,7 +34,7 @@ import './styles/pearl.css'
 import './styles/chroma.css'
 import './styles/v21.css'
 import './styles/v22.css'
-import { HashRouter, Routes, Route, Navigate, useLocation } from "react-router"
+import { HashRouter, Routes, Route, Navigate } from "react-router"
 import { login, handleCallback, logout } from "./services/authService"
 
 const returnKey = 'mark07:returnPath'
@@ -44,18 +44,13 @@ function knownRoute(route) {
 
 function AuthenticatedApp({onLogout}) {
   const [now, setNow] = useState(() => new Date())
-  const {pathname} = useLocation()
+
   const dashboard = useDashboard(now, true)
   const today = dateKey(now)
   const serverDate = dashboard.data?.date
   const dateMismatch = !!serverDate && serverDate !== today
   const [options, setOptions] = useState(readPreferences)
   useEffect(()=>{try{localStorage.setItem(preferenceKey,JSON.stringify(options))}catch{}},[options])
-  const header = {
-    live: true, displayName: dashboard.data?.profile?.displayName,
-    count: dashboard.data?.unreadCount,
-    indicator: options.indicator && dashboard.data?.unreadCount > 0
-  }
   useEffect(() => watchMinute(next => {
     setNow(current => Math.floor(next.getTime() / 60000) === Math.floor(current.getTime() / 60000) ? current : next)
   }), [])
@@ -63,12 +58,7 @@ function AuthenticatedApp({onLogout}) {
   // Salesforce day is authoritative. Do not write to a guessed device-local date.
   const dated = component => serverDate ? component : <LiveDashboard {...dashboard} now={now} options={options} today />
 
-  return <AppShell inbox={header} motion={options.reduce ? "reduce" : "system"} phase={dashboard.data?.phase} onLogout={onLogout}>
-    {pathname !== '/dashboard' && <div className="page-intro">
-      <div><h1 id="page-title" tabIndex={-1}>{pages[pathname]}</h1>
-        {(serverDate||today) && <small>{serverDate||today}</small>}</div>
-
-    </div>}
+  return <AppShell displayName={dashboard.data?.profile?.displayName} date={serverDate||today} motion={options.reduce ? "reduce" : "system"} phase={dashboard.data?.phase} onLogout={onLogout}>
     <div className="reflection-page">
       {dateMismatch && <p className="m07-error" role="status">Device date {today} differs from Salesforce date {serverDate}. Records use the Salesforce date.</p>}
       <DayStateProvider>
@@ -88,7 +78,6 @@ function AuthenticatedApp({onLogout}) {
         <Route path="/profile" element={<Profile dashboard={dashboard.data} onChange={refresh} />} />
         <Route path="/phase" element={<Phases onChange={refresh} />} />
         <Route path="/goals" element={<Goals/>} />
-        <Route path="/notifications" element={<Notifications onChange={refresh} />} />
         <Route path="/backup" element={dated(<Backup onChange={refresh} profile={dashboard.data?.v2?.profile} />)} />
         {['/settings','/preferences'].map(path => <Route key={path} path={path} element={<Navigate to="/configuration?tab=app" replace/>} />)}
         <Route path="*" element={<Navigate to="/dashboard" replace />} />

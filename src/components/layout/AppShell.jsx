@@ -5,7 +5,7 @@ import AppHeader from './AppHeader'
 import BackgroundScene from './BackgroundScene'
 import Sidebar from './Sidebar'
 
-export default function AppShell({ children, phase, inbox, motion, onLogout }) {
+export default function AppShell({ children, phase, displayName, date, motion, onLogout }) {
   const { pathname } = useLocation()
   const previousPath = useRef(pathname)
   const title = pathname === '/dashboard' ? 'Overview' : pages[pathname]
@@ -30,7 +30,7 @@ export default function AppShell({ children, phase, inbox, motion, onLogout }) {
       <div className="glass-surface app-frame">
         <Sidebar phase={phase} />
         <main className="app-main" aria-labelledby="page-title">
-          <AppHeader key={pathname} title={title} inbox={inbox} onLogout={onLogout}/>
+          <AppHeader key={pathname} title={pathname === '/dashboard' ? null : title} date={date} displayName={displayName} onLogout={onLogout}/>
           {children}
         </main>
       </div>

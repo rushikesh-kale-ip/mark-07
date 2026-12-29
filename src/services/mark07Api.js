@@ -28,6 +28,9 @@ export const api = {
   dashboard: signal => read('dashboard', signal),
   daily: (date, signal) => read('daily', signal, null, [date]),
   saveDaily: (date, data) => write('daily', 'PUT', data, [date]),
+  actions: signal => list('actions', signal),
+  actionSave: (key, data) => write('actions', key ? 'PATCH' : 'POST', data, key ? [key] : []),
+  actionDelete: key => write('actions', 'DELETE', undefined, [key]),
   tasks: signal => list('tasks', signal),
   taskSave: (key, data) => write('tasks', key ? 'PATCH' : 'POST', data, key ? [key] : []),
   taskDelete: key => write('tasks', 'DELETE', undefined, [key]),
@@ -47,8 +50,6 @@ export const api = {
     return { ...first, progression: items }
   },
   rewards: signal => list('rewards', signal),
-  notifications: signal => list('notifications', signal),
-  dismiss: key => write('notifications', 'DELETE', undefined, [key]),
   profile: signal => read('profile', signal),
   profileSave: data => write('profile', 'PATCH', data),
   phases: signal => list('phases', signal),

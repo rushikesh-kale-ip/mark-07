@@ -20,6 +20,7 @@ function TaskEditor({ row, skills, date, onClose, onSaved }) {
   return <Modal title={row ? 'Edit task' : 'Add task'} onClose={() => !mutation.busy && onClose()}>
     <form className="daily-form" onSubmit={submit}><fieldset className="m07-fieldset" disabled={mutation.busy}>
       <label>Task name<input name="Name" defaultValue={row?.Name || ''} required maxLength={80} /></label>
+      <label>Task type<select name="Type__c" defaultValue={row?.Type__c || "Task"}><option value="Task">Daily task</option><option value="Long Term Task">Long-term task</option></select></label>
       <label>Priority<select name="Priority__c" defaultValue={row?.Priority__c || 'P2'}><option>P1</option><option>P2</option></select></label>
       <label>Due date<input type="date" name="Due_Date__c" defaultValue={row?.Due_Date__c || date || ''} /></label>
       <label>Status<select name="Status__c" defaultValue={row?.Status__c || 'Open'}>{['Open','In Progress','Blocked'].map(s => <option key={s}>{s}</option>)}</select></label>
@@ -68,7 +69,7 @@ export default function Tasks({ today, profile, onChange, dateMismatch }) {
       <div className="m07-task-filter" role="group" aria-label="Filter priority">{['All','P1','P2'].map(p=><button type="button" key={p} data-priority={p} aria-pressed={priority===p} onClick={()=>setPriority(p)}>{p}</button>)}</div>
       <Status {...mutation} />
       {visible.map(t => <div className="m07-list-row m07-task-item" data-priority={t.Priority__c} key={keyOf(t)}>
-        <div className="row"><h3>{check(t,nameOf(t))}</h3><small className="m07-priority" data-priority={t.Priority__c}>{t.Priority__c} · {t.Status__c}</small></div>
+        <div className="row"><h3>{check(t,nameOf(t))}</h3><small className="m07-priority" data-priority={t.Priority__c}>{t.Type__c==='Long Term Task'&&'Long-term · '}{t.Priority__c} · {t.Status__c}</small></div>
         <small>{t.Due_Date__c ? 'Due ' + formatDate(t.Due_Date__c) : 'No due date'}</small>
         {t.Details__c && <p>{t.Details__c}</p>}{t.Obstacle__c && <p>Difficulty · {t.Obstacle__c}</p>}
         <Actions><button disabled={mutation.busy||!!pending} onClick={() => setEditor({ row:t })}>Edit / blocker</button>

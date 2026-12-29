@@ -2,6 +2,7 @@ import React,{useState,useCallback} from 'react'
 import {Link,useSearchParams} from 'react-router'
 import {dateKey,localDay,monthDates,shift} from '../dashboard/dates'
 import GlassCard from '../common/GlassCard'
+import Loader from '../common/Loader'
 import {formatDate,Choice,Remote,Status} from '../live/Common'
 import {RecordedDay} from '../live/History'
 import {api,v2} from '../../services/mark07Api'
@@ -39,6 +40,16 @@ function Day({row,canEdit}){
     <section className="m07-history-section" data-section="tasks"><h3>Completed tasks</h3>{row.completedTasks?.length?<ul>{row.completedTasks.map(t=><li key={t.key}><strong>{t.name}</strong> · {t.priority}{t.obstacle&&<p>Difficulty: {t.obstacle}</p>}</li>)}</ul>:<small>None recorded</small>}</section>
     <section className="m07-history-section" data-section="scores"><h3>Achievements unlocked</h3>{row.achievements?.length?<ul>{row.achievements.map(a=><li key={a.key}>{a.label||a.key}</li>)}</ul>:<small>None recorded</small>}</section>
     {!!Object.keys(row.rollingBadges||{}).length&&<section className="m07-history-section" data-section="scores"><h3>30-day badges on this date</h3><div className="m07-history-values">{Object.entries(row.rollingBadges).map(([id,b])=><div key={id} className="m07-history-value"><small>{scoreLabel(id)}</small><strong>{b.rank} · {b.mean}%</strong><small>{b.observations} observations</small></div>)}</div></section>}
+    {['actions','knowledge'].map(group=>row.activity?.[group]?.length>0&&
+      <details className="m07-history-section" key={group}>
+        <summary>{group==='actions'?'Tasks, goals and skills':'Library'} · {row.activity[group].length}</summary>
+        <div className="m07-history-values">{row.activity[group].map(item=>
+          <div className="m07-history-value" key={item.External_Key__c}>
+            <small>{item.Type__c} {item.Skill_Status__c||item.Status__c}</small>
+            <strong>{item.Name}</strong><p>{item.Content__c||item.Details__c}</p>
+            {item.Due_Date__c&&<small>Due {formatDate(item.Due_Date__c)}</small>}
+          </div>)}</div>
+      </details>)}
     {row.financial&&<section className="m07-history-section" data-section="scores"><h3>Financial snapshot</h3><div className="m07-history-values">{[['Saved',row.financial.entry],['Actual balance',row.financial.actualBalance],['Smoothed balance',row.financial.smoothedBalance],['Allocation',row.financial.allocated]].map(([label,value])=><div key={label} className="m07-history-value"><small>{label}</small><strong>{currency(value)}</strong></div>)}</div></section>}
   </GlassCard>
 }
@@ -50,7 +61,7 @@ function SelectedDay({date,today,profile,scoresOnly}){
     return {row,legacy:legacy.exists?legacy:null}
   },[date,profile?.v2Start])
   const resource=useRemote(load,date)
-  return <Remote resource={resource}>{({row,legacy})=>row.exists?(scoresOnly?<GlassCard><DailyResults row={row}/></GlassCard>:<Day row={row} canEdit={editable(date,today,profile)}/>):legacy?<GlassCard className="m07-day-detail"><h2>{formatDate(date)}</h2><p>Legacy record · Read only. Not included in V2 scores.</p>{scoresOnly?<Link to={'/calendar?date='+date}>View legacy entry ↗</Link>:<RecordedDay d={legacy}/>}</GlassCard>:<GlassCard><h2>{formatDate(date)}</h2><p>No record on this date.</p>{editable(date,today,profile)&&<Link to={'/today?date='+date}>Add entry ↗</Link>}</GlassCard>}</Remote>
+  return <Remote resource={resource}>{({row,legacy})=>row.exists?(scoresOnly?<GlassCard><DailyResults row={row}/></GlassCard>:<Day row={row} canEdit={editable(date,today,profile)}/>):legacy?<GlassCard className="m07-day-detail"><h2>{formatDate(date)}</h2>{scoresOnly?<Link to={'/calendar?date='+date}>View entry ↗</Link>:<RecordedDay d={legacy}/>}</GlassCard>:<GlassCard><h2>{formatDate(date)}</h2><p>No record on this date.</p>{editable(date,today,profile)&&<Link to={'/today?date='+date}>Add entry ↗</Link>}</GlassCard>}</Remote>
 }
 function CalendarGrid({date,today,profile,setParams}){
   const from=dateKey(new Date(date.getFullYear(),date.getMonth(),1))
@@ -72,8 +83,8 @@ function CalendarGrid({date,today,profile,setParams}){
       {monthDates(date).map((d,i)=>{
         if(!d)return <span key={i}/>
         const key=dateKey(d),recorded=items.some(r=>r.date===key),old=legacy.some(r=>r.date===key)
-        return <button key={key} disabled={key>today} data-date-status={recorded||old?'recorded':key>today?'future':'missing'} aria-current={key===today?'date':undefined} aria-label={key+(recorded?' V2 record':old?' legacy record':' no data')} onClick={()=>setParams({date:key})}>{d.getDate()}<i className={recorded?'achieved':old?'legacy-day':'missing'}/>{old&&!recorded&&<small>Legacy</small>}</button>
-      })}</div><div className="legend"><small>● Recorded (V2)</small><small>◉ Legacy (read only)</small><small>○ No data</small></div></>}</Remote>
+        return <button key={key} disabled={key>today} data-date-status={recorded||old?'recorded':key>today?'future':'missing'} aria-current={key===today?'date':undefined} aria-label={key+(recorded||old?' recorded':' no data')} onClick={()=>setParams({date:key})}>{d.getDate()}<i className={recorded||old?'achieved':'missing'}/></button>
+      })}</div><div className="legend"><small>● Recorded</small><small>○ No data</small></div></>}</Remote>
   </GlassCard>
 }
 function Calendar({today,profile}){
@@ -117,7 +128,7 @@ function Graphs({today,profile,overview}){
       }):rows
       return <>
         {chart==='Savings'&&<><Status error={finance.error}/>{finance.error&&<button onClick={finance.reload}>Retry money history</button>}</>}
-        {chart==='Savings'&&finance.loading&&<small>Loading money history…</small>}
+        {chart==='Savings'&&finance.loading&&<Loader compact label="Loading money history"/>}
         <Trend key={chart+range+(selected?.key||'')+focusMetric} rows={selected?rows.map(r=>({...r,scores:{xp:r.xp?.skillXP?.[selected.key]??null}})):chart==='Skill XP'?[]:series}
           definitions={selected?[[selected.label+' XP','scores.xp','#2869ca']]:definitions} from={from} to={today} focus={selected?null:focusMetric} controls={<>
           <Choice label="Period" value={String(range)} values={[['7','7 days'],['30','30 days'],['90','90 days']]} blank={null} onChange={n=>setRange(Number(n))}/>

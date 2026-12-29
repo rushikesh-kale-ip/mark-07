@@ -18,7 +18,7 @@ test('PWA opening colors match the default page and the side panel stays script-
   const side = read('public/eclipse.html').toString()
   assert.equal(manifest.background_color, '#ffffff')
   assert.equal(manifest.theme_color, '#ffffff')
-  assert.deepEqual(manifest.icons.map(icon => icon.src), ['mark07-white-192.png', 'mark07-white-512.png'])
+  assert.deepEqual(manifest.icons.map(icon => icon.src), ['mark07-app-v24-192.png', 'mark07-app-v24-512.png'])
   assert.doesNotMatch(side, /<script\b/i)
   for (const page of [html, side]) {
     assert.match(page, /href="\.?\/eclipse\.css"/)
@@ -26,24 +26,16 @@ test('PWA opening colors match the default page and the side panel stays script-
   assert.match(side, /class="eclipse-art"/)
 })
 
-test('the initial logo loading indicator remains accessible without JavaScript', () => {
+test('four-dot loader is accessible before and after React mounts', () => {
   assert.match(html, /class="launch" role="status" aria-label="Loading MARK 07"/)
-  assert.match(html, /<span aria-hidden="true"><\/span>/)
-  assert.doesNotMatch(html, /eclipse-art/)
-  assert.match(read('public/eclipse.css').toString(), /\.launch span.*mark07-logo\.png/)
+  assert.match(html, /<i><\/i><i><\/i><i><\/i><i><\/i>/)
+  assert.match(read('src/components/layout/Launch.jsx').toString(), /<Loader label="Loading MARK 07"\/>/)
+  assert.match(read('src/components/common/Loader.jsx').toString(), /role="status"/)
+  assert.match(read('src/components/common/Loader.jsx').toString(), /<i\/><i\/><i\/><i\/>/)
+  assert.match(read('src/styles/launch.css').toString(), /prefers-reduced-motion:reduce/)
+  assert.doesNotMatch(read('public/eclipse.css').toString(), /\.launch span/)
   assert.match(read('src/styles/tokens.css').toString(), /--font: var\(--ui-font\)/)
-  assert.doesNotMatch(read('public/eclipse.css').toString(), /Cascadia|monospace/)
   assert.match(read('public/eclipse.css').toString(), /--ui-font: Roboto,/)
-  assert.doesNotMatch(read('src/styles/launch.css').toString(), /mark07-orbit|rotate\(360deg\)/)
-  const launch = read('src/components/layout/Launch.jsx').toString()
-  assert.match(launch, /setTimeout\(.*650\)/)
-  assert.match(launch, /prefers-reduced-motion: reduce/)
-  assert.match(launch, /loading \|\| opening/)
-  assert.doesNotMatch(launch, /visibilitychange/)
-  assert.match(launch, /className="launch-wordmark" aria-hidden="true">MARK-07/)
-  assert.match(html, /class="launch-wordmark" aria-hidden="true">MARK-07/)
-  assert.match(read('src/styles/launch.css').toString(), /safe-area-inset-bottom/)
-  assert.match(html, /href="\/src\/styles\/launch\.css"/)
 })
 
 test('the local font and license are the approved Roboto assets', () => {

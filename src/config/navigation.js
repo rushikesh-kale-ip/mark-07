@@ -21,7 +21,6 @@ export const pages = {
   '/goals': 'My Goals',
   '/preferences': 'Preferences',
   '/backup': 'Backup',
-  '/notifications': 'Notifications',
   ...personalPages
 }
 
