@@ -64,3 +64,13 @@ export function mergeDashboard(legacy,v2) {
 
 export const activeSkillOptions = rows => (rows||[]).filter(s=>s.Active__c===true&&s.Skill_Status__c==='Active')
   .map(s=>({key:s.External_Key__c||s.key,label:s.Name||s.name})).filter(s=>s.key&&s.label)
+
+
+// The Apex API also returns 409 for DML/validation errors. Only its two
+// explicit concurrency messages require reloading and rebasing the draft.
+export function isSaveConflict(error) {
+  return error?.status === 409 && (
+    error.message === 'Stale revision; reload this date' ||
+    error.message === 'requestId already used with different values'
+  )
+}

@@ -47,3 +47,9 @@ test('the local font and license are the approved Roboto assets', () => {
   assert.match(license, /SIL OPEN FONT LICENSE Version 1\.1/)
   assert.match(license, /OTHER DEALINGS IN THE FONT SOFTWARE\./)
 })
+
+test('startup loader has a light surface consistent with the PWA manifest', () => {
+  const css = read('src/styles/launch.css').toString()
+  assert.match(css, /\.launch\s*\{[^}]*background:#fff;/)
+  assert.match(css, /@keyframes m07-dot-wave/)
+})

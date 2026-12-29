@@ -90,3 +90,15 @@ test('only active configured Salesforce skill keys are offered',()=>{
     {External_Key__c:'c',Name:'Disabled',Skill_Status__c:'Active',Active__c:false}
   ]),[{key:'a',label:'AI'}])
 })
+
+test('only explicit Apex concurrency errors require the draft to be rebased', async () => {
+  const {isSaveConflict} = await import('../src/services/v2Client.js')
+  const rejected = (status,message) => Object.assign(new Error(message),{status})
+  assert.equal(isSaveConflict(rejected(409,'Stale revision; reload this date')),true)
+  assert.equal(isSaveConflict(rejected(409,'requestId already used with different values')),true)
+  assert.equal(isSaveConflict(rejected(409,'Write rejected; check permissions and validation')),false)
+  assert.equal(isSaveConflict(rejected(409,'Write rejected; unable to save form')),false)
+  assert.equal(isSaveConflict(rejected(500,'MARK 07 request failed')),false)
+  assert.equal(isSaveConflict(rejected(400,'Stale revision; reload this date')),false)
+  assert.equal(isSaveConflict(null),false)
+})

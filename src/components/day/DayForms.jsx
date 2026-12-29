@@ -5,7 +5,7 @@ import Icon from '../common/Icon'
 import {formatDate,Remote,Status} from '../live/Common'
 import {useRemote,useMutation} from '../../hooks/useRemote'
 import {api,v2} from '../../services/mark07Api'
-import {activeSkillOptions,sectionPayload} from '../../services/v2Client'
+import {activeSkillOptions,sectionPayload,isSaveConflict} from '../../services/v2Client'
 import {toggle} from '../live/recordModel'
 import {localDay} from '../dashboard/dates'
 import {sections,editField,visible} from './fields'
@@ -80,20 +80,31 @@ function FinanceSettings({profile,onChange}){
     <Status {...mutation}/><button type="submit" className="daily-action" disabled={mutation.busy}>Save financial settings</button></form>
   </details></GlassCard>
 }
-function Form({section,date,row,skills,next,onNext,profile,onSaved,onReload,busy,setBusy}){
+function Form({section,date,row,skills,next,onNext,profile,onSaved,onReload,serverRow,refreshing,loadError,busy,setBusy}){
   const {drafts,setDrafts,attempts,lock}=useDayState()
   const key=date+'/'+section.id
   const draft=drafts[key]
   const values=draft?.values??row.inputs?.[section.id]??{}
   const [message,setMessage]=useState('')
   const [error,setError]=useState(null)
+  const [reloadFrom,setReloadFrom]=useState(null)
   const [open,setOpen]=useState(section.groups[0][0])
   const mounted=useRef(false)
   useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false}},[])
-  const conflict=draft&&draft.baseRevision!==row.revision
+  const revisionMismatch=!!draft&&draft.baseRevision!==row.revision
+  const serverConflict=isSaveConflict(error)
+  const conflict=revisionMismatch||serverConflict
+  // A successful GET must replace the server row before a rejected request
+  // can be rebased. A failed refresh retains old data and is not confirmation.
+  const refreshed=!!reloadFrom&&serverRow!==reloadFrom&&!refreshing&&!loadError
+  const canRebase=conflict&&!busy&&!refreshing&&!loadError&&(!serverConflict||refreshed)
+  function reloadSaved(){
+    setReloadFrom(serverRow)
+    onReload()
+  }
   function update(k,v){
     setDrafts(old=>({...old,[key]:{baseRevision:old[key]?.baseRevision??row.revision,values:editField(section,old[key]?.values??values,k,v)}}))
-    setMessage('');setError(null)
+    setMessage('');if(!serverConflict)setError(null)
   }
   async function save(event){
     event.preventDefault()
@@ -106,7 +117,7 @@ function Form({section,date,row,skills,next,onNext,profile,onSaved,onReload,busy
     const previous=attempts.current.get(key)
     const payload=previous?.signature===signature?previous.payload:sectionPayload(date,section.id,values,draft.baseRevision,makeId())
     attempts.current.set(key,{signature,payload})
-    lock.current=true;setBusy(true);setMessage('');setError(null)
+    lock.current=true;setBusy(true);setMessage('');setError(null);setReloadFrom(null)
     try{
       const saved=await v2.saveSection(payload)
       if(saved?.date!==date||!Number.isInteger(saved.revision)||!saved.inputs||!saved.scores)throw new Error('Unexpected save response; reload this date before retrying.')
@@ -126,13 +137,14 @@ function Form({section,date,row,skills,next,onNext,profile,onSaved,onReload,busy
     finally{lock.current=false;setBusy(false)}
   }
   function rebase(){
+    if(!canRebase)return
     attempts.current.delete(key)
     setDrafts(old=>({...old,[key]:{...old[key],baseRevision:row.revision}}))
-    setError(null);setMessage('Draft kept. Review your answers before saving.')
+    setReloadFrom(null);setError(null);setMessage('Draft kept. Review your answers before saving.')
   }
   function discard(){
     setDrafts(old=>{const remaining={...old};delete remaining[key];return remaining})
-    attempts.current.delete(key);setError(null);setMessage('')
+    attempts.current.delete(key);setReloadFrom(null);setError(null);setMessage('')
   }
   return <form onSubmit={save} onInvalidCapture={e=>{const group=e.target.closest("details");if(group)setOpen(group.querySelector("strong").textContent)}} className="m07-page" style={{'--metric-color':'var(--'+section.tone+')'}}>
     <GlassCard className="daily-form">
@@ -155,10 +167,15 @@ function Form({section,date,row,skills,next,onNext,profile,onSaved,onReload,busy
     </GlassCard>
     <GlassCard className="m07-save">
       <Status error={error} busy={busy}/>
-      {(conflict||error?.status===409)&&<div className="day-conflict"><p>A newer revision may exist. Your draft is preserved.</p><button type="button" onClick={onReload} disabled={busy}>Reload saved date</button>{conflict&&<button type="button" onClick={rebase} disabled={busy}>Keep draft over loaded revision</button>}<button type="button" onClick={discard} disabled={busy}>Discard draft</button></div>}
+      {conflict&&<div className="day-conflict">
+        <p>{canRebase?'Saved revision is available. Keep and review your draft before saving again.':'Reload the saved date to resolve this conflict. Your draft is preserved.'}</p>
+        <button type="button" onClick={reloadSaved} disabled={busy||refreshing}>Reload saved date</button>
+        {canRebase&&<button type="button" onClick={rebase}>Keep draft over loaded revision</button>}
+      </div>}
+      {error&&!conflict&&draft&&<small role="status">Not saved. Your draft is preserved; retry after the reported issue is resolved.</small>}
       <button className="daily-action m07-icon-label" disabled={!draft||busy||conflict}><Icon name="save"/>Save this form</button>
       {next&&<button type="submit" className="day-continue" value="next" disabled={!draft||busy||conflict}>Save and continue →</button>}
-      {draft&&!conflict&&<button type="button" onClick={discard} disabled={busy}>Discard changes</button>}
+      {draft&&<button type="button" onClick={discard} disabled={busy}>Discard draft</button>}
       <small role="status">{message||(draft?'Unsaved changes':'One shared daily record · Salesforce')}</small>
     </GlassCard>
   </form>
@@ -192,7 +209,7 @@ export default function DayForms({today,profile,onChange,journalOnly}){
       const current=savedRow?.date===date&&savedRow.revision>row.revision?savedRow:row
       if(legacy||lockedDate)return <GlassCard><p>Read only. You can edit today and the previous four days within V2 tracking.</p><Link to={date===today?'/today-score':'/calendar?date='+date}>View history ↗</Link></GlassCard>
       return <>{section.id==='finance'&&<FinanceSettings key={String(profile?.openingBalance)+'/'+String(profile?.savingsGoal)} profile={profile} onChange={()=>{resource.reload();onChange?.()}}/>}
-        <Form key={date+section.id} section={section} row={current} skills={skills} date={date} profile={profile} next={next} busy={busy} setBusy={setBusy} onSaved={onSaved} onReload={()=>{setSavedRow(null);resource.reload()}} onNext={()=>{
+        <Form key={date+section.id} section={section} row={current} skills={skills} date={date} profile={profile} next={next} busy={busy} setBusy={setBusy} onSaved={onSaved} serverRow={row} refreshing={resource.loading} loadError={resource.error} onReload={()=>{setSavedRow(null);resource.reload()}} onNext={()=>{
           setParams({date,section:next.id})
           document.querySelector('.day-tabs')?.scrollIntoView?.({block:'start'})
         }}/></>
