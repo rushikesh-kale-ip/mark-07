@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {sections,editField,updateHistory,fieldsFor} from '../src/components/day/fields.js'
-import {sampleHistory} from '../src/components/day/sampleHistory.js'
+import {sections,editField,fieldsFor} from '../src/components/day/fields.js'
+import {updateHistory} from './fixtures/previewHistory.js'
+import {sampleHistory} from './fixtures/sampleHistory.js'
 const date='2026-01-01'
 test('six sections upsert one date and retain the previous date',()=>{
   let rows=sampleHistory(date)

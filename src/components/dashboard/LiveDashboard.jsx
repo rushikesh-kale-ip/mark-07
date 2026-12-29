@@ -31,8 +31,22 @@ export function useDashboard(now, live) {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort('timeout'), 25000)
     setState(s => ({...s, error:undefined, refreshing:true}))
-    Promise.all([getDashboard(controller.signal),v2.dashboard(controller.signal)]).then(([legacy,overview])=>mergeDashboard(legacy,overview)).then(data => {
-      if (!controller.signal.aborted) setState({ data })
+    Promise.all([getDashboard(controller.signal),v2.dashboard(controller.signal)]).then(async ([legacy,overview])=>{
+      const data=mergeDashboard(legacy,overview)
+      if(controller.signal.aborted)return
+      // Load the dashboard immediately; optional finance projection never blocks the other cards.
+      clearTimeout(timer)
+      setState({data:{...data,v2:{...data.v2,financeLoading:overview.profile.savingsGoal>0}}})
+      if(!(overview.profile.savingsGoal>0))return
+      let currentFinance=null,financeUnavailable=false
+      try {
+        const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(8000)])
+        const finance=await v2.finance(data.date,data.date,signal)
+        currentFinance=finance.items?.find(row=>row.date===data.date)||null
+      } catch {
+        financeUnavailable=true
+      }
+      if(!controller.signal.aborted)setState({data:{...data,v2:{...data.v2,currentFinance,financeUnavailable}}})
     }).catch(error => {
       if (controller.signal.aborted && controller.signal.reason !== 'timeout') return
       setState(s => ({ ...s, refreshing:false, error: error.message || 'NETWORK' }))

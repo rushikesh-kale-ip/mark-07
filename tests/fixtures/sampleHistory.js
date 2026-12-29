@@ -1,4 +1,4 @@
-import {dateKey,localDay,shift} from '../dashboard/dates.js'
+import {dateKey,localDay,shift} from '../../src/components/dashboard/dates.js'
 
 // Example server responses. Only dates are positioned relative to the demo day.
 // No derived scores, XP, balances or event rules run in this client.

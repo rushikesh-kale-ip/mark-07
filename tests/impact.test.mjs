@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {sections,fieldsFor} from '../src/components/day/fields.js'
 import {impacts,direction,axes} from '../src/components/day/impact.js'
-import {sampleHistory} from '../src/components/day/sampleHistory.js'
+import {sampleHistory} from './fixtures/sampleHistory.js'
 const fields=sections.flatMap(fieldsFor)
 const arrow=(key,value,label)=>direction(fields.find(f=>f.key===key),value,label)
 test('all 49 inputs have a purpose and six traits have sample scores',()=>{

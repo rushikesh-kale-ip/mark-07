@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {sections,fieldsFor} from '../src/components/day/fields.js'
 import {ratingTone,hints,ratingSlots,ratingText,scoreLabel,scoreText,percentField,sectionScores,answered} from '../src/components/day/presentation.js'
-import {sampleHistory} from '../src/components/day/sampleHistory.js'
+import {sampleHistory} from './fixtures/sampleHistory.js'
 const fields=sections.flatMap(fieldsFor)
 const field=k=>fields.find(f=>f.key===k)
 

@@ -18,7 +18,7 @@ test('PWA opening colors match the default page and the side panel stays script-
   const side = read('public/eclipse.html').toString()
   assert.equal(manifest.background_color, '#ffffff')
   assert.equal(manifest.theme_color, '#ffffff')
-  assert.deepEqual(manifest.icons.map(icon => icon.src), ['192.png', '512.png'])
+  assert.deepEqual(manifest.icons.map(icon => icon.src), ['mark07-white-192.png', 'mark07-white-512.png'])
   assert.doesNotMatch(side, /<script\b/i)
   for (const page of [html, side]) {
     assert.match(page, /href="\.?\/eclipse\.css"/)
@@ -34,7 +34,7 @@ test('the initial logo loading indicator remains accessible without JavaScript',
   assert.match(read('src/styles/tokens.css').toString(), /--font: var\(--ui-font\)/)
   assert.doesNotMatch(read('public/eclipse.css').toString(), /Cascadia|monospace/)
   assert.match(read('public/eclipse.css').toString(), /--ui-font: Roboto,/)
-  assert.match(read('src/styles/launch.css').toString(), /mark07-orbit/)
+  assert.doesNotMatch(read('src/styles/launch.css').toString(), /mark07-orbit|rotate\(360deg\)/)
   const launch = read('src/components/layout/Launch.jsx').toString()
   assert.match(launch, /setTimeout\(.*650\)/)
   assert.match(launch, /prefers-reduced-motion: reduce/)

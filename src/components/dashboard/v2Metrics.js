@@ -31,3 +31,14 @@ export function metricValue(overview,key) {
     count:rolling?null:overview?.sampleCounts?.[key]??null,
     badge:overview?.badges?.[key]??null,rolling}
 }
+
+
+// Current goal progress is supplied by Apex finance; historical averages remain separate.
+export function savingsMetric(overview) {
+  const finance=overview?.currentFinance
+  const progress=finance?.goalProgress
+  return {value:Number.isFinite(progress)?progress:null,
+    goal:finance?.goal??overview?.profile?.savingsGoal??null,
+    unavailable:overview?.financeUnavailable===true,loading:overview?.financeLoading===true,
+    totalSaved:finance?.totalSaved??null}
+}

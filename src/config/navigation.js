@@ -1,9 +1,6 @@
 export const personalPages = {
   '/profile': 'My Profile',
-  '/personality': 'My Personality',
-  '/phase': 'Phase of Life',
-  '/goals': 'My Goals',
-  '/preferences': 'Preferences'
+  '/configuration': 'Configuration'
 }
 
 // Only these existing hash routes can be restored after sign-in.
@@ -19,7 +16,10 @@ export const pages = {
   '/library': 'Library',
   '/settings': 'Settings',
   '/skills': 'Skills',
-  '/configuration': 'Record configuration',
+  '/personality': 'My Personality',
+  '/phase': 'Phase of Life',
+  '/goals': 'My Goals',
+  '/preferences': 'Preferences',
   '/backup': 'Backup',
   '/notifications': 'Notifications',
   ...personalPages

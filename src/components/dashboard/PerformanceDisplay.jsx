@@ -10,8 +10,8 @@ export function Trophy({rank,size='small'}){
   return <span className={'m07-trophy m07-trophy-'+size} data-rank={rank?rankTone(rank):'locked'} aria-label={rank?rank+' trophy':'Not ranked'} role="img"><Icon name="rewards" size={size==='hero'?48:size==='large'?30:19}/></span>
 }
 export function Ring({value,label}){
-  const band=scoreBand(value)
-  return <div className="m07-score-ring" data-performance={band.tone} data-filled={band.level>=0&&value>0} style={{'--ring-value':(band.level<0?0:value)+'%'}} role="img" aria-label={label+': '+number(value,'%')}><div className="m07-ring-inner"><strong>{number(value,'%')}</strong></div></div>
+  const band=scoreBand(value==null?value:Math.max(0,Math.min(100,value)))
+  return <div className="m07-score-ring" data-performance={band.tone} data-filled={band.level>=0&&value>0} style={{'--ring-value':(band.level<0?0:Math.max(0,Math.min(100,value)))+'%'}} role="img" aria-label={label+': '+number(value,'%')}><div className="m07-ring-inner"><strong>{number(value,'%')}</strong></div></div>
 }
 export function XPSegments({standing}){
   const {xp,nextXP,nextRank,remaining}=standing||{}

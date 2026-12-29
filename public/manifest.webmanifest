@@ -9,13 +9,13 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "192.png",
+      "src": "mark07-white-192.png",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any"
     },
     {
-      "src": "512.png",
+      "src": "mark07-white-512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any"

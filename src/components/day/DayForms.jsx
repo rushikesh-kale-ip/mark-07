@@ -71,7 +71,7 @@ function FinanceSettings({profile,onChange}){
   const [opening,setOpening]=useState(String(profile?.openingBalance??''))
   const [goal,setGoal]=useState(String(profile?.savingsGoal??''))
   const mutation=useMutation(onChange)
-  return <GlassCard><details><summary>Financial settings · Opening balance {money(profile?.openingBalance)} · Goal {money(profile?.savingsGoal)}</summary>
+  return <GlassCard><details open={!(profile?.savingsGoal>0)}><summary>Financial settings · Opening balance {money(profile?.openingBalance)} · Goal {money(profile?.savingsGoal)}</summary>
     <form className="daily-form" onSubmit={async e=>{
       e.preventDefault()
       await mutation.run(()=>v2.saveProfile({openingBalance:opening===''?null:Number(opening),savingsGoal:goal===''?null:Number(goal)}),'Financial settings saved.')

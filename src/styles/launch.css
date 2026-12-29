@@ -1,46 +1,8 @@
-/* The mark keeps a fixed size. Only the orbit rotates. */
+/* Fixed original emblem, no rotating loading ring. */
 .launch {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  background: var(--theme-color, #ffffff);
+ position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#fff;
 }
-.launch[aria-hidden="true"] {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity .25s ease-out, visibility 0s .25s;
-}
-.launch span {
-  position: relative;
-  display: block;
-  width: clamp(180px, 48vw, 220px);
-  aspect-ratio: 1;
-}
-.launch span::after {
-  content: "";
-  position: absolute;
-  inset: 2%;
-  border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--accent, #1768dc) 18%, transparent);
-  border-top-color: var(--accent, #1768dc);
-  border-right-color: var(--accent, #1768dc);
-  animation: mark07-orbit 1.15s linear infinite;
-}
-.launch-wordmark {
-  position: absolute;
-  inset-inline: 0;
-  bottom: calc(32px + env(safe-area-inset-bottom, 0px));
-  text-align: center;
-  font: 500 14px/1.4 var(--ui-font, system-ui, sans-serif);
-  letter-spacing: .2em;
-  color: var(--ink, #192843);
-}
-.launch[aria-hidden="true"] span::after { animation-play-state: paused }
-@keyframes mark07-orbit { to { transform: rotate(360deg) } }
-@media (prefers-reduced-motion: reduce) {
-  .launch span::after { animation: none }
-  .launch[aria-hidden="true"] { transition: none }
-}
+.launch[aria-hidden="true"] {opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease-out,visibility 0s .25s}
+.launch span {position:relative;display:block;width:clamp(150px,42vw,210px);aspect-ratio:1}
+.launch-wordmark {position:absolute;inset-inline:0;bottom:calc(32px + env(safe-area-inset-bottom,0px));text-align:center;font:600 14px/1.4 var(--ui-font,system-ui,sans-serif);letter-spacing:.2em;color:#192843}
+@media(prefers-reduced-motion:reduce){.launch[aria-hidden="true"]{transition:none}}

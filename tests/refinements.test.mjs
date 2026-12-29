@@ -22,7 +22,7 @@ test('priority and date filters work together and completed tasks are excluded',
 })
 test('scoreboard appears only in Progress, with badge ladder in Rewards hero',()=>{
  const rewards=read('src/components/live/Rewards.jsx')
- const order=['m07-reward-hero','30-day score badge ladder','Lifetime mastery','Unlocked achievements','30-day trophies'].map(k=>rewards.indexOf(k))
+ const order=['m07-reward-hero','30-day score badge ladder','Unlocked achievements','Lifetime mastery','30-day trophies'].map(k=>rewards.indexOf(k))
  assert.ok(order.every((v,i)=>v>=0&&(!i||v>order[i-1])))
  assert.doesNotMatch(rewards,/<DailyScoreboard/)
  assert.doesNotMatch(read('src/components/live/Record.jsx'),/ScoreList|field\('steps'|field\('workMinutes'/)

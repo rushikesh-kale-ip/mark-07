@@ -51,6 +51,10 @@ self.addEventListener('message', event => {
 
     }
 
+    else if (msg.type === 'mark07:forget') {
+        handoffs.delete(msg.key);
+    }
+
     // Return token after refresh
     else if (
         msg.type === 'mark07:resume' &&

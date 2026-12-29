@@ -89,12 +89,12 @@ function Graphs({today,profile,overview}){
   React.useEffect(()=>{
     if(params.get('metric'))document.querySelector('.v21-progress')?.scrollIntoView({block:'start'})
   },[params])
-  const chart=Object.hasOwn(charts,params.get('chart'))?params.get('chart'):'Sleep'
+  const chart=params.get('chart')==='Skill XP'||Object.hasOwn(charts,params.get('chart'))?params.get('chart'):'Sleep'
   const range=[7,30,90].includes(Number(params.get('days')))?Number(params.get('days')):30
   const setRange=days=>setParams({...Object.fromEntries(params),days})
   const loadSummary=useCallback(signal=>range===30&&overview?Promise.resolve(overview):v2.period(range,signal),[range,overview])
   const summary=useRemote(loadSummary,String(range))
-  const skill=params.get('skill')||''
+  const skill=chart==='Skill XP'?params.get('skill')||'':''
   const setSkill=value=>setParams({chart,days:range,skill:value})
   const from=dateKey(shift(localDay(today),1-range))
   const load=useCallback(signal=>v2.progress(from,today,signal),[from,today])
@@ -104,25 +104,26 @@ function Graphs({today,profile,overview}){
   const financeLoad=useCallback(signal=>chart==='Savings'?v2.finance(from,today,signal):Promise.resolve({items:[]}),[from,today,chart])
   const finance=useRemote(financeLoad,from+':'+today+':'+chart)
   return <GlassCard className="daily-form v21-progress">
-    <div className="row"><h2>Progress over time</h2><Choice label="Period" value={String(range)} values={[['7','7 days'],['30','30 days'],['90','90 days']]} blank={null} onChange={n=>setRange(Number(n))}/></div>
-    <Choice label="Daily graphs" values={Object.keys(charts)} value={chart} onChange={v=>setParams({chart:v,days:range})} blank={null}/>
-    <Choice label="Individual skill XP" values={available.map(s=>[s.key,s.label])} value={skill} onChange={setSkill} blank="All graph categories"/>
-    <Status error={skills.error}/>
+    <div className="row"><h2>Progress over time</h2><small>{range} days</small></div>
     <Remote resource={resource}>{data=>{
       const rows=data.items||[]
 
-      const selected=available.find(s=>s.key===skill)
+      const selected=chart==='Skill XP'?(available.find(s=>s.key===skill)||available[0]):null
       const focusMetric=params.get('metric')
-      const definitions=[...charts[chart]].sort((a,b)=>Number(b[1]==='scores.'+focusMetric)-Number(a[1]==='scores.'+focusMetric))
+      const definitions=[...(charts[chart]||[])].sort((a,b)=>Number(b[1]==='scores.'+focusMetric)-Number(a[1]==='scores.'+focusMetric))
       const series=chart==='Savings'? (finance.data?.items||[]).map(f=>{
         const row=rows.find(r=>r.date===f.date)
-        return {...(row||{date:f.date,inputs:{},scores:{}}),inputs:{...row?.inputs,finance:{...row?.inputs?.finance,saved:f.entry}},series:{...row?.series,balance:f.smoothedBalance,actualBalance:f.actualBalance,allocated:f.allocated}}
+        return {...(row||{date:f.date,inputs:{},scores:{}}),inputs:{...row?.inputs,finance:{...row?.inputs?.finance,saved:f.entry}},series:{...row?.series,balance:f.smoothedBalance,actualBalance:f.actualBalance,allocated:f.allocated,goalProgress:f.goalProgress}}
       }):rows
       return <>
         {chart==='Savings'&&<><Status error={finance.error}/>{finance.error&&<button onClick={finance.reload}>Retry money history</button>}</>}
         {chart==='Savings'&&finance.loading&&<small>Loading money history…</small>}
-        <Trend key={chart+range+(selected?.key||'')+focusMetric} rows={selected?rows.map(r=>({...r,scores:{xp:r.xp?.skillXP?.[selected.key]??null}})):series}
-          definitions={selected?[[selected.label+' XP','scores.xp','#2869ca']]:definitions} from={from} to={today} focus={selected?null:focusMetric}/>
+        <Trend key={chart+range+(selected?.key||'')+focusMetric} rows={selected?rows.map(r=>({...r,scores:{xp:r.xp?.skillXP?.[selected.key]??null}})):chart==='Skill XP'?[]:series}
+          definitions={selected?[[selected.label+' XP','scores.xp','#2869ca']]:definitions} from={from} to={today} focus={selected?null:focusMetric} controls={<>
+          <Choice label="Period" value={String(range)} values={[['7','7 days'],['30','30 days'],['90','90 days']]} blank={null} onChange={n=>setRange(Number(n))}/>
+          <Choice label="Graph category" values={[...Object.keys(charts),'Skill XP']} value={chart} onChange={v=>setParams({chart:v,days:range})} blank={null}/>
+          {chart==='Skill XP'&&<><Choice label="Skill" values={available.map(s=>[s.key,s.label])} value={selected?.key||''} onChange={setSkill} blank={available.length?null:'No active skills'}/><Status error={skills.error}/></>}
+        </>}/>
         {chart==='Savings'&&!selected&&<><h3>Money history</h3><div className="day-money"><table><thead><tr><th>Date</th><th>Saved</th><th>Allocated</th><th>Actual balance</th><th>Smoothed balance</th><th/></tr></thead><tbody>
           {(finance.data?.items||[]).map(f=><tr key={f.date}><td>{formatDate(f.date)}</td><td>{currency(f.entry)}</td><td>{currency(f.allocated)}</td><td>{currency(f.actualBalance)}</td><td>{currency(f.smoothedBalance)}</td><td>{editable(f.date,today,profile)&&<Link to={'/today?section=finance&date='+f.date}>Edit</Link>}</td></tr>)}
         </tbody></table></div><small>Actual and smoothed balances are returned by Apex. Allocation is not an additional deposit.</small></>}

@@ -1,74 +1,96 @@
-import React,{useState} from 'react'
+import React,{useState,useRef,useEffect} from 'react'
 import {formatDate,number} from '../live/Common'
+import {recordedDomain,position,dayMs} from './plotDomain'
 
 function unit(path){
   const [group,k]=path.split('.')
-  if(k==='xp')return 'XP'
+  if(k==='xp'||group==='skillXP')return 'XP'
   if(['actualBalance','saved','allocated','balance'].includes(k))return '₹'
   if(['bedtime','wakeTime'].includes(k))return 'Time'
-  if(group==='scores'||['effort','outcome'].includes(k))return '%'
+  if(group==='scores'||k==='goalProgress'||['effort','outcome'].includes(k))return '%'
   return ['thoughts','negative'].includes(k)?'Points':'Rating'
 }
-function value(row,path){
+const value=(row,path)=>{
   const [group,k]=path.split('.')
   return (row.inputs?.[group]??row[group])?.[k]
 }
 function show(row,path){
   const raw=value(row,path),u=unit(path)
   if(!Number.isFinite(raw))return raw==='NA'?'N/A':'—'
-  if(u==='Time')return row.inputs.health[path.split('.')[1]]
+  if(u==='Time')return row.inputs?.health?.[path.split('.')[1]]??'—'
   if(u==='₹')return '₹'+raw.toLocaleString('en-IN')
   return number(raw,{'Rating':' / 5','Points':' pts','XP':' XP','%':'%'}[u])
 }
-const day=86400000
-// Separate axes for incompatible units. All panels share one date cursor.
-function Plot({rows,defs,selected,onSelect,from,to,type}){
+const shortDate=date=>new Date(date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})
+function Plot({rows,domain,defs,selected,onSelect,type}){
+  const ref=useRef(null)
+  const [width,setWidth]=useState(600)
   const nums=rows.flatMap(r=>defs.map(d=>value(r,d[1]))).filter(Number.isFinite)
-  if(!nums.length)return <small>{type} · No recorded values</small>
-  const fixed={'%':100,Rating:5}
-  const min=['Time','₹'].includes(type)?Math.min(...nums):0
-  const max=fixed[type]??Math.max(...nums)
-  const start=Date.parse(from),span=Date.parse(to)-start
-  const x=r=>12+576*(Date.parse(r.date)-start)/(span||1)
-  const y=n=>max===min?80:148-132*(n-min)/(max-min)
+  useEffect(()=>{
+    const el=ref.current
+    if(!el)return
+    const update=()=>setWidth(Math.max(160,el.clientWidth))
+    update()
+    const observer=new ResizeObserver(update);observer.observe(el)
+    return ()=>observer.disconnect()
+  },[nums.length>0])
+  const min=['Time','₹'].includes(type)?Math.min(...nums):Math.min(0,...nums)
+  const max=Math.max(type==='%'?100:type==='Rating'?5:min,...nums)
+  const h=184,top=16,bottom=148
+  const x=r=>position(r.date,domain,width,12)
+  const y=n=>max===min?(top+bottom)/2:bottom-(bottom-top)*(n-min)/(max-min)
   function scrub(e){
     const rect=e.currentTarget.getBoundingClientRect()
-    const px=(e.clientX-rect.left)*600/rect.width
-    onSelect(rows.reduce((a,b)=>Math.abs(x(a)-px)<Math.abs(x(b)-px)?a:b).date)
+    const px=e.clientX-rect.left
+    onSelect(domain.rows.reduce((a,b)=>Math.abs(x(a)-px)<Math.abs(x(b)-px)?a:b).date)
   }
   const tick=n=>type==='Time'?String(Math.floor(n)%24).padStart(2,'0')+':'+String(Math.floor(n*60+.001)%60).padStart(2,'0'):type==='₹'?'₹'+n.toLocaleString('en-IN',{notation:'compact'}):number(n,type==='%'?'%':'')
+  const tickRows=domain.rows.filter((r,i)=>i===0||i===domain.rows.length-1||(width>450&&i===Math.floor(domain.rows.length/2)&&x(r)-x(domain.rows[0])>75&&x(domain.rows.at(-1))-x(r)>75))
   return <div className="v21-plot">
-    <div className="v21-readout">{defs.map(([name,path,color])=><span key={path} style={{color}}>{name} <b>{show(selected,path)}</b></span>)}</div>
-    <div className="v21-axis"><div>{max!==min&&<small>{tick(max)}</small>}<small>{tick((min+max)/2)}</small>{max!==min&&<small>{tick(min)}</small>}</div>
-    <svg viewBox="0 0 600 164" preserveAspectRatio="none" role="img" aria-label={type+' over time'} onPointerMove={scrub} onPointerDown={scrub}>
-      {[16,82,148].map(n=><path key={n} d={'M12 '+n+'H588'} stroke="#dce5f1" strokeDasharray="4 4"/>)}
-      <path d={'M'+x(selected)+' 4V159'} stroke="#8594ad" strokeDasharray="3 3"/>
-      {defs.map(([,path,color])=>{
-        const pts=rows.filter(r=>Number.isFinite(value(r,path)))
-        const d=pts.map((r,i)=>(i&&Date.parse(r.date)-Date.parse(pts[i-1].date)===day?'L':'M')+x(r)+' '+y(value(r,path))).join(' ')
-        return <g key={path}><path className="v21-trace" pathLength="1" d={d} stroke={color} strokeWidth="2.6" fill="none" vectorEffect="non-scaling-stroke"/>
-        {pts.map(r=><circle key={r.date} cx={x(r)} cy={y(value(r,path))} r={r===selected?5:2.8} fill={color} stroke="white" strokeWidth="1"/>)}</g>
-      })}
-    </svg></div>
+    <div className="v22-plot-title"><strong>{type==='%'?'Score (%)':type==='₹'?'Amount (₹)':type==='Time'?'Time of day':type}</strong><small>{formatDate(selected.date)}</small></div>
+    <div className="v21-readout">{defs.map(([name,path,color])=><span key={path} style={{'--line':color}}>{name} <b>{show(selected,path)}</b></span>)}</div>
+    {!nums.length?<p className="v22-empty-plot">No recorded {type.toLowerCase()} values</p>:<div className="v22-chart-grid"><div className="v22-y-labels">{max!==min&&<small>{tick(max)}</small>}<small>{tick((min+max)/2)}</small>{max!==min&&<small>{tick(min)}</small>}</div>
+      <div ref={ref} className="v22-chart-canvas">
+        <svg viewBox={'0 0 '+width+' '+h} role="img" aria-label={type+' over recorded dates'} onPointerMove={e=>{if(e.pointerType==='mouse')scrub(e)}} onPointerDown={scrub}>
+          {[top,(top+bottom)/2,bottom].map(n=><path key={n} d={'M12 '+n+'H'+(width-12)} stroke="#dce5f1" strokeDasharray="4 4"/>)}
+          <path d={'M'+x(selected)+' 4V'+bottom} stroke="#8594ad" strokeDasharray="3 3"/>
+          {defs.map(([,path,color])=>{
+            const pts=rows.filter(r=>Number.isFinite(value(r,path)))
+            const d=pts.map((r,i)=>(i&&Date.parse(r.date)-Date.parse(pts[i-1].date)===dayMs?'L':'M')+x(r)+' '+y(value(r,path))).join(' ')
+            return <g key={path}><path className="v21-trace" pathLength="1" d={d} stroke={color} strokeWidth="2.5" fill="none" vectorEffect="non-scaling-stroke"/>
+              {pts.map(r=><circle key={r.date} cx={x(r)} cy={y(value(r,path))} r={r.date===selected.date?5:3.2} fill={color} stroke="white" strokeWidth="1.5"/>)}</g>
+          })}
+          {tickRows.map((r,i)=><text key={r.date} x={x(r)} y="171" textAnchor={domain.rows.length===1?'middle':i===0?'start':i===tickRows.length-1?'end':'middle'} fill="#42536d" fontSize="11">{shortDate(r.date)}</text>)}
+        </svg>
+      </div>
+    </div>}
   </div>
 }
-export default function Trend({rows,definitions,from,to,focus}){
+export default function Trend({rows,definitions,from,to,focus,controls}){
   const paths=definitions.map(d=>d[1])
-  const [chosen,setChosen]=useState(paths.includes('scores.'+focus)?['scores.'+focus]:paths)
+  const [chosen,setChosen]=useState(paths.includes('scores.'+focus)?['scores.'+focus]:paths.includes('series.'+focus)?['series.'+focus]:paths)
   const [date,setDate]=useState('')
-  const selected=rows.find(r=>r.date===date)||rows.at(-1)
   const active=definitions.filter(d=>chosen.includes(d[1]))
+  const domain=recordedDomain(rows,active.map(d=>d[1]),value)
+  const selected=domain?.rows.find(r=>r.date===date)||domain?.rows.at(-1)
   const kinds=[...new Set(active.map(d=>unit(d[1])))]
-  return <section className="v21-trend">
-    <div className="v21-switches" role="group" aria-label="Visible parameters">
-      {paths.length>1&&<button type="button" onClick={()=>setChosen(paths)} aria-pressed={paths.length===chosen.length}>All</button>}
-      {definitions.map(([name,path,color])=><button type="button" key={path} style={{'--line':color}} aria-pressed={chosen.includes(path)}
-        onClick={()=>setChosen(prev=>prev.includes(path)?prev.length===1?prev:prev.filter(p=>p!==path):[...prev,path])}>{name}</button>)}
-    </div>
-    {selected?<><div className="v21-cursor"><strong>{formatDate(selected.date)}</strong><input aria-label="Inspect recorded date" type="range" min="0" max={rows.length-1} disabled={rows.length===1} value={rows.indexOf(selected)} onChange={e=>setDate(rows[e.target.value].date)}/></div>
-      {kinds.map(type=><Plot key={type} rows={rows} type={type} defs={active.filter(d=>unit(d[1])===type)} selected={selected} onSelect={setDate} from={from} to={to}/>)}
-      <div className="row"><small>{formatDate(from)}</small><small>{formatDate(to)}</small></div>
-      <details><summary>Daily values</summary><div className="day-money"><table><thead><tr><th>Date</th>{active.map(([name,path])=><th key={path}>{name}</th>)}</tr></thead><tbody>{rows.map(r=><tr key={r.date}><td>{formatDate(r.date)}</td>{active.map(([,path])=><td key={path}>{show(r,path)}</td>)}</tr>)}</tbody></table></div></details>
-    </>:<p>No records in this period.</p>}
-  </section>
+  return <div className="v22-graph-layout">
+    <aside className="v22-graph-controls">
+      {controls}
+      <details className="v22-parameter-panel" open><summary>Chart parameters <small>{active.length}/{paths.length}</small></summary>
+        <div className="v21-switches" role="group" aria-label="Visible parameters">
+          {paths.length>1&&<button type="button" onClick={()=>setChosen(paths)} aria-pressed={paths.length===chosen.length}>All parameters</button>}
+          {definitions.map(([name,path,color])=><button type="button" key={path} style={{'--line':color}} aria-pressed={chosen.includes(path)}
+            onClick={()=>setChosen(prev=>prev.includes(path)?prev.length===1?prev:prev.filter(p=>p!==path):[...prev,path])}>{name}</button>)}
+        </div>
+      </details>
+    </aside>
+    <section className="v21-trend">
+      {selected?<><div className="v21-cursor"><div><small>Inspect recorded date</small><strong>{formatDate(selected.date)}</strong></div><input aria-label="Inspect recorded date" type="range" min="0" max={domain.rows.length-1} disabled={domain.rows.length===1} value={domain.rows.indexOf(selected)} onChange={e=>setDate(domain.rows[Number(e.target.value)].date)}/></div>
+        {kinds.map(type=><Plot key={type} rows={rows} domain={domain} type={type} defs={active.filter(d=>unit(d[1])===type)} selected={selected} onSelect={setDate}/>)}
+        <small>{domain.rows.length} plotted {domain.rows.length===1?'day':'days'} · Selected period {formatDate(from)} – {formatDate(to)} · Missing days are not connected.</small>
+        <details><summary>Daily values</summary><div className="day-money"><table><thead><tr><th>Date</th>{active.map(([name,path])=><th key={path}>{name}</th>)}</tr></thead><tbody>{domain.rows.map(r=><tr key={r.date}><td>{formatDate(r.date)}</td>{active.map(([,path])=><td key={path}>{show(r,path)}</td>)}</tr>)}</tbody></table></div></details>
+      </>:<div className="v22-empty-plot"><h3>No recorded values</h3><p>Try another parameter or a longer period.</p></div>}
+    </section>
+  </div>
 }

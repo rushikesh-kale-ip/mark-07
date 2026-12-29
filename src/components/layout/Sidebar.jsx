@@ -1,8 +1,6 @@
 import React from 'react'
-import { NavLink } from 'react-router'
 import Brand from './Brand'
 import Navigation from './Navigation'
-import Icon from '../common/Icon'
 
 export default function Sidebar({ phase }) {
   return (
@@ -17,7 +15,7 @@ export default function Sidebar({ phase }) {
             <p>No phase data yet</p>
           </>}
         </div>
-        <NavLink to="/settings" className="nav-item"><Icon name="settings" />Settings</NavLink>
+
       </div>
     </aside>
   )

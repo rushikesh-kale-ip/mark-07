@@ -23,10 +23,9 @@ function SkillEditor({ row, onClose, onSaved }) {
   async function save(e) {
     e.preventDefault()
     const f = Object.fromEntries(new FormData(e.currentTarget))
-    const targetMinutes = f.targetMinutes === '' ? null : Number(f.targetMinutes)
     const priority = Number(f.priority)
     const data = { Name: f.Name.trim(), Category__c:f.Category__c, Skill_Status__c:f.Skill_Status__c,
-      Active__c:true, Settings_JSON__c:JSON.stringify({ ...settings, targetMinutes, priority }) }
+      Active__c:true, Settings_JSON__c:JSON.stringify({ ...settings, priority }) }
     if (await mutation.run(() => api.skillSave(row ? keyOf(row) : null, data))) onClose()
   }
   return <Modal title={row ? 'Edit skill' : 'Add skill'} onClose={() => !mutation.busy && onClose()}>
@@ -34,7 +33,6 @@ function SkillEditor({ row, onClose, onSaved }) {
       <label>Skill<input name="Name" required maxLength={80} defaultValue={row?.Name || ''} /></label>
       <label>Category<select name="Category__c" defaultValue={row?.Category__c || 'CAREER'}>{opts(skillCategories)}</select></label>
       <label>Status<select name="Skill_Status__c" defaultValue={row?.Skill_Status__c || 'Active'}>{opts(skillStates)}</select></label>
-      <label>Target minutes per practice day<input name="targetMinutes" type="number" min="1" max="1440" step="1" defaultValue={settings.targetMinutes ?? 30} /></label>
       <label>Practice priority<input name="priority" type="number" min="1" max="5" step="1" defaultValue={settings.priority ?? 1} required /></label>
       <Status {...mutation}/><button type="submit" className="daily-action">Save skill</button>
     </fieldset></form>
@@ -52,26 +50,14 @@ export function Skills({ dashboard, onChange }) {
     {skillStates.map(status => <GlassCard key={status}><div className="row"><h2>{status}</h2><small>{items.filter(s => s.Skill_Status__c === status && s.Active__c).length} skills</small></div>
       <div className="reading-grid">{items.filter(s => s.Skill_Status__c === status && s.Active__c).map(s => {
         const live = dashboard?.activeSkills?.find(x => x.key === keyOf(s))
-        return <div className="m07-list-row m07-category-card" data-skill-status={status} style={metricStyle(s.Category__c)} key={keyOf(s)}><h3 className="m07-icon-label"><span className="symbol"><Icon name={scoreVisual(s.Category__c).icon}/></span>{nameOf(s)}</h3><small>{label(s.Category__c)} · {parseJson(s.Settings_JSON__c, {}).targetMinutes ?? 'Default'} min target</small>
-          {live && <p>{live.xp} XP · Level {live.level} · {live.mastery || 'No mastery yet'} · {live.practiceMinutes} min</p>}
+        return <div className="m07-category-card" data-skill-status={status} style={metricStyle(s.Category__c)} key={keyOf(s)}><h3 className="m07-icon-label"><span className="symbol"><Icon name={scoreVisual(s.Category__c).icon}/></span>{nameOf(s)}</h3><small>{label(s.Category__c)}</small>
+          {live && <p>{live.xp} XP · Level {live.level} · {live.mastery || 'No mastery yet'}</p>}
           <Actions><button onClick={() => setEditor({row:s})}>Edit</button>{skillStates.filter(x => x !== status).map(x => <button key={x} disabled={mutation.busy} onClick={() => mutation.run(() => api.skillSave(keyOf(s), { Skill_Status__c:x }), 'Skill updated.')}>{x === 'Active' ? 'Activate' : x}</button>)}</Actions></div>
       })}</div>
       {!items.some(s => s.Skill_Status__c === status && s.Active__c) && <p>No {status.toLowerCase()} skills.</p>}
     </GlassCard>)}
     {items.some(s => !s.Active__c) && <GlassCard><h2>Disabled</h2>{items.filter(s => !s.Active__c).map(s => <div className="row daily-detail" key={keyOf(s)}>{nameOf(s)}<button disabled={mutation.busy} onClick={() => mutation.run(() => api.skillSave(keyOf(s), {Active__c:true}))}>Enable</button></div>)}</GlassCard>}
     {editor && <SkillEditor row={editor.row} onClose={() => setEditor(null)} onSaved={updated}/>}
-  </div>}</Remote>
-}
-
-export function Configuration({ onChange }) {
-  const resource = useRemote(api.config)
-  const mutation = useMutation(() => { resource.reload(); onChange?.() })
-  return <Remote resource={resource}>{items => <div className="m07-page">
-    <GlassCard><div className="row"><h2 className="m07-icon-label"><Icon name="settings"/>Record configuration</h2><Link to="/skills">Manage skills ↗</Link></div>
-      <p>Enable or disable seeded permanent routines, metrics and reflection tags. Scoring rules remain controlled by Salesforce.</p><Status {...mutation}/></GlassCard>
-    {['Daily Task','Metric','Reflection Tag'].map(type => <GlassCard key={type}><h2>{type === 'Daily Task' ? 'Permanent daily tasks' : type + 's'}</h2>
-      {items.filter(c => c.Type__c === type && !(type==='Daily Task' && (keyOf(c)==='walking'||keyOf(c)?.endsWith('-walking')))).sort((a,b) => (a.Display_Order__c || 0) - (b.Display_Order__c || 0)).map(c => <label className="row daily-detail" key={keyOf(c)}><span>{nameOf(c)}</span><input type="checkbox" checked={!!c.Active__c} disabled={mutation.busy || resource.loading} onChange={e => mutation.run(() => api.configSave(keyOf(c), {Active__c:e.target.checked}))}/></label>)}
-      {!items.some(c => c.Type__c === type) && <p>No configuration records.</p>}</GlassCard>)}
   </div>}</Remote>
 }
 
@@ -156,15 +142,15 @@ function PhaseEditor({ row, phases, onClose, onSaved }) {
   </Modal>
 }
 
-export function Phases({ onChange, goals = false }) {
+export function Phases({ onChange }) {
   const resource = useRemote(api.phases)
-  const [filter,setFilter] = useState(goals ? 'Planned' : '')
+  const [filter,setFilter] = useState('')
   const [editor,setEditor] = useState(null)
   const updated=()=>{resource.reload();onChange?.()}
   return <Remote resource={resource}>{items => <div className="m07-page">
-    <GlassCard><div className="row"><h2 className="m07-icon-label"><Icon name={goals?'target':'calendar'}/>{goals?'Planned phases & goals':'Phase of life'}</h2><button className="daily-action" onClick={()=>setEditor({})}>+ Add phase</button></div>
+    <GlassCard><div className="row"><h2 className="m07-icon-label"><Icon name='calendar'/>Phase of life</h2><button className="daily-action" onClick={()=>setEditor({})}>+ Add phase</button></div>
       <div className="library-tools"><select aria-label="Phase status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">All phases</option>{opts(phasesStatus)}</select></div>
-      {goals && <p>Goals are represented by planned phases; standalone goal storage is not in the current Salesforce schema.</p>}</GlassCard>
+      </GlassCard>
     {items.filter(p=>!filter||p.Status__c===filter).map(p=><GlassCard key={keyOf(p)}><div className="row"><h2>{nameOf(p)}</h2><small>{p.Status__c} · {p.Experience__c}</small></div>
       <p>{formatDate(p.Start_Date__c)} → {p.End_Date__c ? formatDate(p.End_Date__c) : 'Open-ended'}</p>
       {p.parentKey&&<small>Parent · {nameOf(items.find(i=>keyOf(i)===p.parentKey)||{key:p.parentKey})}</small>}
@@ -175,17 +161,17 @@ export function Phases({ onChange, goals = false }) {
   </div>}</Remote>
 }
 
-export function Profile({ onChange }) {
+export function Profile({ onChange,dashboard }) {
   const resource = useRemote(api.profile)
   const mutation = useMutation(()=>{resource.reload();onChange?.()})
-  return <Remote resource={resource}>{p=><div className="m07-page">
-    <GlassCard><h2 className="m07-icon-label"><Icon name="people"/>{p.Display_Name__c || nameOf(p)}</h2><p>Journey since {formatDate(p.Journey_Start_Date__c)}</p>
-      <div className="m07-score-grid">{[['Rank',p.Rank__c],['Level',p.Level__c],['Total XP',p.Total_XP__c],['Current streak',p.Current_Streak__c],['Longest streak',p.Longest_Streak__c]].map(([title,value])=><div key={title}><small>{title}</small><strong>{value??'—'}</strong></div>)}</div>
+  return <Remote resource={resource}>{p=><div className="m07-page v22-profile">
+    <GlassCard className="v22-profile-card"><div className="v22-profile-hero"><span className="v22-profile-avatar"><Icon name="people" size={32}/></span><h2>{p.Display_Name__c || nameOf(p)}</h2></div><p>Journey since {formatDate(p.Journey_Start_Date__c)}</p>
+      <div className="m07-score-grid">{[['Rank',dashboard?.progression?.rank??p.Rank__c],['Level',dashboard?.progression?.level??p.Level__c],['Total XP',dashboard?.progression?.xp??p.Total_XP__c],['Current streak',dashboard?.v2?.streak?.currentStreak??p.Current_Streak__c],['Longest streak',dashboard?.v2?.streak?.longestStreak??p.Longest_Streak__c]].map(([title,value])=><div key={title}><small>{title}</small><strong>{value??'—'}</strong></div>)}</div>
       <form className="daily-form" onSubmit={e=>{e.preventDefault();const value=new FormData(e.currentTarget).get('name').trim();if(value)mutation.run(()=>api.profileSave({Display_Name__c:value}))}}>
         <label>Display name<input name="name" key={p.Display_Name__c} defaultValue={p.Display_Name__c || ''} required maxLength={80}/></label>
         <Status {...mutation}/><button className="daily-action" disabled={mutation.busy}>Save profile</button>
       </form></GlassCard>
-    <div className="reading-grid">{[['/personality','My Personality'],['/library?type=Philosophy','My Philosophy'],['/phase','Phase of Life'],['/skills','My Skills'],['/goals','Goals'],['/configuration','Record Configuration'],['/preferences','Preferences']].map(([to,title])=><GlassCard key={to}><h2><Link to={to}>{title} ↗</Link></h2></GlassCard>)}</div>
+    <div className="reading-grid">{[['/personality','My Personality','people'],['/library?type=Philosophy','My Philosophy','lotus'],['/phase','Phase of Life','calendar'],['/goals','My Goals','target']].map(([to,title,icon])=><Link className="v22-profile-link" key={to} to={to}><span className="v22-feature-icon"><Icon name={icon}/></span><strong>{title}</strong><span>›</span></Link>)}</div>
   </div>}</Remote>
 }
 

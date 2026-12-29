@@ -7,10 +7,10 @@ import DayForms from './components/day/DayForms'
 import DayHistory from './components/day/DayHistory'
 import {DayStateProvider} from './components/day/DayState'
 import Tasks from './components/live/Tasks'
-import { Skills, Configuration, Knowledge, Phases, Profile, Notifications } from './components/live/Catalog'
+import { Knowledge, Phases, Profile, Notifications } from './components/live/Catalog'
 import Rewards from './components/live/Rewards'
 import Backup from './components/live/Backup'
-import Personal from './components/pages/Personal'
+import Personal,{Goals,readPreferences,preferenceKey} from './components/pages/Personal'
 import { watchMinute } from './components/layout/clock'
 import AppShell from './components/layout/AppShell'
 import { dateKey } from './components/dashboard/dates'
@@ -33,22 +33,24 @@ import './styles/living.css'
 import './styles/pearl.css'
 import './styles/chroma.css'
 import './styles/v21.css'
+import './styles/v22.css'
 import { HashRouter, Routes, Route, Navigate, useLocation } from "react-router"
-import { login, handleCallback } from "./services/authService"
+import { login, handleCallback, logout } from "./services/authService"
 
 const returnKey = 'mark07:returnPath'
 function knownRoute(route) {
   return typeof route === 'string' && Object.hasOwn(pages, route.split('?')[0])
 }
 
-function AuthenticatedApp() {
+function AuthenticatedApp({onLogout}) {
   const [now, setNow] = useState(() => new Date())
   const {pathname} = useLocation()
   const dashboard = useDashboard(now, true)
   const today = dateKey(now)
   const serverDate = dashboard.data?.date
   const dateMismatch = !!serverDate && serverDate !== today
-  const [options, setOptions] = useState({ reduce: false, clock24: false, indicator: true })
+  const [options, setOptions] = useState(readPreferences)
+  useEffect(()=>{try{localStorage.setItem(preferenceKey,JSON.stringify(options))}catch{}},[options])
   const header = {
     live: true, displayName: dashboard.data?.profile?.displayName,
     count: dashboard.data?.unreadCount,
@@ -61,7 +63,7 @@ function AuthenticatedApp() {
   // Salesforce day is authoritative. Do not write to a guessed device-local date.
   const dated = component => serverDate ? component : <LiveDashboard {...dashboard} now={now} options={options} today />
 
-  return <AppShell inbox={header} motion={options.reduce ? "reduce" : "system"} phase={dashboard.data?.phase}>
+  return <AppShell inbox={header} motion={options.reduce ? "reduce" : "system"} phase={dashboard.data?.phase} onLogout={onLogout}>
     {pathname !== '/dashboard' && <div className="page-intro">
       <div><h1 id="page-title" tabIndex={-1}>{pages[pathname]}</h1>
         {(serverDate||today) && <small>{serverDate||today}</small>}</div>
@@ -81,14 +83,14 @@ function AuthenticatedApp() {
         <Route path="/rewards" element={<Rewards dashboard={dashboard.data} />} />
         <Route path="/library" element={<Knowledge onChange={refresh} />} />
         <Route path="/personality" element={<Knowledge type="Personality" onChange={refresh} />} />
-        <Route path="/skills" element={<Skills dashboard={dashboard.data} onChange={refresh} />} />
-        <Route path="/configuration" element={<Configuration onChange={refresh} />} />
-        <Route path="/profile" element={<Profile onChange={refresh} />} />
+        <Route path="/skills" element={<Navigate to="/configuration" replace/>}/>
+        <Route path="/configuration" element={<Personal dashboard={dashboard.data} onChange={refresh} options={options} setOptions={setOptions}/>} />
+        <Route path="/profile" element={<Profile dashboard={dashboard.data} onChange={refresh} />} />
         <Route path="/phase" element={<Phases onChange={refresh} />} />
-        <Route path="/goals" element={<Phases onChange={refresh} goals />} />
+        <Route path="/goals" element={<Goals/>} />
         <Route path="/notifications" element={<Notifications onChange={refresh} />} />
         <Route path="/backup" element={dated(<Backup onChange={refresh} profile={dashboard.data?.v2?.profile} />)} />
-        {['/settings','/preferences'].map(path => <Route key={path} path={path} element={<Personal path={path} options={options} setOptions={setOptions} />} />)}
+        {['/settings','/preferences'].map(path => <Route key={path} path={path} element={<Navigate to="/configuration?tab=app" replace/>} />)}
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
       </DayStateProvider>
@@ -155,6 +157,15 @@ function App() {
     initializeAuth()
   }, [])
 
+  async function signOut(){
+    setAuthenticated(false)
+    setError('')
+    setLoading(true)
+    const revoked=await logout()
+    setLoading(false)
+    if(!revoked)setError('Signed out of MARK 07. Salesforce token revocation could not be confirmed.')
+  }
+
   async function startLogin() {
     try {
       setError('')
@@ -169,7 +180,7 @@ function App() {
   return <>
     <Launch loading={loading} />
     {!loading && (authenticated
-      ? <HashRouter><AuthenticatedApp /></HashRouter>
+      ? <HashRouter><AuthenticatedApp onLogout={signOut}/></HashRouter>
       : <EclipseLogin loading={loading} onLogin={startLogin} error={error} />)}
   </>
 }

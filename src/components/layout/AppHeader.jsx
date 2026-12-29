@@ -4,7 +4,7 @@ import Icon from '../common/Icon'
 import { Link } from 'react-router'
 import { personalPages } from '../../config/navigation'
 
-export default function AppHeader({ title, inbox }) {
+export default function AppHeader({ title, inbox, onLogout }) {
   const [expanded, setExpanded] = useState(null)
   const name = inbox.displayName || 'Profile'
   const controls = useRef(null)
@@ -53,14 +53,13 @@ export default function AppHeader({ title, inbox }) {
         </section>
         <button type="button" className="round-control avatar" ref={profile} aria-label="Profile"
           aria-expanded={expanded === 'profile'} aria-controls="profile-menu"
-          onClick={() => toggle('profile')}><span className="astro-avatar" aria-hidden="true"><span className="astro-helmet"><i/></span></span></button>
+          onClick={() => toggle('profile')}><Icon name="people" size={22}/></button>
         <section className="header-panel" id="profile-menu" hidden={expanded !== 'profile'}>
           <h2>{name}</h2>
           {Object.entries(personalPages).map(([to, label]) => (
             <Link key={to} to={to} onClick={() => setExpanded(null)}>{label}</Link>
           ))}
-          <Link className="compact-settings" to="/settings" onClick={() => setExpanded(null)}>Settings</Link>
-          <button type="button" disabled>Logout <small>Unavailable</small></button>
+          <button className="v22-logout" type="button" onClick={()=>{setExpanded(null);onLogout()}}><Icon name="logout"/>Sign out</button>
         </section>
       </div>
     </header>

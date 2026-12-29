@@ -308,3 +308,26 @@ export async function getDashboard(signal) {
     if (!data?.profile) throw new Error('Unexpected dashboard response');
     return data;
 }
+
+// Clear the local session synchronously before attempting remote revocation.
+export async function logout() {
+    const token = accessToken;
+    accessToken = null;
+    try {
+        const key = sessionStorage.getItem(handoffKey);
+        if (key && worker) worker.postMessage({type:'mark07:forget',key});
+        for (const key of ['mark07_logged_in','mark07_oauth_state','mark07_code_verifier','mark07:returnPath',handoffKey]) {
+            sessionStorage.removeItem(key);
+        }
+    } catch { /* In-memory access is already cleared. */ }
+    window.history.replaceState(null,'',window.location.pathname);
+    if (!token) return true;
+    try {
+        const response = await fetch(config.domain+config.endpoints.revoke,{
+            method:'POST',cache:'no-store',credentials:'omit',
+            headers:{'Content-Type':'application/x-www-form-urlencoded'},
+            body:new URLSearchParams({token}),signal:AbortSignal.timeout(4000)
+        });
+        return response.ok;
+    } catch { return false; }
+}

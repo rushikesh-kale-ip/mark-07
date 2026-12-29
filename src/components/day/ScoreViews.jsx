@@ -43,7 +43,7 @@ export function DailyResults({row}){
       return <div key={k} className="m07-score-tile" style={{'--metric-color':'var(--'+tone+')'}}>
         <span className="m07-score-label">{label}<span className="symbol"><Icon name={icon} size={17}/></span></span>
         <strong data-performance={scoreBand(k==='workStrain'&&n!=null?100-n:n).tone}>{unit==='ratio'?scoreText(k,n,unit):number(n,'%')}</strong>
-        {n==null?<small>Not scored</small>:k==='workStrain'?<small>Lower is better</small>:null}
+        {n==null?<small>{k==='workStrain'?(row.explanation?.workStrain?.observed!=null?row.explanation.workStrain.observed+'/5 valid days · 14-day window':'Requires 5 valid days in 14 days'):'Not scored'}</small>:k==='workStrain'?<small>Lower is better</small>:null}
       </div>
     })}</div>
     <Charts row={row}/>
