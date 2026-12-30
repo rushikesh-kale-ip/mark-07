@@ -27,7 +27,6 @@ export const list = (module, signal, query) =>
 export const api = {
   dashboard: signal => read('dashboard', signal),
   daily: (date, signal) => read('daily', signal, null, [date]),
-  saveDaily: (date, data) => write('daily', 'PUT', data, [date]),
   actions: signal => list('actions', signal),
   actionSave: (key, data) => write('actions', key ? 'PATCH' : 'POST', data, key ? [key] : []),
   actionDelete: key => write('actions', 'DELETE', undefined, [key]),
@@ -43,12 +42,6 @@ export const api = {
   knowledgeSave: (key, data) => write('knowledge', key ? 'PATCH' : 'POST', data, key ? [key] : []),
   knowledgeDelete: key => write('knowledge', 'DELETE', undefined, [key]),
   calendar: (from, to, signal) => read('calendar', signal, { from, to }),
-  scoreSeries: (from, to, subject, signal) => read('progress', signal, { from, to, subject }).then(r => r.series || []),
-  progress: async (from, to, subject, signal) => {
-    const first = await read('progress', signal, { from, to, subject })
-    const items = await collectPages(after => after ? read('progress', signal, { from, to, after }).then(r => r.progression) : first.progression)
-    return { ...first, progression: items }
-  },
   rewards: signal => list('rewards', signal),
   profile: signal => read('profile', signal),
   profileSave: data => write('profile', 'PATCH', data),

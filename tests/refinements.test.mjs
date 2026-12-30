@@ -8,7 +8,7 @@ test('only enabled Active skills appear in progress',()=>{
  const rows=[{Active__c:true,Skill_Status__c:'Active'},{Active__c:true,Skill_Status__c:'Future'},{Active__c:true,Skill_Status__c:'Mastered'},{Active__c:false,Skill_Status__c:'Active'}]
  assert.deepEqual(activeSkillsOnly(rows),[rows[0]])
  assert.deepEqual(activeSkillsOnly(undefined),[])
- assert.match(read('src/components/live/History.jsx'),/activeSkills\.map/)
+ assert.match(read('src/components/day/DayHistory.jsx'),/available\.map/)
 })
 test('priority and date filters work together and completed tasks are excluded',()=>{
  const tasks=[{key:'1',Priority__c:'P2',Due_Date__c:'2026-12-28'},{key:'2',Priority__c:'P1',Due_Date__c:'2026-12-28'},{key:'3',Priority__c:'P1',Due_Date__c:'2026-12-27'}]
@@ -20,15 +20,15 @@ test('priority and date filters work together and completed tasks are excluded',
  assert.match(ui,/mutation\.run\(\(\)=>v2\.completeTask\(key\)/)
  assert.match(ui,/if\(await mutation\.run[\s\S]*?setHidden/)
 })
-test('scoreboard appears only in Progress, with badge ladder in Rewards hero',()=>{
+test('scoreboard belongs to daily history and Today’s Score, with badge ladder in Rewards hero',()=>{
  const rewards=read('src/components/live/Rewards.jsx')
  const order=['m07-reward-hero','30-day score badge ladder','Unlocked achievements','Lifetime mastery','30-day trophies'].map(k=>rewards.indexOf(k))
  assert.ok(order.every((v,i)=>v>=0&&(!i||v>order[i-1])))
  assert.doesNotMatch(rewards,/<DailyScoreboard/)
- assert.doesNotMatch(read('src/components/live/Record.jsx'),/ScoreList|field\('steps'|field\('workMinutes'/)
+ assert.doesNotMatch(read('src/components/day/DayForms.jsx'),/ScoreList|field\('steps'|field\('workMinutes'/)
  const history=read('src/components/live/History.jsx')
- assert.match(history,/<DailyScoreboard date=\{scoreDate\}/)
- assert.match(read('src/components/live/DailyScoreboard.jsx'),/showMeters=false/)
+ assert.match(read('src/components/day/DayHistory.jsx'),/<DailyResults/ )
+ assert.match(read('src/components/day/ScoreViews.jsx'),/<Accordion title="Daily scoreboard"/)
  assert.match(history,/title="Reflection"[\s\S]*title="Health & daily activities"[\s\S]*title="Daily scores"/)
  assert.doesNotMatch(history,/Work min|\['Steps'/)
 })

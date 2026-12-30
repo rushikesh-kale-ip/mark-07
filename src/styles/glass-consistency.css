@@ -14,12 +14,12 @@
 }
 .glass-app.entry-screen .glass-scene :is(.orb), .glass-app.entry-screen .glass-scene::after { display:none; }
 
-/* Preserve the deliberately white, circular initial. */
+/* Theme-matched circular profile initial. */
 .glass-app:not(.entry-screen) .header-controls .avatar {
   width:40px;height:40px;flex-shrink:0;padding:0;border:0;border-radius:50%;
-  display:grid;place-items:center;background:#fff;color:#253047;box-shadow:0 4px 12px #0000002e;
+  display:grid;place-items:center;background:linear-gradient(145deg,#f9f5ff,#d8c9f0);color:#453078;box-shadow:0 5px 13px #4a357b35,inset 0 1px #fff;
 }
-.m07-profile-initial {font:600 18px/1 var(--ui-font,system-ui,sans-serif)}
+.m07-profile-initial {font:800 19px/1 var(--ui-font,system-ui,sans-serif)}
 .glass-app:not(.entry-screen) .header-panel {
   background:linear-gradient(145deg,#f2e9f5d9,#ded9f2e8);border:1px solid var(--surface-edge);
   box-shadow:0 12px 30px #35294f30;backdrop-filter:blur(20px) saturate(125%);padding:8px;
@@ -34,22 +34,34 @@
 .glass-app .header-panel :is(a,button):hover {background:#ffffff58}
 .glass-app .header-panel svg {flex:none}
 
-/* Login shares the workspace font, logo and surface; authentication is unchanged. */
+/* Welcome: original orbit and fingerprint, no enclosing action card. */
 .glass-app.entry-screen {
-  justify-content:center;gap:clamp(14px,3svh,30px);min-height:100dvh;
+  justify-content:center;gap:clamp(16px,3svh,28px);min-height:100dvh;
+  padding:calc(72px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));
 }
-.m07-entry-brand {display:flex;align-items:center;gap:10px}
-.entry-screen .m07-entry-art {width:clamp(94px,23svh,184px);max-width:48vw}
-.entry-screen .eclipse-copy h1 {font:var(--font-title);letter-spacing:var(--tracking-title)}
+.m07-welcome-clock {
+  position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:calc(15px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right)) 15px max(16px,env(safe-area-inset-left));
+  background:#e9def3c9;box-shadow:0 5px 14px #4a357b25;color:var(--ink);font-weight:750;
+  backdrop-filter:blur(16px);text-align:left;font-size:14px
+}
+.m07-welcome-clock time {text-align:right;font-weight:750}
+.entry-screen .m07-entry-art {width:clamp(130px,32svh,280px);max-width:72vw}
+.entry-screen .eclipse-copy h1 {font:var(--font-title);font-weight:700;letter-spacing:var(--tracking-title)}
 .entry-screen .e7-action {margin:0;width:min(100%,330px)}
 .entry-screen .e7-action button {
-  width:100%;min-height:48px;gap:10px;padding:16px;
-  color:var(--ink);background:var(--surface-glass);border:1px solid var(--surface-edge);
-  box-shadow:var(--surface-shadow);font:var(--font-button);
+  width:auto;min-height:48px;gap:14px;padding:4px 12px;
+  color:var(--ink);background:transparent;border:0;box-shadow:none;font:var(--font-button);font-weight:650;
 }
-.entry-screen .e7-print {width:56px;background:#ffffff83;color:var(--accent);box-shadow:none}
-.entry-screen #e7-hint {color:var(--sub)}
-@media(max-height:520px) {.entry-screen .m07-entry-art{width:80px}.glass-app.entry-screen{gap:10px}.entry-screen .e7-action button{padding:8px}}
+.entry-screen .e7-print {width:clamp(76px,14svh,106px);background:linear-gradient(145deg,#fff9,#d5dfff95);color:var(--accent);box-shadow:0 8px 25px #473d772e,inset 0 1px #fff}
+.m07-welcome-motivation h2 {font-size:clamp(22px,5vw,32px);margin:0;font-weight:700}
+.m07-welcome-motivation em {color:#6545ac}
+.m07-welcome-motivation p {margin:8px 0 0;color:var(--sub)}
+@media(max-height:620px) {
+ .entry-screen .m07-entry-art{width:110px}
+ .glass-app.entry-screen{gap:12px}
+ .entry-screen .e7-print{width:68px}
+}
 
 /* Shared controls and secondary surfaces: retain semantic selections. */
 .glass-app:not(.entry-screen) :is(.glass-card,.m07-performance-card,.m07-rank-panel,.m07-reward-hero,.m07-dashboard-stats,.m07-category-card,.v22-profile-link,.v22-setting-link,.m07-library-card) {
@@ -164,4 +176,51 @@
 @media(forced-colors:active) {
   .glass-app:not(.entry-screen) .header-controls .avatar {background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}
   .glass-app:not(.entry-screen) .header-panel {background:Canvas;border:1px solid CanvasText;box-shadow:none}
+}
+
+
+/* One accordion spacing and scroll target for calendar, scores and daily forms. */
+.glass-app :is(.m07-v2-day-detail,.m07-today-results,.v21-results) {display:grid;gap:6px;min-width:0}
+.glass-app .m07-accordion, .glass-app .m07-day-detail .m07-accordion {
+  margin:0;padding:0;border:1px solid var(--surface-edge);border-radius:var(--card-radius);
+  background:var(--surface-glass);box-shadow:none;min-width:0
+}
+.glass-app .m07-accordion>summary {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;
+  padding:9px 12px;cursor:pointer;list-style:none;scroll-margin-top:12px;color:var(--ink)
+}
+.m07-accordion>summary::-webkit-details-marker {display:none}
+.m07-accordion[open]>summary {border-bottom:1px solid var(--surface-rule)}
+.m07-accordion[open]>summary .m07-fold-state i {transform:rotate(225deg)}
+.glass-app .m07-accordion-content {display:grid;gap:6px;padding:10px;min-width:0}
+.glass-app .m07-accordion .v21-charts>section {background:transparent;border:0;box-shadow:none;padding:0}
+.glass-app .m07-accordion .v21-charts {grid-template-columns:minmax(0,1fr)}
+.glass-app .m07-accordion .m07-history-value {background:transparent;box-shadow:none}
+@media(max-width:840px) {
+ .glass-app:not(.entry-screen) {padding-top:calc(70px + env(safe-area-inset-top,0px))}
+ .glass-app:not(.entry-screen) .app-frame::before {
+   content:"";position:fixed;z-index:24;inset:0 0 auto;height:calc(70px + env(safe-area-inset-top,0px));
+   background:#e6dcf2db;backdrop-filter:blur(18px) saturate(130%);box-shadow:0 6px 18px #4a357b29;
+   border-bottom:1px solid #ffffff87;pointer-events:none
+ }
+ .glass-app:not(.entry-screen) .app-sidebar .brand {
+   position:fixed;top:env(safe-area-inset-top,0px);left:max(12px,env(safe-area-inset-left));height:70px;z-index:25
+ }
+ .glass-app:not(.entry-screen) .app-header .header-controls {
+   position:fixed;top:calc(15px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right));z-index:26
+ }
+ .glass-app .app-header .page-intro {margin-top:10px}
+ .glass-app .m07-accordion>summary,.glass-app .day-v2 .m07-health-section>summary,
+ .glass-app .day-tabs,.glass-app .v21-progress {scroll-margin-top:calc(80px + env(safe-area-inset-top,0px))}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .glass-app:not([data-motion=reduce]) .m07-accordion[open]>.m07-accordion-content {animation:v21-arrive .28s ease-out}
+ .glass-app:not([data-motion=reduce]) .m07-accordion .m07-fold-state i {transition:transform .2s ease}
+}
+@media(hover:none) and (prefers-reduced-motion:no-preference) {
+ .glass-app:not([data-motion=reduce]) :is(.m07-v2-card-link,.m07-four-actions a,.m07-score-tile,.m07-rating-buttons button,.m07-accordion>summary):active {animation:neon-press .4s ease-out}
+ .glass-app:not([data-motion=reduce]) .nav-item[aria-current=page] svg {animation:neon-nav-icon .45s ease-out}
+}
+@media(forced-colors:active),(prefers-reduced-transparency:reduce) {
+ .glass-app:not(.entry-screen) .app-frame::before,.m07-welcome-clock {background:var(--sheet);backdrop-filter:none}
 }

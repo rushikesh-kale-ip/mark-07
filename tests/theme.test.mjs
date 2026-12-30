@@ -26,10 +26,10 @@ test('PWA opening colors match the default page and the side panel stays script-
   assert.match(side, /class="eclipse-art"/)
 })
 
-test('four-dot loader is accessible before and after React mounts', () => {
+test('startup orbit and Salesforce four-dot loader are accessible', () => {
   assert.match(html, /class="launch" role="status" aria-label="Loading MARK 07"/)
-  assert.match(html, /<i><\/i><i><\/i><i><\/i><i><\/i>/)
-  assert.match(read('src/components/layout/Launch.jsx').toString(), /<Loader label="Loading MARK 07"\/>/)
+  assert.match(html, /class="eclipse-art m07-launch-logo"/)
+  assert.match(read('src/components/layout/Launch.jsx').toString(), /className="eclipse-art m07-launch-logo"/)
   assert.match(read('src/components/common/Loader.jsx').toString(), /role="status"/)
   assert.match(read('src/components/common/Loader.jsx').toString(), /<i\/><i\/><i\/><i\/>/)
   assert.match(read('src/styles/launch.css').toString(), /prefers-reduced-motion:reduce/)

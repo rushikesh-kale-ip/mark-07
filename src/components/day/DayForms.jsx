@@ -2,6 +2,7 @@ import React,{useState,useCallback,useEffect,useRef} from 'react'
 import {Link,useSearchParams} from 'react-router'
 import GlassCard from '../common/GlassCard'
 import Icon from '../common/Icon'
+import {scrollToSection} from '../common/Accordion'
 import {formatDate,Remote,Status} from '../live/Common'
 import {useRemote,useMutation} from '../../hooks/useRemote'
 import {api,v2} from '../../services/mark07Api'
@@ -96,9 +97,7 @@ function Form({section,date,row,skills,next,onNext,profile,onSaved,onReload,serv
     const frame=requestAnimationFrame(()=>{
       const summary=openSummary.current
       if(!summary)return
-      const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches||
-        summary.closest('.glass-app')?.dataset.motion==='reduce'
-      summary.scrollIntoView({block:'start',behavior:reduced?'instant':'smooth'})
+      scrollToSection(summary)
     })
     return ()=>cancelAnimationFrame(frame)
   },[open])

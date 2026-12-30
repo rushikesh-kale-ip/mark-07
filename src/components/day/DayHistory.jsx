@@ -1,8 +1,9 @@
-import React,{useState,useCallback} from 'react'
+import React,{useCallback} from 'react'
 import {Link,useSearchParams} from 'react-router'
 import {dateKey,localDay,monthDates,shift} from '../dashboard/dates'
 import GlassCard from '../common/GlassCard'
 import Loader from '../common/Loader'
+import Accordion from '../common/Accordion'
 import {formatDate,Choice,Remote,Status} from '../live/Common'
 import {RecordedDay} from '../live/History'
 import {api,v2} from '../../services/mark07Api'
@@ -31,26 +32,25 @@ function Day({row,canEdit}){
     <div className="row"><h2>{formatDate(row.date)}</h2><small>Salesforce V2 · {row.calculationVersion}</small></div>
     {ordered.map(section=>{
       const values=row.inputs?.[section.id]
-      return values&&<section key={section.id} className="m07-history-section" data-section={section.id==='reflection'?'reflection':section.id==='health'?'health':'scores'}>
-        <div className="row"><h3>{section.label}</h3>{canEdit&&<Link to={'/today?date='+row.date+'&section='+section.id}>Edit ↗</Link>}</div>
+      return values&&<Accordion key={section.id} title={section.label} section={section.id==='reflection'?'reflection':section.id==='health'?'health':'scores'}>
+        {canEdit&&<div className="row"><Link to={'/today?date='+row.date+'&section='+section.id}>Edit ↗</Link></div>}
         <div className="m07-history-values">{fieldsFor(section).filter(f=>values[f.key]!=null).map(f=><div className="m07-history-value" key={f.key}><small>{f.label}</small><strong>{display(f,values[f.key],row)}</strong></div>)}</div>
-      </section>
+      </Accordion>
     })}
     <DailyResults row={row}/>
-    <section className="m07-history-section" data-section="tasks"><h3>Completed tasks</h3>{row.completedTasks?.length?<ul>{row.completedTasks.map(t=><li key={t.key}><strong>{t.name}</strong> · {t.priority}{t.obstacle&&<p>Difficulty: {t.obstacle}</p>}</li>)}</ul>:<small>None recorded</small>}</section>
-    <section className="m07-history-section" data-section="scores"><h3>Achievements unlocked</h3>{row.achievements?.length?<ul>{row.achievements.map(a=><li key={a.key}>{a.label||a.key}</li>)}</ul>:<small>None recorded</small>}</section>
-    {!!Object.keys(row.rollingBadges||{}).length&&<section className="m07-history-section" data-section="scores"><h3>30-day badges on this date</h3><div className="m07-history-values">{Object.entries(row.rollingBadges).map(([id,b])=><div key={id} className="m07-history-value"><small>{scoreLabel(id)}</small><strong>{b.rank} · {b.mean}%</strong><small>{b.observations} observations</small></div>)}</div></section>}
+    <Accordion title="Completed tasks" section="tasks">{row.completedTasks?.length?<ul>{row.completedTasks.map(t=><li key={t.key}><strong>{t.name}</strong> · {t.priority}{t.obstacle&&<p>Difficulty: {t.obstacle}</p>}</li>)}</ul>:<small>None recorded</small>}</Accordion>
+    <Accordion title="Achievements unlocked" section="scores">{row.achievements?.length?<ul>{row.achievements.map(a=><li key={a.key}>{a.label||a.key}</li>)}</ul>:<small>None recorded</small>}</Accordion>
+    {!!Object.keys(row.rollingBadges||{}).length&&<Accordion title="30-day badges on this date" section="scores"><div className="m07-history-values">{Object.entries(row.rollingBadges).map(([id,b])=><div key={id} className="m07-history-value"><small>{scoreLabel(id)}</small><strong>{b.rank} · {b.mean}%</strong><small>{b.observations} observations</small></div>)}</div></Accordion>}
     {['actions','knowledge'].map(group=>row.activity?.[group]?.length>0&&
-      <details className="m07-history-section" key={group}>
-        <summary>{group==='actions'?'Tasks, goals and skills':'Library'} · {row.activity[group].length}</summary>
+      <Accordion key={group} title={(group==='actions'?'Tasks, goals and skills':'Library')+' · '+row.activity[group].length}>
         <div className="m07-history-values">{row.activity[group].map(item=>
           <div className="m07-history-value" key={item.External_Key__c}>
             <small>{item.Type__c} {item.Skill_Status__c||item.Status__c}</small>
             <strong>{item.Name}</strong><p>{item.Content__c||item.Details__c}</p>
             {item.Due_Date__c&&<small>Due {formatDate(item.Due_Date__c)}</small>}
           </div>)}</div>
-      </details>)}
-    {row.financial&&<section className="m07-history-section" data-section="scores"><h3>Financial snapshot</h3><div className="m07-history-values">{[['Saved',row.financial.entry],['Actual balance',row.financial.actualBalance],['Smoothed balance',row.financial.smoothedBalance],['Allocation',row.financial.allocated]].map(([label,value])=><div key={label} className="m07-history-value"><small>{label}</small><strong>{currency(value)}</strong></div>)}</div></section>}
+      </Accordion>)}
+    {row.financial&&<Accordion title="Financial snapshot" section="scores"><div className="m07-history-values">{[['Saved',row.financial.entry],['Actual balance',row.financial.actualBalance],['Smoothed balance',row.financial.smoothedBalance],['Allocation',row.financial.allocated]].map(([label,value])=><div key={label} className="m07-history-value"><small>{label}</small><strong>{currency(value)}</strong></div>)}</div></Accordion>}
   </GlassCard>
 }
 function SelectedDay({date,today,profile,scoresOnly}){
@@ -61,7 +61,7 @@ function SelectedDay({date,today,profile,scoresOnly}){
     return {row,legacy:legacy.exists?legacy:null}
   },[date,profile?.v2Start])
   const resource=useRemote(load,date)
-  return <Remote resource={resource}>{({row,legacy})=>row.exists?(scoresOnly?<GlassCard className="m07-today-results"><DailyResults row={row}/></GlassCard>:<Day row={row} canEdit={editable(date,today,profile)}/>):legacy?<GlassCard className="m07-day-detail"><h2>{formatDate(date)}</h2>{scoresOnly?<Link to={'/calendar?date='+date}>View entry ↗</Link>:<RecordedDay d={legacy}/>}</GlassCard>:<GlassCard><h2>{formatDate(date)}</h2><p>No record on this date.</p>{editable(date,today,profile)&&<Link to={'/today?date='+date}>Add entry ↗</Link>}</GlassCard>}</Remote>
+  return <Remote resource={resource}>{({row,legacy})=>row.exists?(scoresOnly?<GlassCard className="m07-today-results"><DailyResults key={date} row={row}/></GlassCard>:<Day key={date} row={row} canEdit={editable(date,today,profile)}/>):legacy?<GlassCard className="m07-day-detail"><h2>{formatDate(date)}</h2>{scoresOnly?<Link to={'/calendar?date='+date}>View entry ↗</Link>:<RecordedDay d={legacy}/>}</GlassCard>:<GlassCard><h2>{formatDate(date)}</h2><p>No record on this date.</p>{editable(date,today,profile)&&<Link to={'/today?date='+date}>Add entry ↗</Link>}</GlassCard>}</Remote>
 }
 function CalendarGrid({date,today,profile,setParams}){
   const from=dateKey(new Date(date.getFullYear(),date.getMonth(),1))

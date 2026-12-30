@@ -1,5 +1,6 @@
 import React,{useState} from 'react'
 import Icon from '../common/Icon'
+import Accordion from '../common/Accordion'
 import {formatDate,number} from '../live/Common'
 import {coreCards,traitCards} from '../dashboard/v2Metrics'
 import {scoreBand} from '../dashboard/performanceModel'
@@ -13,7 +14,7 @@ const visuals=[['life','Life','health','life'],...coreCards,...traitCards,
   ['flexibility','Flexibility','lotus','spiritual'],['mobility','Mobility','activity','green'],
   ['stamina','Stamina','wind','coverage']]
 const mix=[['sleep','Sleep','#8452dd'],['nutrition','Nutrition','#06a97d'],['activity','Activity','#2676e9'],['hygiene','Personal care','#e69928']]
-function HealthMix({scores,weights}){
+function HealthMix({scores,weights,heading=true}){
   const [selected,setSelected]=useState(null)
   const parts=mix.map(([key])=>weights?.[key]??0)
   const total=parts.reduce((a,b)=>a+b,0)
@@ -26,7 +27,7 @@ function HealthMix({scores,weights}){
       <text x="80" y="76" textAnchor="middle" fill="#4a5970" fontSize="11">{mix.find(([k])=>k===active)?.[1]||'Health'}</text>
       <text x="80" y="98" textAnchor="middle" fill="#16253d" fontSize="19" fontWeight="700">{number(scores?.[active],'%')}</text>
     </svg>
-    <div><h3>Health breakdown</h3><div className="weight-options">{mix.map(([key,label,color])=><button type="button" key={key} aria-pressed={key===active} style={{'--axis':color}} onClick={()=>setSelected(key===active?null:key)}>{label} · {number(scores?.[key],'%')}</button>)}</div>
+    <div>{heading&&<h3>Health breakdown</h3>}<div className="weight-options">{mix.map(([key,label,color])=><button type="button" key={key} aria-pressed={key===active} style={{'--axis':color}} onClick={()=>setSelected(key===active?null:key)}>{label} · {number(scores?.[key],'%')}</button>)}</div>
     <small>{total?'Slices show weighted contributions. Select a component to see its score.':'No weighted contributions available.'}</small></div>
   </section>
 }
@@ -36,8 +37,8 @@ export function Charts({row,period}){
 export function DailyResults({row}){
   const scores=row.scores||{}
   const extra=Object.keys(scores).filter(k=>k!=='xp'&&!visuals.some(([id])=>k===id))
-  return <section className="v21-results">
-    <div className="row"><h2 className="m07-icon-label"><Icon name="activity"/>Daily scoreboard</h2><small>{formatDate(row.date)}</small><strong className="m07-xp-chip"><Icon name="bolt"/>{number(scores.xp??row.xp?.daily,' XP')}</strong></div>
+  return <div className="v21-results"><Accordion title="Daily scoreboard">
+    <div className="row"><small>{formatDate(row.date)}</small><strong className="m07-xp-chip"><Icon name="bolt"/>{number(scores.xp??row.xp?.daily,' XP')}</strong></div>
     <div className="m07-score-grid v21-score-grid">{[...visuals,...extra.map(k=>[k,scoreLabel(k),'progress','accent'])].map(([k,label,icon,tone])=>{
       const n=scores[k],unit=row.scoreUnits?.[k]
       return <div key={k} className="m07-score-tile" style={{'--metric-color':'var(--'+tone+')'}}>
@@ -46,6 +47,8 @@ export function DailyResults({row}){
         {n==null?<small>{k==='workStrain'?(row.explanation?.workStrain?.observed!=null?row.explanation.workStrain.observed+'/5 valid days · 14-day window':'Requires 5 valid days in 14 days'):'Not scored'}</small>:k==='workStrain'?<small>Lower is better</small>:null}
       </div>
     })}</div>
-    <Charts row={row}/>
-  </section>
+    </Accordion>
+    <Accordion title="Health breakdown"><div className="v21-charts"><HealthMix scores={row.scores} weights={row.healthMix} heading={false}/></div></Accordion>
+    <Accordion title="Daily traits"><div className="v21-charts"><TraitRadar row={row} heading={false}/></div></Accordion>
+  </div>
 }

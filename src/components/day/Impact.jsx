@@ -36,7 +36,7 @@ export function Impact({field,value}){
 
 const point=(i,r)=>[150+Math.sin(i*Math.PI/3)*r,119-Math.cos(i*Math.PI/3)*r]
 const polygon=r=>axes.map((_,i)=>point(i,r).join(',')).join(' ')
-export function TraitRadar({row,links=[],pending=false,period}){
+export function TraitRadar({row,links=[],pending=false,period,heading=true}){
   const [selected,setSelected]=useState(null)
   const uid='trait'+useId().replace(/[^a-zA-Z0-9]/g,'')
   const values=axes.map(([key])=>{
@@ -47,7 +47,7 @@ export function TraitRadar({row,links=[],pending=false,period}){
   const complete=values.every(n=>n!==null)
   const active=i=>selected===null?links.includes(axes[i][1]):selected===i
   return <section className="trait-radar" aria-label="Daily traits">
-    <div className="trait-head"><strong>{period?"Development traits":"Daily traits"}</strong>
+    <div className="trait-head">{heading&&<strong>{period?"Development traits":"Daily traits"}</strong>}
       <small>{row?.source==='sample'?'Sample · ':''}{period|| (row?formatDate(row.date):'Awaiting scores')}</small>
     </div>
     <div className="trait-body">

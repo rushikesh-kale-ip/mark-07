@@ -112,3 +112,14 @@
  --m07-canvas-color:#e0d9f4;
  --m07-canvas:radial-gradient(ellipse at 93% 4%,#9967e1c9 0%,transparent 36%),radial-gradient(ellipse at 1% 48%,#f486c6bc 0%,transparent 39%),radial-gradient(ellipse at 94% 57%,#48d9c2b8 0%,transparent 30%),radial-gradient(ellipse at 83% 96%,#ffd17dc9 0%,transparent 36%),radial-gradient(ellipse at 45% 4%,#a8bbff95 0%,transparent 48%),linear-gradient(140deg,#e8def6,#d8d1f1 58%,#f8dcd1);
 }
+
+/* Shared startup and welcome orbit: meaningful motion even on touch screens. */
+.m07-launch-logo {width:clamp(120px,30svh,240px);color:#246ad1}
+@media(prefers-reduced-motion:no-preference) {
+ .m07-launch-logo::after,.m07-entry-art::after {animation:eclipse-orbit 3s linear infinite}
+ .m07-launch-logo::before,.m07-entry-art::before {animation:m07-logo-breathe 2.6s ease-in-out infinite}
+ @keyframes m07-logo-breathe {50%{transform:scale(1.045)}}
+}
+@media(prefers-reduced-motion:reduce) {
+ .m07-launch-logo::before,.m07-launch-logo::after,.m07-entry-art::before,.m07-entry-art::after {animation:none}
+}

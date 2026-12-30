@@ -34,10 +34,14 @@ assert.ok(render(Goals,'/goals',{},[[{key:'g',Name:'Read daily',Type__c:'Goal'}]
 row.activity={actions:[{External_Key__c:'one',Name:'Daily practice',Type__c:'Goal'}],knowledge:[{External_Key__c:'two',Name:'Private note',Type__c:'Sticky Note'}]}
 const day=render(History,'/calendar?date='+today,{},[{row}])
 assert.ok(day.includes('Daily practice')&&day.includes('Private note'))
+assert.ok((day.match(/<details class="m07-history-section m07-accordion/g)||[]).length>=7)
+assert.doesNotMatch(day,/<details[^>]* open=/)
 const keys=['sample journal','Daily scoreboard','Health breakdown','Daily traits','Mock task']
 assert.ok(keys.every((k,i)=>day.includes(k)&&(!i||day.indexOf(k)>day.indexOf(keys[i-1]))))
 const score=render(History,'/today-score',{scoresOnly:true},[{row}])
 assert.ok(score.includes('Daily scoreboard')&&!score.includes('sample journal')&&score.includes('45 XP'))
+assert.equal((score.match(/<details class="m07-history-section m07-accordion/g)||[]).length,3)
+assert.doesNotMatch(score,/<details[^>]* open=/)
 const graph=render(History,'/progress',{graphs:true},[overview,{items:[row]},[],{items:[]}])
 assert.ok(graph.includes('Sleep score')&&graph.includes('Personal development')&&graph.includes('30-day averages')&&!graph.includes('Daily scoreboard'))
 for(const id of ['health','career','mental','wellness','finance','reflection']){
