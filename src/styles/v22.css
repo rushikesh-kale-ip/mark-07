@@ -202,3 +202,19 @@
 @media(forced-colors:active){
  .glass-app:not(.entry-screen) .header-controls .avatar{background:Canvas;border-color:CanvasText}
 }
+@media (max-width: 1000px) {
+  .glass-app:not(.entry-screen) .primary-nav {
+    position: fixed !important;
+    top: auto !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    transform: none !important;
+    z-index: 1000;
+  }
+
+  .glass-app:not(.entry-screen) {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  }
+}
