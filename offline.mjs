@@ -12,16 +12,52 @@ const root=self.registration.scope
 const prefix='mark07:'+root+':'
 const current=prefix+'${hash.digest('hex').slice(0,16)}'
 const assets=${JSON.stringify(files)}.map(f=>new URL(f,root).href)
-self.addEventListener('install',e=>e.waitUntil(caches.open(current).then(c=>c.addAll(assets))))
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const c=await caches.open(current)
+ await c.addAll(assets)
+ // Do not replace the working worker until all new build assets are cached.
+ await self.skipWaiting()
+})()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
- for(const k of await caches.keys()) if(k.startsWith(prefix)&&k!==current) await caches.delete(k)
+ const old=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==current)
+ // Preserve one previous release for open tabs requesting old hashed assets.
+ for(const k of old.slice(0,-1))await caches.delete(k)
  await self.clients.claim()
 })()))
+async function navigation(r){
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),6000)
+ try{
+  const response=await fetch(r,{cache:'no-store',signal:controller.signal})
+  if(response.ok)return response
+ }catch{}finally{clearTimeout(timer)}
+ // Cache the release HTML only at install time; do not mix versions or store OAuth responses.
+ return (await (await caches.open(current)).match(root+'index.html'))||
+  new Response('MARK 07 is offline. Reconnect and reload.',{status:503,headers:{'Content-Type':'text/plain'}})
+}
+async function asset(r){
+ const cached=await (await caches.open(current)).match(r)
+ if(cached)return cached
+ return fetch(r)
+}
+async function previousAsset(r){
+ // Only immutable build assets may be served from a previous release.
+ const keys=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==current)
+ for(const key of keys.reverse()){
+  const cached=await (await caches.open(key)).match(r)
+  if(cached)return cached
+ }
+ return fetch(r)
+}
 self.addEventListener('fetch',e=>{
  const r=e.request
  if(r.method!=='GET')return
- const key=r.url===root?root+'index.html':r.url
- if(!assets.includes(key))return
- e.respondWith(caches.open(current).then(async c=>(await c.match(key))||fetch(r)))
+ const url=new URL(r.url),scope=new URL(root)
+ if(url.origin!==scope.origin)return
+ if(r.mode==='navigate'&&(url.pathname===scope.pathname||url.pathname===scope.pathname+'index.html')){
+  e.respondWith(navigation(r));return
+ }
+ if(assets.includes(r.url)){e.respondWith(asset(r));return}
+ if(url.pathname.startsWith(scope.pathname+'assets/'))e.respondWith(previousAsset(r))
 })
 `)

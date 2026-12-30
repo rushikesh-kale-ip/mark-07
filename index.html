@@ -6,6 +6,13 @@
 <style>
   html, body { margin: 0; min-height: 100%; background: #e0d9f4; color-scheme: light }
   html[data-theme="dark"], html[data-theme="dark"] body { background: #14172b; color-scheme: dark }
+  /* Startup remains usable even when the compiled stylesheet or JS cannot load. */
+  #m07-bootstrap { position:fixed; inset:0; display:grid; place-items:center; z-index:100; text-align:center; font:500 14px/1.5 system-ui,sans-serif; color:#26334d; background:#e0d9f4 }
+  html[data-theme="dark"] #m07-bootstrap {color:#e7eaff;background:#14172b}
+  #m07-bootstrap .m07-loading {display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px}
+  #m07-bootstrap .m07-launch-logo {width:min(56vw,26vh,220px);aspect-ratio:1}
+  #m07-bootstrap-recovery {max-width:290px}
+  #m07-bootstrap-recovery button {font:inherit;min-height:44px;padding:8px 20px;border:1px solid currentColor;border-radius:10px;background:transparent;color:inherit;cursor:pointer}
 </style>
 <link rel="preload" href="./fonts/Roboto-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/eclipse.css">
@@ -16,9 +23,30 @@
 <title>MARK 07 · Daily reflection</title>
 </head><body>
 <div id="root">
-  <div class="launch" role="status" aria-label="Loading MARK 07">
-    <div class="m07-loading"><div class="eclipse-art m07-launch-logo" aria-hidden="true"></div><span class="m07-loading-label" aria-hidden="true">Loading MARK 07</span></div>
+  <div id="m07-bootstrap" class="launch" role="status" aria-label="Loading MARK 07">
+    <div class="m07-loading"><div class="eclipse-art m07-launch-logo" aria-hidden="true"></div><span class="m07-loading-label">Loading MARK 07</span>
+      <div id="m07-bootstrap-recovery" hidden><p>MARK 07 is taking longer than expected. Check your connection and retry.</p><button type="button" id="m07-bootstrap-retry">Retry loading</button></div>
+      <noscript>Enable JavaScript to open MARK 07.</noscript>
+    </div>
   </div>
 </div>
+<script>
+  (function(){
+    function showRecovery(){
+      var panel=document.getElementById('m07-bootstrap-recovery');
+      if(panel)panel.hidden=false;
+    }
+    setTimeout(showRecovery,12000);
+    window.addEventListener('error',function(event){
+      if(event.target&&event.target.tagName==='SCRIPT')showRecovery();
+    },true);
+    document.getElementById('m07-bootstrap-retry').addEventListener('click',function(){
+      // Keep OAuth parameters and the selected route. Bypass old cache-first shells.
+      var url=new URL(location.href);
+      url.searchParams.set('m07_retry',Date.now().toString());
+      location.replace(url.href);
+    });
+  })();
+</script>
 <script type="module" src="/src/main.jsx"></script>
 </body></html>

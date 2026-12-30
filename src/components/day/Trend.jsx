@@ -32,6 +32,7 @@ function Plot({rows,domain,defs,selected,onSelect,type}){
     if(!el)return
     const update=()=>setWidth(Math.max(160,el.clientWidth))
     update()
+    if(typeof ResizeObserver==='undefined')return
     const observer=new ResizeObserver(update);observer.observe(el)
     return ()=>observer.disconnect()
   },[nums.length>0])
@@ -46,14 +47,15 @@ function Plot({rows,domain,defs,selected,onSelect,type}){
     onSelect(domain.rows.reduce((a,b)=>Math.abs(x(a)-px)<Math.abs(x(b)-px)?a:b).date)
   }
   const tick=n=>type==='Time'?formatChartHour(n):type==='₹'?'₹'+n.toLocaleString('en-IN',{notation:'compact'}):number(n,type==='%'?'%':'')
+  const ticks=type==='Rating'?[5,4,3,2,1,0]:max===min?[max]:[max,(min+max)/2,min]
   const tickRows=domain.rows.filter((r,i)=>i===0||i===domain.rows.length-1||(width>450&&i===Math.floor(domain.rows.length/2)&&x(r)-x(domain.rows[0])>75&&x(domain.rows.at(-1))-x(r)>75))
   return <div className="v21-plot">
     <div className="v22-plot-title"><strong>{type==='%'?'Score (%)':type==='₹'?'Amount (₹)':type==='Time'?'Time of day':type}</strong><small>{formatDate(selected.date)}</small></div>
     <div className="v21-readout">{defs.map(([name,path,color])=><span key={path} style={{'--line':color}}>{name} <b>{show(selected,path)}</b></span>)}</div>
-    {!nums.length?<p className="v22-empty-plot">No recorded {type.toLowerCase()} values</p>:<div className="v22-chart-grid"><div className="v22-y-labels">{max!==min&&<small>{tick(max)}</small>}<small>{tick((min+max)/2)}</small>{max!==min&&<small>{tick(min)}</small>}</div>
+    {!nums.length?<p className="v22-empty-plot">No recorded {type.toLowerCase()} values</p>:<div className="v22-chart-grid"><div className="v22-y-labels">{ticks.map(n=><small key={n} style={{top:y(n)}}>{tick(n)}</small>)}</div>
       <div ref={ref} className="v22-chart-canvas">
         <svg viewBox={'0 0 '+width+' '+h} role="img" aria-label={type+' over recorded dates'} onPointerMove={e=>{if(e.pointerType==='mouse')scrub(e)}} onPointerDown={scrub}>
-          {[top,(top+bottom)/2,bottom].map(n=><path key={n} d={'M12 '+n+'H'+(width-12)} stroke="#dce5f1" strokeDasharray="4 4"/>)}
+          {ticks.map(n=><path key={n} d={'M12 '+y(n)+'H'+(width-12)} stroke="#dce5f1" strokeDasharray="4 4"/>)}
           <path d={'M'+x(selected)+' 4V'+bottom} stroke="#8594ad" strokeDasharray="3 3"/>
           {defs.map(([,path,color])=>{
             const pts=rows.filter(r=>Number.isFinite(value(r,path)))

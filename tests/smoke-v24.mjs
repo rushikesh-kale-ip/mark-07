@@ -20,7 +20,7 @@ const entry=renderToStaticMarkup(h(Login,{loading:false,theme:'light',onThemeCha
 assert.match(entry,/Verify your identity/)
 assert.match(entry,/Welcome to MARK 07/)
 assert.match(entry,/m07-entry-date[^>]*>[^<]*[AP]M/)
-assert.ok(entry.indexOf('One day')<entry.indexOf('Verify your identity'))
+assert.ok(entry.indexOf('Welcome to MARK 07')<entry.indexOf('m07-entry-date')&&entry.indexOf('m07-entry-date')<entry.indexOf('m07-entry-art')&&entry.indexOf('m07-entry-art')<entry.indexOf('One day')&&entry.indexOf('One day')<entry.indexOf('Verify your identity'))
 const row={date:today,exists:true,revision:1,inputs:{health:{sleepQuality:5,bedtime:'23:00',wakeTime:'07:00'},reflection:{thoughts:'sample journal'}},scores:{health:46.5,sleep:80,life:65,xp:45,focus:70,discipline:0,stamina:70,endurance:60,recovery:75},series:{bedtime:23,wakeTime:7},healthMix:{sleep:2400},completedTasks:[{name:'Mock task',key:'1'}]}
 const overview={periodDays:30,averages:row.scores,latest:row,rolling:{consistency:50},sampleCounts:{health:1},badges:{health:'Silver'},healthMix:row.healthMix}
 const data={date:today,profile:{},v2:overview,progression:{rank:'Bronze I',level:1,xp:90,nextXP:500},characterDevelopment:[{key:'HEALTH',xp:15}]}
@@ -96,7 +96,10 @@ for(const [component,path,data,heading] of [
 const phase=render(Phases,'/phases',{},[[{key:'phase',Name:'Reactivation',Status__c:'Active',Start_Date__c:today,Description__c:'Build steadily',Learning__c:'Lesson one'}]])
 assert.match(phase,/m07-phase-card[^>]*data-phase-status="Active"/)
 for(const label of ['Reactivation','Build steadily','Lesson one','Edit phase','Add phase'])assert.ok(phase.includes(label))
-assert.doesNotMatch(render(Profile,'/profile',{},[{Name:'User'}]),/Bronze|streak/i)
+const profile=render(Profile,'/profile',{dashboard:{...data,phase:{name:'Reactivation',startDate:today},v2:{...overview,streak:{currentStreak:0,longestStreak:12}}}},[{Name:'User'}])
+for(const label of ['Reactivation','Current streak','0 days','Longest streak','12 days','Bronze I','90 XP','Save profile'])assert.ok(profile.includes(label),label)
+const ratingChart=renderToStaticMarkup(h(Trend,{rows:[row],definitions:[['Quality','health.sleepQuality','#8855cc']]}))
+assert.deepEqual([...ratingChart.matchAll(/<small style="top:([^"]+)">([0-5])<\/small>/g)].map(m=>[Math.round(Number.parseFloat(m[1])*10)/10,Number(m[2])]),[[16,5],[42.4,4],[68.8,3],[95.2,2],[121.6,1],[148,0]])
 const preferences=render(Preferences,'/preferences',{options:{reduce:false},theme:'dark',onThemeChange:()=>{}},[])
 assert.ok(preferences.includes('Dark theme')&&preferences.includes('checked'))
 console.log('Rendered dashboard, six forms, selected history, today scores, multi-series progress and rewards successfully.')

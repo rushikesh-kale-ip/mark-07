@@ -198,11 +198,21 @@ export function Phases({ onChange }) {
   </div>}</Remote>
 }
 
-export function Profile({ onChange }) {
+export function Profile({ dashboard, onChange }) {
   const resource = useRemote(api.profile)
   const mutation = useMutation(()=>{resource.reload();onChange?.()})
+  const phase=dashboard?.phase
+  const standing=dashboard?.progression
+  const streak=dashboard?.v2?.streak
   return <Remote resource={resource}>{p=><div className="m07-page v22-profile">
     <GlassCard className="v22-profile-card"><div className="v22-profile-hero"><span className="v22-profile-avatar"><Icon name="people" size={32}/></span><h2>{p.Display_Name__c || nameOf(p)}</h2></div><p>Journey since {formatDate(p.Journey_Start_Date__c)}</p>
+      <div className="m07-profile-summary">
+        <Link className="m07-profile-phase" to="/phase"><span className="m07-profile-stat-icon"><Icon name="calendar"/></span><div><small>Current phase</small><strong>{phase?.name|| (dashboard?'No active phase':'—')}</strong>{phase?.startDate&&<small>Since {formatDate(phase.startDate)}</small>}</div><span aria-hidden="true">›</span></Link>
+        <div className="m07-profile-stat" data-tone="amber"><span className="m07-profile-stat-icon"><Icon name="bolt"/></span><small>Current streak</small><strong>{number(streak?.currentStreak??p.Current_Streak__c,' days')}</strong></div>
+        <div className="m07-profile-stat" data-tone="emerald"><span className="m07-profile-stat-icon"><Icon name="target"/></span><small>Longest streak</small><strong>{number(streak?.longestStreak??p.Longest_Streak__c,' days')}</strong></div>
+        <Link className="m07-profile-stat" data-tone="violet" to="/rewards"><span className="m07-profile-stat-icon"><Icon name="rewards"/></span><small>Lifetime rank</small><strong>{standing?.rank||'—'}</strong></Link>
+        <div className="m07-profile-stat" data-tone="blue"><span className="m07-profile-stat-icon"><Icon name="progress"/></span><small>Lifetime XP</small><strong>{number(standing?.xp,' XP')}</strong></div>
+      </div>
 
       <form className="daily-form" onSubmit={e=>{e.preventDefault();const value=new FormData(e.currentTarget).get('name').trim();if(value)mutation.run(()=>api.profileSave({Display_Name__c:value}))}}>
         <label>Display name<CountedField as="input" name="name" key={p.Display_Name__c} defaultValue={p.Display_Name__c || ''} required maxLength={80}/></label>
