@@ -18,7 +18,7 @@ export const pages = {
   '/library': 'Notes & mindset',
   '/configuration': 'Configuration',
   '/notes': 'Notes & mindset',
-  '/time-log': 'Daily time log',
+  '/time-log': 'Daily Log',
   '/settings': 'Settings',
   '/skills': 'Skills',
   '/personality': 'My Personality',

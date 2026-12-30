@@ -28,7 +28,7 @@ function display(field,value,row){
   return field.type==='select'?optionText(value):String(value)
 }
 function Journal({row,canEdit}){
-  return <Accordion title="Daily time log" icon="clock" tone="career">
+  return <Accordion title="Daily Log" icon="clock" tone="career">
     <TimeLogHistory row={row}/>
     {canEdit&&<Link to={'/time-log?date='+row.date}>Edit time log ↗</Link>}
   </Accordion>
@@ -38,6 +38,7 @@ function Day({row,canEdit}){
   return <GlassCard className="m07-day-detail m07-v2-day-detail">
     <div className="row"><h2>{formatDate(row.date)}</h2><small>Salesforce V2 · {row.calculationVersion}</small></div>
     <AccordionGroup>
+    <Journal row={row} canEdit={canEdit}/>
     {ordered.map(section=>{
       const values=row.inputs?.[section.id]||{}
       return <Accordion key={section.id} title={section.label} icon={section.icon} tone={section.tone} section={section.id==='reflection'?'reflection':section.id==='health'?'health':'scores'}>
@@ -46,7 +47,6 @@ function Day({row,canEdit}){
         <div className="m07-history-values">{fieldsFor(section).filter(f=>values[f.key]!=null).map(f=><div className="m07-history-value" key={f.key}><small>{f.label}</small><strong>{display(f,values[f.key],row)}</strong></div>)}</div>
       </Accordion>
     })}
-    <Journal row={row} canEdit={canEdit}/>
     <DailyResults row={row}/>
     <Accordion title="Other daily activity" icon="tasks" tone="execution"><section className="m07-activity-detail"><h3>Completed tasks</h3>{row.completedTasks?.length?<ul>{row.completedTasks.map(t=><li key={t.key}><strong>{t.name}</strong> · {t.priority}{t.deleted?' · Deleted':t.completed?' · Completed':' · Not completed'}{t.obstacle&&<p>Difficulty: {t.obstacle}</p>}</li>)}</ul>:<small>None recorded</small>}</section>
     <section className="m07-activity-detail"><h3>Achievements unlocked</h3>{row.achievements?.length?<ul>{row.achievements.map(a=><li key={a.key}>{a.label||a.key}</li>)}</ul>:<small>None recorded</small>}</section>

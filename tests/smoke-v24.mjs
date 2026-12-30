@@ -44,7 +44,7 @@ assert.ok(day.includes('Daily practice')&&day.includes('Private note')&&day.incl
 assert.equal((day.match(/<details[^>]*class="m07-history-section m07-accordion/g)||[]).length,9)
 assert.equal(new Set([...day.matchAll(/<details name="([^"]+)" class="m07-history-section m07-accordion/g)].map(m=>m[1])).size,1)
 assert.doesNotMatch(day,/<details[^>]* open=/)
-const keys=['sample journal','Daily scoreboard','Health breakdown','Daily traits','Mock task']
+const keys=['Daily Log','sample journal','Daily scoreboard','Health breakdown','Daily traits','Mock task']
 assert.ok(keys.every((k,i)=>day.includes(k)&&(!i||day.indexOf(k)>day.indexOf(keys[i-1]))))
 const score=render(History,'/today-score',{scoresOnly:true},[{row}])
 assert.ok(score.includes('Daily scoreboard')&&!score.includes('sample journal')&&score.includes('45 XP'))
@@ -68,7 +68,8 @@ for (const markup of [graph,rewards]) {
  assert.ok(groups.length>=2&&new Set(groups).size===1)
 }
 const config=render(Configuration,'/configuration',{},[{tasks:[{Name:'P1 task',Type__c:'Task',Priority__c:'P1'}],day:row}])
-for(const label of ['Tasks','Goals','Notes &amp; mindset','Skills','Daily time log','P1 task','Completed today','Added yesterday'])assert.ok(config.includes(label),label)
+for(const label of ['Tasks','Goals','Notes &amp; mindset','Skills','Daily Log','P1 task','Completed today','Added yesterday'])assert.ok(config.includes(label),label)
+assert.ok(config.indexOf('Daily Log')<config.indexOf('Tasks'))
 const log=render(TimeLog,'/time-log',{},[row])
 assert.equal((log.match(/<option/g)||[]).length,8)
 assert.ok(log.includes('06:00 – 09:00 · Saved')&&log.includes('>Save</button>'))

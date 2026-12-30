@@ -59,11 +59,26 @@ export function Skills({ dashboard, onChange }) {
       <select aria-label="Skill status" value={filter} onChange={e=>setFilter(e.target.value)}>{opts([...skillStates,'Configure'])}</select>
     </div><Link to="/today">Record practice ↗</Link><Status {...mutation}/></GlassCard>
     {skillStates.filter(status=>filter==='Configure'||status===filter).map(status => <GlassCard key={status}><div className="row"><h2>{status}</h2><small>{items.filter(s => s.Skill_Status__c === status && s.Active__c).length} skills</small></div>
-      <div className="reading-grid">{items.filter(s => s.Skill_Status__c === status && s.Active__c).map(s => {
+      <div className="skill-shelf">{items.filter(s => s.Skill_Status__c === status && s.Active__c).map(s => {
         const live = dashboard?.activeSkills?.find(x => x.key === keyOf(s))
-        return <div className="m07-category-card" data-skill-status={status} style={metricStyle(s.Category__c)} key={keyOf(s)}><h3 className="m07-icon-label"><span className="symbol"><Icon name={scoreVisual(s.Category__c).icon}/></span>{nameOf(s)}</h3><small>{label(s.Category__c)}</small>
-          {live && <p>{live.xp} XP · Level {live.level} · {live.mastery || 'No mastery yet'}</p>}
-          <Actions><button onClick={() => setEditor({row:s})}>Edit</button>{skillStates.filter(x => x !== status).map(x => <button key={x} disabled={mutation.busy} onClick={() => mutation.run(() => api.skillSave(keyOf(s), { Skill_Status__c:x }), 'Skill updated.')}>{x === 'Active' ? 'Activate' : x}</button>)}</Actions></div>
+        return <article className="skill-tile" data-skill-status={status} style={metricStyle(s.Category__c)} key={keyOf(s)}>
+          <div className="skill-heading">
+            <span className="skill-emblem"><Icon name={scoreVisual(s.Category__c).icon} size={22}/></span>
+            <div><h3>{nameOf(s)}</h3><small>{label(s.Category__c)}</small></div>
+            <button type="button" className="skill-edit" aria-label={'Edit '+nameOf(s)} title="Edit skill" disabled={mutation.busy} onClick={()=>setEditor({row:s})}><Icon name="edit" size={18}/></button>
+          </div>
+          {live&&(live.xp!=null||live.level!=null||live.mastery)&&<div className="skill-stats">
+            {live.xp!=null&&<strong><Icon name="bolt" size={16}/>{number(live.xp,' XP')}</strong>}
+            {live.level!=null&&<span>Level {live.level}</span>}
+            {live.mastery&&<span>{live.mastery}</span>}
+          </div>}
+          <div className="skill-moves">{skillStates.filter(x=>x!==status).map(x=>
+            <button key={x} type="button" data-target={x} disabled={mutation.busy}
+              onClick={()=>mutation.run(()=>api.skillSave(keyOf(s),{Skill_Status__c:x}),'Skill updated.')}>
+              <Icon name={x==='Active'?'bolt':x==='Future'?'clock':'rewards'} size={16}/>
+              {x==='Active'?'Activate':x==='Future'?'Move to future':'Conquered'}
+            </button>)}</div>
+        </article>
       })}</div>
       {!items.some(s => s.Skill_Status__c === status && s.Active__c) && <p>No {status.toLowerCase()} skills.</p>}
     </GlassCard>)}

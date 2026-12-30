@@ -27,9 +27,9 @@ export function Preferences({options,setOptions,theme,onThemeChange}){
   </GlassCard>
 }
 export const configurationLinks=[
+  ['/time-log','Daily Log','clock','life'],
   ['/tasks','Tasks','tasks','execution'],['/goals','Goals & challenges','target','career'],
   ['/notes','Notes & mindset','journal','purple'],['/skills','Skills','skills','green'],
-  ['/time-log','Daily time log','clock','life']
 ]
 export function ConfigurationBack({children}){
   return <div className="m07-page"><Link className="m07-config-back" to="/configuration">← Configuration</Link>{children}</div>
