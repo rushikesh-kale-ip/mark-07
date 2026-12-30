@@ -6,7 +6,7 @@
 .glass-app .m07-v2-card-link .m07-performance-card { height:100%; box-sizing:border-box }
 .glass-app .m07-v2-card-link .metric-name .symbol {
   background:linear-gradient(135deg,var(--metric-lumen),color-mix(in srgb,var(--metric-color) 75%,var(--metric-lumen)));
-  color:white; border:0; border-radius:13px; box-shadow:0 5px 14px color-mix(in srgb,var(--metric-lumen) 25%,transparent)
+  color:white; border:0; border-radius:8.45px; box-shadow:0 5px 14px color-mix(in srgb,var(--metric-lumen) 25%,transparent)
 }
 .glass-app .m07-v2-card-link .metric-name .symbol svg {color:white}
 .glass-app .m07-v2-card-link .m07-performance-body { display:grid; grid-template-columns:minmax(0,1fr) clamp(78px,8vw,110px);align-items:center }
@@ -27,12 +27,12 @@
 .v21-charts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:14px}
 .v21-charts>* {min-width:0}
 .v21-switches,.v21-readout,.v21-cursor { display:flex;align-items:center;flex-wrap:wrap;gap:9px }
-.glass-app .v21-switches button {border-radius:30px;background:white;border:1px solid #dde4ee;padding:9px 14px;min-height:42px;color:#3f4b60;display:inline-flex;align-items:center;gap:8px}
+.glass-app .v21-switches button {border-radius:19.5px;background:white;border:1px solid #dde4ee;padding:9px 14px;min-height:42px;color:#3f4b60;display:inline-flex;align-items:center;gap:8px}
 .glass-app .v21-switches button:before {content:"";height:9px;width:9px;border-radius:50%;background:var(--line,#2960ba)}
 .glass-app .v21-switches button[aria-pressed=true] {color:var(--line,#2453be);background:color-mix(in srgb,var(--line,#2960ba) 8%,white);border-color:color-mix(in srgb,var(--line,#2960ba) 44%,white)}
 .v21-cursor {justify-content:space-between}
 .glass-app .v21-cursor input[type=range] { width:min(100%,340px); flex:1 1 160px; min-width:0; min-height:36px; padding:0;accent-color:#346de5; background:none;box-shadow:none }
-.v21-plot {border-radius:18px; padding:14px;background:linear-gradient(140deg,#f6f9ff,#fcfdff)}
+.v21-plot {border-radius:11.7px; padding:14px;background:linear-gradient(140deg,#f6f9ff,#fcfdff)}
 .v21-readout { font-size:14px; gap:8px 18px }
 .v21-readout b {color:#192c47}
 .v21-axis {display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}

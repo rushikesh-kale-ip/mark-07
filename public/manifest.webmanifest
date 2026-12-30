@@ -5,17 +5,17 @@
   "scope": "./",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#e0d9f4",
+  "theme_color": "#e0d9f4",
   "icons": [
     {
-      "src": "mark07-app-v24-192.png",
+      "src": "mark07-logo-192.png",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any"
     },
     {
-      "src": "mark07-app-v24-512.png",
+      "src": "mark07-logo.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any"

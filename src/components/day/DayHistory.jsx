@@ -27,7 +27,7 @@ function display(field,value,row){
 }
 function Day({row,canEdit}){
   const ordered=[sections[5],...sections.slice(0,5)]
-  return <GlassCard className="m07-day-detail">
+  return <GlassCard className="m07-day-detail m07-v2-day-detail">
     <div className="row"><h2>{formatDate(row.date)}</h2><small>Salesforce V2 · {row.calculationVersion}</small></div>
     {ordered.map(section=>{
       const values=row.inputs?.[section.id]
@@ -61,7 +61,7 @@ function SelectedDay({date,today,profile,scoresOnly}){
     return {row,legacy:legacy.exists?legacy:null}
   },[date,profile?.v2Start])
   const resource=useRemote(load,date)
-  return <Remote resource={resource}>{({row,legacy})=>row.exists?(scoresOnly?<GlassCard><DailyResults row={row}/></GlassCard>:<Day row={row} canEdit={editable(date,today,profile)}/>):legacy?<GlassCard className="m07-day-detail"><h2>{formatDate(date)}</h2>{scoresOnly?<Link to={'/calendar?date='+date}>View entry ↗</Link>:<RecordedDay d={legacy}/>}</GlassCard>:<GlassCard><h2>{formatDate(date)}</h2><p>No record on this date.</p>{editable(date,today,profile)&&<Link to={'/today?date='+date}>Add entry ↗</Link>}</GlassCard>}</Remote>
+  return <Remote resource={resource}>{({row,legacy})=>row.exists?(scoresOnly?<GlassCard className="m07-today-results"><DailyResults row={row}/></GlassCard>:<Day row={row} canEdit={editable(date,today,profile)}/>):legacy?<GlassCard className="m07-day-detail"><h2>{formatDate(date)}</h2>{scoresOnly?<Link to={'/calendar?date='+date}>View entry ↗</Link>:<RecordedDay d={legacy}/>}</GlassCard>:<GlassCard><h2>{formatDate(date)}</h2><p>No record on this date.</p>{editable(date,today,profile)&&<Link to={'/today?date='+date}>Add entry ↗</Link>}</GlassCard>}</Remote>
 }
 function CalendarGrid({date,today,profile,setParams}){
   const from=dateKey(new Date(date.getFullYear(),date.getMonth(),1))

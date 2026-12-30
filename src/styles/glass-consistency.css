@@ -1,0 +1,167 @@
+/* MARK 07 — one ambient canvas and one surface per information group.
+   Loaded last; deliberately leaves semantic status colors and circular graphics intact. */
+:root[data-theme="light"] {
+  --theme-color:var(--m07-canvas-color,#e0d9f4);
+  --surface-glass:#ffffff65;
+  --surface-field:#ffffff80;
+  --surface-edge:#ffffffa8;
+  --surface-rule:#33365b20;
+  --surface-shadow:0 6px 18px #34315d18;
+}
+.glass-app, .glass-app:not(.entry-screen) { background:var(--theme-color); }
+.glass-app:not(.entry-screen) .glass-scene, .glass-app.entry-screen .glass-scene {
+  background:var(--m07-canvas);mask-image:none;
+}
+.glass-app.entry-screen .glass-scene :is(.orb), .glass-app.entry-screen .glass-scene::after { display:none; }
+
+/* Preserve the deliberately white, circular initial. */
+.glass-app:not(.entry-screen) .header-controls .avatar {
+  width:40px;height:40px;flex-shrink:0;padding:0;border:0;border-radius:50%;
+  display:grid;place-items:center;background:#fff;color:#253047;box-shadow:0 4px 12px #0000002e;
+}
+.m07-profile-initial {font:600 18px/1 var(--ui-font,system-ui,sans-serif)}
+.glass-app:not(.entry-screen) .header-panel {
+  background:linear-gradient(145deg,#f2e9f5d9,#ded9f2e8);border:1px solid var(--surface-edge);
+  box-shadow:0 12px 30px #35294f30;backdrop-filter:blur(20px) saturate(125%);padding:8px;
+  width:min(260px,calc(100vw - 32px));color:var(--ink);
+}
+.glass-app .header-panel[hidden] {display:none}
+.glass-app .header-panel h2 {padding:8px 10px 10px;border-bottom:1px solid var(--surface-rule)}
+.glass-app .header-panel a,.glass-app .header-panel .v22-logout {
+  justify-content:flex-start;gap:10px;background:transparent;padding:0 10px;min-height:44px;
+}
+.glass-app .header-panel .v22-logout {color:#a12b42;border-top:1px solid var(--surface-rule);margin-top:4px}
+.glass-app .header-panel :is(a,button):hover {background:#ffffff58}
+.glass-app .header-panel svg {flex:none}
+
+/* Login shares the workspace font, logo and surface; authentication is unchanged. */
+.glass-app.entry-screen {
+  justify-content:center;gap:clamp(14px,3svh,30px);min-height:100dvh;
+}
+.m07-entry-brand {display:flex;align-items:center;gap:10px}
+.entry-screen .m07-entry-art {width:clamp(94px,23svh,184px);max-width:48vw}
+.entry-screen .eclipse-copy h1 {font:var(--font-title);letter-spacing:var(--tracking-title)}
+.entry-screen .e7-action {margin:0;width:min(100%,330px)}
+.entry-screen .e7-action button {
+  width:100%;min-height:48px;gap:10px;padding:16px;
+  color:var(--ink);background:var(--surface-glass);border:1px solid var(--surface-edge);
+  box-shadow:var(--surface-shadow);font:var(--font-button);
+}
+.entry-screen .e7-print {width:56px;background:#ffffff83;color:var(--accent);box-shadow:none}
+.entry-screen #e7-hint {color:var(--sub)}
+@media(max-height:520px) {.entry-screen .m07-entry-art{width:80px}.glass-app.entry-screen{gap:10px}.entry-screen .e7-action button{padding:8px}}
+
+/* Shared controls and secondary surfaces: retain semantic selections. */
+.glass-app:not(.entry-screen) :is(.glass-card,.m07-performance-card,.m07-rank-panel,.m07-reward-hero,.m07-dashboard-stats,.m07-category-card,.v22-profile-link,.v22-setting-link,.m07-library-card) {
+  background:var(--surface-glass);border-color:var(--surface-edge);box-shadow:var(--surface-shadow);
+}
+.glass-app :is(.glass-modal,.header-panel) {background-color:#e9e2f5ee}
+.glass-app :is(.glass-modal) {border:1px solid var(--surface-edge);backdrop-filter:blur(20px)}
+.glass-app :is(.v22-graph-controls,.v21-plot,.v22-config-tabs,.v22-toggle-row,.v21-cursor,.v22-empty-plot,.m07-badge-ladder>div,.m07-mastery-grid>div,.v22-profile-card .m07-score-grid>div,.m07-finance-summary,.m07-reward-note,.m07-inline-affirmation,.day-plot) {
+  background:var(--surface-glass);border-color:var(--surface-edge);box-shadow:none;
+}
+.glass-app .m07-reward-page .m07-earned-item {background:color-mix(in srgb,#e4b755 16%,var(--surface-glass));border-color:var(--surface-edge)}
+.glass-app .m07-library-card {background:color-mix(in srgb,var(--kind-ink,var(--accent)) 5%,var(--surface-glass))}
+.glass-app .m07-task-item[data-priority=P1] {background:color-mix(in srgb,#d24c66 8%,var(--surface-glass))}
+.glass-app .m07-task-item[data-priority=P2] {background:color-mix(in srgb,#c28a33 8%,var(--surface-glass))}
+.glass-app :is(.daily-form,.v22-config-card,.glass-modal,.m07-page) :is(input:not([type=checkbox]):not([type=radio]),textarea,select) {
+  background:var(--surface-field);border-color:var(--surface-edge);color:var(--ink);
+}
+.glass-app select option {background:#eee9f6;color:#182941}
+.glass-app .m07-calendar-grid .dates button:not([aria-pressed=true]),.glass-app .m07-calendar-grid .calendar-controls button {background:var(--surface-field)}
+.glass-app .m07-calendar-grid .calendar-controls {background:var(--surface-glass)}
+.glass-app .v22-config-tabs button[aria-pressed=true],.glass-app .v21-switches button:not([aria-pressed=true]) {background:var(--surface-field)}
+
+/* Remove the outer decorative shell, not the data or semantic sections. */
+.glass-app:not(.entry-screen) :is(.m07-day-form-surface,.m07-v2-day-detail,.m07-today-results) {
+  background:transparent;border:0;box-shadow:none;backdrop-filter:none;padding:0;
+}
+.glass-app .m07-v2-day-detail {display:grid;gap:10px;text-align:left}
+.glass-app .m07-day-detail .m07-history-section {
+  background:color-mix(in srgb,var(--history-accent,var(--accent)) 5%,var(--surface-glass));
+  border:1px solid var(--surface-edge);padding:12px;margin:0;box-shadow:none;
+}
+.glass-app .m07-day-detail .m07-history-section h3 {margin:0 0 5px}
+.glass-app .m07-history-section :is(.m07-history-values,.m07-history-notes) {gap:0}
+.glass-app .m07-history-section :is(.m07-history-value,.m07-history-notes>div) {
+  background:transparent;border:0;border-radius:0;padding:9px 6px;gap:3px;box-shadow:none;
+  border-bottom:1px solid var(--surface-rule);
+}
+.glass-app .m07-history-section .m07-history-value strong {font-size:14px;line-height:1.45}
+.glass-app .m07-history-section .m07-history-value:last-child {border-bottom:0}
+
+/* Compact, single-surface accordion. Keep 44px rating touch targets. */
+.day-v2 .day-edit-fields {display:grid;gap:6px}
+.glass-app .day-v2 .m07-health-section {
+  background:color-mix(in srgb,var(--metric-color) 4%,var(--surface-glass));
+  border:1px solid var(--surface-edge);padding:0;box-shadow:none;overflow:visible;margin:0;
+}
+.glass-app .day-v2 .m07-health-section>summary {
+  padding:9px 10px;min-height:48px;background:transparent;scroll-margin-top:calc(10px + env(safe-area-inset-top));
+}
+.glass-app .day-v2 .m07-health-section[open]>summary {border-bottom:1px solid var(--surface-rule)}
+.glass-app .day-v2 .m07-health-content {padding:6px 10px;gap:6px;background:transparent;border:0;box-shadow:none}
+.glass-app .day-v2 .m07-rating {padding:7px 0;gap:7px;border-color:var(--surface-rule)}
+.glass-app .day-v2 .day-field {padding-block:4px}
+.glass-app .day-v2 .day-tabs button:not([aria-pressed=true]),.glass-app .day-v2 .m07-rating-buttons button:not([aria-pressed=true]),.glass-app .day-v2 .m07-tags .m07-check:not(:has(:checked)) {background:var(--surface-field)}
+.glass-app .day-v2 .m07-rating[data-rating] .m07-rating-buttons button[aria-pressed=true]:not(:disabled) {background:color-mix(in srgb,var(--wash) 72%,transparent)}
+.glass-app .day-v2 .m07-rating-buttons button {min-height:44px}
+.day-v2 .day-help {font-size:12px;margin:2px 0;line-height:1.4}
+.day-v2 .field-impact {gap:4px;margin:2px 0}
+.day-v2 .impact-list span {padding:2px 6px;font-size:11px}
+.day-v2 .impact-toggle {width:32px;height:32px;min-height:32px}
+.glass-app .day-v2 .impact-note,.glass-app .day-v2 .m07-reference tr:nth-child(odd) {background:var(--surface-glass)}
+.glass-app .day-v2 .m07-reference summary {min-width:36px;min-height:36px}
+
+/* Daily scoreboard and charts — no shell around shells. */
+.glass-app .v21-results {gap:10px}
+.glass-app .v21-results .v21-score-grid {gap:8px}
+.glass-app .v21-results .v21-score-grid .m07-score-tile {
+  padding:11px;gap:5px;background:color-mix(in srgb,var(--metric-color) 6%,var(--surface-glass));
+  border:1px solid var(--surface-edge);box-shadow:none;
+}
+.glass-app .v21-results .v21-score-grid .m07-score-label {min-height:30px}
+.glass-app .day-v2 :is(.health-weights,.trait-radar),.glass-app .v21-charts>section {
+  background:var(--surface-glass);border:1px solid var(--surface-edge);box-shadow:none;margin:0;padding:12px;
+}
+.glass-app .v21-charts :is(.weight-options,.trait-buttons) button:not([aria-pressed=true]) {background:var(--surface-field);border-color:var(--surface-edge)}
+.glass-app .v21-charts :is(.weight-options,.trait-buttons) button[aria-pressed=true] {background:color-mix(in srgb,var(--axis) 10%,var(--surface-field))}
+.glass-app .m07-v2-card-link .m07-performance-card .m07-score-ring::before {background:var(--surface-field)}
+
+/* The native viewport chrome is matched by the manifest and theme-color.
+   The dock must be viewport-fixed, not trapped by a filtered ancestor. */
+@media(max-width:840px) {
+  .glass-app:not(.entry-screen) {padding:env(safe-area-inset-top) 0 calc(100px + env(safe-area-inset-bottom))}
+  .glass-app:not(.entry-screen) .app-frame,.glass-app:not(.entry-screen) .app-sidebar {backdrop-filter:none;-webkit-backdrop-filter:none;filter:none;transform:none;contain:none}
+  .glass-app:not(.entry-screen) .primary-nav {
+    position:fixed;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;right:auto;
+    transform:translateX(-50%);width:min(calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)),465px);
+    margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px;z-index:20;
+    background:#e8def4e6;backdrop-filter:blur(18px) saturate(130%);border:1px solid var(--surface-edge);box-shadow:0 10px 30px #45335d29;
+  }
+  .glass-app:not(.entry-screen) .app-frame .primary-nav .nav-item {min-width:0;width:100%;margin:0;min-height:50px;flex-direction:column;justify-content:center;gap:3px;padding:4px 0;font-size:11px}
+  .glass-app:not(.entry-screen) .app-frame .primary-nav svg {display:block;flex:none}
+  .glass-app:not(.entry-screen) .app-main,.glass-app:not(.entry-screen) .app-sidebar {padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+  .glass-app:not(.entry-screen) .header-controls {right:max(12px,env(safe-area-inset-right));z-index:21}
+  .glass-app .m07-history-section .m07-history-values {grid-template-columns:1fr}
+  .glass-app .day-v2 .m07-rating-buttons {gap:4px}
+  .glass-app .v21-charts {gap:8px}
+}
+@media(max-width:360px){.glass-app:not(.entry-screen) .app-frame .primary-nav .nav-item{font-size:10px}}
+
+/* Touch feedback replaces desktop hover-only effects; keep accessibility opt-outs. */
+@media (prefers-reduced-motion:no-preference) and (hover:none) {
+  .glass-app:not([data-motion=reduce]) :is(.nav-item,.m07-performance-card,.m07-category-card,.m07-summary-metric,.m07-health-section>summary,.v22-profile-link,.v22-setting-link):active {transform:scale(.98);transition:transform .15s ease}
+  .glass-app:not([data-motion=reduce]) .nav-item:active svg {animation:neon-nav-icon .4s ease-out both}
+  .glass-app:not([data-motion=reduce]) .m07-health-section>summary:active .m07-section-icon {animation:neon-icon-energize .4s ease-out both}
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active) {
+  .glass-app {--surface-glass:var(--sheet);--surface-field:var(--sheet);--surface-edge:var(--edge)}
+  .glass-app:not(.entry-screen) .glass-scene,.glass-app.entry-screen .glass-scene {background:var(--sheet)}
+  .glass-app:not(.entry-screen) :is(.header-panel,.primary-nav),.glass-app .glass-modal {background:var(--sheet);backdrop-filter:none}
+}
+
+@media(forced-colors:active) {
+  .glass-app:not(.entry-screen) .header-controls .avatar {background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}
+  .glass-app:not(.entry-screen) .header-panel {background:Canvas;border:1px solid CanvasText;box-shadow:none}
+}

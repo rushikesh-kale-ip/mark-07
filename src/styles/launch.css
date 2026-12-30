@@ -1,7 +1,7 @@
 /* One four-dot loader for startup and Salesforce requests. */
 .launch {
  position:fixed;inset:0;z-index:100;display:grid;place-items:center;
- background:#fff;
+ background:var(--m07-canvas, #e0d9f4);
  color:#25334d;
 }
 .launch[aria-hidden="true"] {opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease-out,visibility 0s .25s}

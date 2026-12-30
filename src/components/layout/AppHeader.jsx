@@ -6,7 +6,7 @@ import { personalPages } from '../../config/navigation'
 
 export default function AppHeader({ title, date, displayName, onLogout }) {
   const [expanded, setExpanded] = useState(false)
-  const name = displayName || 'Profile'
+  const name = displayName?.trim() || 'Profile'
   const controls = useRef(null)
   const profile = useRef(null)
 
@@ -39,11 +39,11 @@ export default function AppHeader({ title, date, displayName, onLogout }) {
       <div className="header-controls" ref={controls}>
         <button type="button" className="round-control avatar" ref={profile} aria-label="Profile"
           aria-expanded={expanded} aria-controls="profile-menu"
-          onClick={() => setExpanded(open => !open)}><img className="m07-profile-emblem" src={import.meta.env.BASE_URL + 'mark07-dark-logo.png'} alt=""/></button>
+          onClick={() => setExpanded(open => !open)}><span className="m07-profile-initial" aria-hidden="true">{Array.from(name)[0].toUpperCase()}</span></button>
         <section className="header-panel" id="profile-menu" hidden={!expanded}>
           <h2>{name}</h2>
           {Object.entries(personalPages).map(([to, label]) => (
-            <Link key={to} to={to} onClick={() => setExpanded(false)}>{label}</Link>
+            <Link key={to} to={to} onClick={() => setExpanded(false)}><Icon name={to==='/profile'?'people':'settings'}/><span>{label}</span></Link>
           ))}
           <button className="v22-logout" type="button" onClick={()=>{setExpanded(false);onLogout()}}><Icon name="logout"/>Sign out</button>
         </section>

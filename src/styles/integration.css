@@ -65,7 +65,7 @@
 .m07-reference summary { cursor:pointer; color:var(--accent); list-style:none; padding:6px }
 .m07-reference ol { margin:8px 0; padding-left:22px; line-height:1.5 }
 .m07-rating-buttons { display:flex; gap:5px; flex-wrap:wrap }
-.m07-rating-buttons button { min-width:40px; min-height:44px; padding:4px 8px; border-radius:10px; border:var(--divider); background:var(--hover); font:inherit }
+.m07-rating-buttons button { min-width:40px; min-height:44px; padding:4px 8px; border-radius:6.5px; border:var(--divider); background:var(--hover); font:inherit }
 .m07-rating-buttons button[aria-pressed=true] { background:color-mix(in srgb,currentColor 14%,transparent); border:2px solid currentColor; font-weight:700 }
 .m07-rating-buttons button:disabled { opacity:.3; cursor:not-allowed }
 .m07-contract-note { border-left:3px solid var(--gold); padding-left:12px; font-size:.86rem }
@@ -116,7 +116,7 @@
 .m07-rank-heading>strong { color:var(--accent); text-align:right; font-variant-numeric:tabular-nums }
 .m07-xp-wrap { display:grid; gap:6px }
 .m07-xp-orbit { display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); gap:3px; height:12px; align-items:stretch }
-.m07-xp-orbit span { border-radius:3px; transform:skewX(-8deg); background:linear-gradient(90deg,var(--accent) var(--charge),var(--rule) var(--charge)); box-shadow:inset 0 1px 0 var(--rule) }
+.m07-xp-orbit span { border-radius:1.95px; transform:skewX(-8deg); background:linear-gradient(90deg,var(--accent) var(--charge),var(--rule) var(--charge)); box-shadow:inset 0 1px 0 var(--rule) }
 .m07-xp-wrap>small { text-align:right }
 .m07-reward-link { display:block; justify-self:end; margin-top:4px; color:var(--accent) }
 .m07-reward-page section>div.row { flex-wrap:wrap }
@@ -144,7 +144,7 @@
 .m07-rank-intro h1 { font-size:clamp(21px,2.3vw,32px); line-height:1.2; margin:0; letter-spacing:-.035em; overflow-wrap:anywhere }
 .m07-rank-intro time { color:var(--sub); font-size:12px; font-variant-numeric:tabular-nums; line-height:1.5 }
 .m07-rank-intro .daily-clock { margin-left:8px; padding-left:8px; white-space:nowrap }
-.m07-inline-affirmation { display:flex; gap:8px; justify-content:space-between; align-items:center; padding:6px 10px; border-left:2px solid var(--purple); background:color-mix(in srgb,var(--purple) 6%,transparent); border-radius:6px; color:var(--purple); font-size:13px; line-height:1.5; text-align:left }
+.m07-inline-affirmation { display:flex; gap:8px; justify-content:space-between; align-items:center; padding:6px 10px; border-left:2px solid var(--purple); background:color-mix(in srgb,var(--purple) 6%,transparent); border-radius:3.9px; color:var(--purple); font-size:13px; line-height:1.5; text-align:left }
 .m07-inline-affirmation span { min-width:0; overflow-wrap:anywhere }
 .m07-inline-affirmation button { flex:none; padding:0; width:44px; height:44px; border:0; background:none; color:inherit; cursor:pointer; font:inherit }
 .m07-rank-panel { margin-top:var(--gap-md) }

@@ -88,7 +88,20 @@ function Form({section,date,row,skills,next,onNext,profile,onSaved,onReload,serv
   const [message,setMessage]=useState('')
   const [error,setError]=useState(null)
   const [reloadFrom,setReloadFrom]=useState(null)
-  const [open,setOpen]=useState(section.groups[0][0])
+  const [open,setOpen]=useState('')
+  const openSummary=useRef(null)
+  // Wait until React has committed the controlled accordion before scrolling.
+  useEffect(()=>{
+    if(!open||!openSummary.current)return
+    const frame=requestAnimationFrame(()=>{
+      const summary=openSummary.current
+      if(!summary)return
+      const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches||
+        summary.closest('.glass-app')?.dataset.motion==='reduce'
+      summary.scrollIntoView({block:'start',behavior:reduced?'instant':'smooth'})
+    })
+    return ()=>cancelAnimationFrame(frame)
+  },[open])
   const mounted=useRef(false)
   useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false}},[])
   const revisionMismatch=!!draft&&draft.baseRevision!==row.revision
@@ -146,8 +159,8 @@ function Form({section,date,row,skills,next,onNext,profile,onSaved,onReload,serv
     setDrafts(old=>{const remaining={...old};delete remaining[key];return remaining})
     attempts.current.delete(key);setReloadFrom(null);setError(null);setMessage('')
   }
-  return <form onSubmit={save} onInvalidCapture={e=>{const group=e.target.closest("details");if(group)setOpen(group.querySelector("strong").textContent)}} className="m07-page" style={{'--metric-color':'var(--'+section.tone+')'}}>
-    <GlassCard className="daily-form">
+  return <form onSubmit={save} onInvalidCapture={e=>{const group=e.target.closest(".m07-health-section");if(group)setOpen(group.querySelector("strong").textContent)}} className="m07-page" style={{'--metric-color':'var(--'+section.tone+')'}}>
+    <GlassCard className="daily-form m07-day-form-surface">
       <div className="row"><h2 className="m07-icon-label"><Icon name={section.icon}/>{section.label}</h2><small>{formatDate(date)}{row.finalized?.[section.id]===true?' · Complete':''}</small></div>
       {section.id==='finance'&&<small>Opening balance {money(profile?.openingBalance)} · Goal {money(profile?.savingsGoal)}</small>}
       <small className="day-help">Tap a rating again to clear it. Select ⓘ for the full scale. Faded choices are unavailable. Blue shows intensity. Arrows compare ratings with the midpoint. Tap a hexagon for details.</small>
@@ -156,7 +169,7 @@ function Form({section,date,row,skills,next,onNext,profile,onSaved,onReload,serv
         const shown=fields.filter(f=>visible(f,values))
         const count=shown.filter(f=>answered(values[f.key])&&(!f.limit||values[f.key]?.length)).length
         return <details key={title} className="m07-health-section" open={open===title}>
-        <summary onClick={e=>{e.preventDefault();setOpen(open===title?'':title)}}>
+        <summary ref={open===title?openSummary:null} onClick={e=>{e.preventDefault();setOpen(open===title?'':title)}}>
           <span className="m07-section-icon"><Icon name={icon}/></span><strong>{title}</strong>
           <small className="day-count" aria-label={count+' of '+shown.length+' answered'}>{count}/{shown.length}</small>
           <span className="m07-fold-state">{open===title?'Collapse':'Expand'}<i aria-hidden="true"/></span>

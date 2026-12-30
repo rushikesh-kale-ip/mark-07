@@ -67,13 +67,13 @@
   --header-height: 84px;
   --content-padding: clamp(19px, 2.2vw, 38px);
   --card-padding: 21px;
-  --frame-radius: 32px;
-  --card-radius: 18px;
-  --control-radius: 12px;
-  --field-radius: 10px;
-  --nav-radius: 14px;
-  --dock-radius: 23px;
-  --modal-radius: 25px;
+  --frame-radius: 20.8px;
+  --card-radius: 11.7px;
+  --control-radius: 7.8px;
+  --field-radius: 6.5px;
+  --nav-radius: 9.1px;
+  --dock-radius: 14.95px;
+  --modal-radius: 16.25px;
   --frame-filter: blur(12px) saturate(112%);
   --mobile-filter: blur(10px);
   --dock-filter: blur(10px);
@@ -128,7 +128,7 @@
   :root { --sidebar-width: 168px; --card-padding: 16px; --gap-lg: 12px }
 }
 @media (max-width: 840px) {
-  :root { --page-padding: 0 4.5vw; --card-radius: 19px }
+  :root { --page-padding: 0 4.5vw; --card-radius: 12.35px }
 }
 @media (max-width: 510px) {
   :root { --font-section: 500 17px/1.35 var(--font); --font-reflection: 400 19px/1.4 var(--font) }

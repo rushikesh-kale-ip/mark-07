@@ -15,7 +15,7 @@
 .task-list { margin:7px 0 12px }
 .task-line, .daily-card .task { display:flex; align-items:center; gap:10px }
 .task-line + .task-line { border-top:var(--divider) }
-.daily-card .task { flex:1; min-width:0; text-align:left; font:var(--font-nav); min-height:46px; border-radius:8px }
+.daily-card .task { flex:1; min-width:0; text-align:left; font:var(--font-nav); min-height:46px; border-radius:5.2px }
 .task time { margin-left:auto }
 .task-check {
   display:grid;

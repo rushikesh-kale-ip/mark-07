@@ -28,7 +28,7 @@ const {default:Shell}=await load('layout/AppShell')
 const {Goals}=await load('pages/Personal')
 const shell=render(Shell,'/rewards',{date:today,displayName:'Example',phase:null},[])
 assert.equal((shell.match(/id="page-title"/g)||[]).length,1)
-assert.ok(shell.includes('mark07-dark-logo.png')&&shell.includes('Sign out')&&!shell.includes('Notifications'))
+assert.ok(shell.includes('m07-profile-initial')&&shell.includes('>E</span>')&&shell.includes('Sign out')&&!shell.includes('Notifications'))
 assert.equal((shell.match(/aria-current="page"/g)||[]).length,1)
 assert.ok(render(Goals,'/goals',{},[[{key:'g',Name:'Read daily',Type__c:'Goal'}]]).includes('Read daily'))
 row.activity={actions:[{External_Key__c:'one',Name:'Daily practice',Type__c:'Goal'}],knowledge:[{External_Key__c:'two',Name:'Private note',Type__c:'Sticky Note'}]}
@@ -42,8 +42,11 @@ const graph=render(History,'/progress',{graphs:true},[overview,{items:[row]},[],
 assert.ok(graph.includes('Sleep score')&&graph.includes('Personal development')&&graph.includes('30-day averages')&&!graph.includes('Daily scoreboard'))
 for(const id of ['health','career','mental','wellness','finance','reflection']){
  const form=render(Forms,'/today?section='+id,{},[{row,skills:[]}])
+ assert.ok(!/<details[^>]*class="m07-health-section"[^>]* open/.test(form))
  assert.ok(form.includes('Save this form')&&!form.includes('Daily results')&&!form.includes('Daily traits'))
 }
-assert.ok(render(Rewards,'/rewards',{dashboard:data},[[]]).includes('Lifetime mastery'))
+const rewards=render(Rewards,'/rewards',{dashboard:data},[[]])
+assert.ok(rewards.includes('Lifetime mastery'))
+assert.equal((rewards.match(/<details open/g)||[]).length,0)
 console.log('Rendered dashboard, six forms, selected history, today scores, multi-series progress and rewards successfully.')
 }finally{await server.close()}

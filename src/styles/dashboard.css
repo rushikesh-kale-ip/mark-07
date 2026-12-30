@@ -14,13 +14,13 @@
   height: 5px;
   width: 100%;
   margin-top: var(--gap-sm);
-  border-radius: 30px;
+  border-radius: 19.5px;
   overflow: hidden;
   background: var(--rule);
 }
 .phase-track::-webkit-progress-bar { background: transparent }
-.phase-track::-webkit-progress-value { background: var(--accent); border-radius: 30px }
-.phase-track::-moz-progress-bar { background: var(--accent); border-radius: 30px }
+.phase-track::-webkit-progress-value { background: var(--accent); border-radius: 19.5px }
+.phase-track::-moz-progress-bar { background: var(--accent); border-radius: 19.5px }
 
 .affirmation { position: relative; text-align: left; padding-right: 78px }
 .affirmation blockquote { margin-top: var(--gap-sm); overflow-wrap: anywhere }
@@ -47,7 +47,7 @@
 .symbol {
   width: 33px;
   height: 33px;
-  border-radius: 11px;
+  border-radius: 7.15px;
   background: color-mix(in srgb, var(--metric-color) 13%, transparent);
   color: var(--metric-color);
   justify-content: center;
@@ -87,7 +87,7 @@
   .metrics { gap: var(--gap-row) }
   .glass-app .metric { padding: 13px }
   .metric-name { font-size: 12px; gap: 6px }
-  .symbol { height: 28px; width: 28px; border-radius: 10px }
+  .symbol { height: 28px; width: 28px; border-radius: 6.5px }
   .metric-value { margin-top: 11px }
   .metric small, .metric-caption { font-size: 10.5px }
   .metric-skills small { display: none }
@@ -105,7 +105,7 @@
   .metric small, .metric-caption { font-size: 10px }
 }
 /* V2 overview: distinct score rings and compact practice indicators, using the existing palette. */
-.m07-v2-card-link { display:block; min-width:0; text-decoration:none!important; color:inherit; border-radius:22px }
+.m07-v2-card-link { display:block; min-width:0; text-decoration:none!important; color:inherit; border-radius:14.3px }
 .m07-v2-metric { position:relative; min-width:0; height:100%; display:flex; flex-direction:column; gap:15px; padding:19px; overflow:hidden }
 .m07-v2-metric .metric-name { display:flex; align-items:center; gap:9px; min-width:0; font-weight:650 }
 .m07-v2-metric .metric-name .symbol { color:var(--metric-color); background:color-mix(in srgb,var(--metric-color) 12%,white) }
@@ -118,7 +118,7 @@
 .m07-v2-compact { gap:10px; padding:15px; min-height:130px }
 .m07-v2-trait-value strong { color:var(--metric-color); font-size:clamp(22px,2vw,30px); font-variant-numeric:tabular-nums }
 .m07-v2-compact small { padding-right:17px; font-size:12px; color:var(--sub) }
-.m07-dashboard-stats a.m07-summary-metric { text-decoration:none; color:inherit; border-radius:14px; padding:16px; transition:background .2s,transform .2s }
+.m07-dashboard-stats a.m07-summary-metric { text-decoration:none; color:inherit; border-radius:9.1px; padding:16px; transition:background .2s,transform .2s }
 .m07-dashboard-stats a.m07-summary-metric strong { color:var(--metric-color) }
 @media(prefers-reduced-motion:no-preference){
   .glass-app:not([data-motion=reduce]) .m07-v2-card-link .m07-v2-metric { transition:transform .23s,box-shadow .23s,border-color .23s }

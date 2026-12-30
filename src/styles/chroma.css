@@ -16,19 +16,19 @@
 .astro-helmet { position:relative; width:65%; height:65%; background:linear-gradient(145deg,#fff,#a2c8ea); border-radius:48% 48% 39% 39%; box-shadow:0 0 10px #77ceff60; }
 .astro-helmet i { position:absolute; inset:19% 9% 25%; border-radius:48% 48% 40% 40%; background:linear-gradient(155deg,#7ce9fc 0%,#247aa4 28%,#102b56 53%,#29477a 85%); border:1px solid #5d8cae; }
 .astro-helmet i::after { content:''; position:absolute; top:16%; left:16%; width:40%; height:13%; background:#d8faff; border-radius:100%; transform:rotate(-16deg); }
-.astro-helmet::after { content:''; position:absolute; width:52%; height:10%; bottom:-5%; left:24%; border-radius:5px; background:#83b3d8; }
-.glass-app .m07-four-actions .daily-action,.glass-app .m07-four-actions .daily-action:first-child { --action-color:var(--blue-fill); --action-end:var(--blue-ink); color:white; background:linear-gradient(125deg,var(--action-color),var(--action-end)); border:1px solid transparent; box-shadow:0 5px 12px color-mix(in srgb,var(--action-color) 19%,transparent); border-radius:15px; }
+.astro-helmet::after { content:''; position:absolute; width:52%; height:10%; bottom:-5%; left:24%; border-radius:3.25px; background:#83b3d8; }
+.glass-app .m07-four-actions .daily-action,.glass-app .m07-four-actions .daily-action:first-child { --action-color:var(--blue-fill); --action-end:var(--blue-ink); color:white; background:linear-gradient(125deg,var(--action-color),var(--action-end)); border:1px solid transparent; box-shadow:0 5px 12px color-mix(in srgb,var(--action-color) 19%,transparent); border-radius:9.75px; }
 .glass-app .m07-four-actions .daily-action:nth-child(1) { --action-color:var(--emerald-fill); --action-end:var(--emerald-ink); }
 .glass-app .m07-four-actions .daily-action:nth-child(2) { --action-color:var(--violet-fill); --action-end:var(--violet-ink); }
 .glass-app .m07-four-actions .daily-action:nth-child(3) { --action-color:var(--amber-fill); --action-end:var(--amber-ink); }
 .glass-app .m07-four-actions .daily-action svg,.glass-app .m07-four-actions .daily-action:first-child svg { color:inherit; }
 .glass-app .m07-dashboard-stats .m07-score-grid { gap:8px; }
-.glass-app .m07-dashboard-stats .m07-summary-metric { padding:14px; min-width:0; border:0; border-radius:16px; background:color-mix(in srgb,var(--metric-color) 5%,#fff); }
+.glass-app .m07-dashboard-stats .m07-summary-metric { padding:14px; min-width:0; border:0; border-radius:10.4px; background:color-mix(in srgb,var(--metric-color) 5%,#fff); }
 .glass-app .m07-summary-metric strong[data-performance=none] { color:var(--metric-color); }
 .glass-app .m07-summary-metric .m07-icon-label { gap:8px; }
 .glass-app .m07-summary-metric .m07-icon-label svg { color:var(--metric-color); }
 .glass-app .m07-lifetime-path { display:grid; grid-template-columns:repeat(auto-fit,minmax(48px,1fr)); gap:4px; align-items:start; margin-top:5px; }
-.m07-lifetime-path>div { display:grid; gap:3px; justify-items:center; text-align:center; min-width:0; border-radius:10px; padding:4px 2px; }
+.m07-lifetime-path>div { display:grid; gap:3px; justify-items:center; text-align:center; min-width:0; border-radius:6.5px; padding:4px 2px; }
 .m07-lifetime-path>div[data-state=current] { background:var(--blue-tint); box-shadow:inset 0 0 0 1px #b2cff6; }
 .m07-lifetime-path>div[data-state=current] small { color:var(--blue-ink); font-weight:700; }
 .m07-lifetime-path>div[data-state=future] .m07-trophy { opacity:.58; }
@@ -38,7 +38,7 @@
 .m07-reward-ladder { min-width:0; }
 .m07-reward-ladder h3 { font-size:14px; margin:0; }
 .glass-app .m07-reward-ladder .m07-badge-ladder { gap:4px; margin-top:8px; }
-.glass-app .m07-reward-ladder .m07-badge-ladder>div { background:color-mix(in srgb,var(--blue-tint) 40%,white); padding:8px 2px; border-radius:12px; }
+.glass-app .m07-reward-ladder .m07-badge-ladder>div { background:color-mix(in srgb,var(--blue-tint) 40%,white); padding:8px 2px; border-radius:7.8px; }
 .m07-reward-ladder .m07-badge-ladder .m07-trophy { width:36px; height:40px; }
 .m07-reward-ladder .m07-badge-ladder strong,.m07-reward-ladder .m07-badge-ladder small { font-size:11px; overflow-wrap:anywhere; }
 .glass-app .m07-library-card { --kind-ink:var(--blue-ink); --kind-tint:var(--blue-tint); background:linear-gradient(145deg,var(--kind-tint),#fff 75%); border:1px solid color-mix(in srgb,var(--kind-ink) 12%,white); }
@@ -47,7 +47,7 @@
 .glass-app .m07-library-card[data-kind=Learning] { --kind-ink:var(--emerald-ink); --kind-tint:var(--emerald-tint); }
 .glass-app .m07-library-card[data-kind=Personality] { --kind-ink:var(--coral-ink); --kind-tint:var(--coral-tint); }
 .glass-app .m07-library-card .eyebrow,.glass-app .m07-library-card .eyebrow svg { color:var(--kind-ink); }
-.glass-app .m07-library-card .reading-actions button[data-action] { display:inline-flex; gap:5px; align-items:center; border:0; border-radius:10px; }
+.glass-app .m07-library-card .reading-actions button[data-action] { display:inline-flex; gap:5px; align-items:center; border:0; border-radius:6.5px; }
 .glass-app .m07-library-card .reading-actions button[data-action=edit] { color:var(--blue-ink); background:var(--blue-tint); }
 .glass-app .m07-library-card .reading-actions button[data-action=archive] { color:var(--amber-ink); background:var(--amber-tint); }
 .glass-app .m07-library-card .reading-actions button[data-action=delete] { color:var(--coral-ink); background:var(--coral-tint); }
@@ -56,50 +56,50 @@
 .glass-app .m07-chart { padding:14px 0 0; }
 .m07-trend-title { margin:6px 0 12px; }
 .m07-trend-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
-.m07-trend-stats>div { display:grid; gap:4px; border-radius:12px; padding:12px; background:color-mix(in srgb,var(--metric-color) 7%,white); }
+.m07-trend-stats>div { display:grid; gap:4px; border-radius:7.8px; padding:12px; background:color-mix(in srgb,var(--metric-color) 7%,white); }
 .m07-trend-stats strong { color:var(--metric-color); font-size:clamp(15px,2vw,23px); font-variant-numeric:tabular-nums; }
 .m07-trend-readout { display:flex; gap:8px; justify-content:space-between; margin-top:14px; font-size:13px; color:var(--sub); }
 .m07-trend-readout strong { color:var(--metric-color); }
 .m07-trend-frame { display:grid; grid-template-columns:32px minmax(0,1fr); gap:8px; align-items:stretch; }
 .m07-trend-axis { display:flex; flex-direction:column; justify-content:space-between; padding-block:16px; text-align:right; }
-.glass-app .m07-chart .m07-trend-plot { height:clamp(146px,19vw,200px); min-height:0; max-height:200px; margin:0; width:100%; border-radius:10px; background:linear-gradient(to bottom,transparent 10%,#e1e7ef 10.4%,transparent 10.8%,transparent 50%,#e1e7ef 50.4%,transparent 50.8%,transparent 90%,#e1e7ef 90.4%,transparent 90.8%); }
+.glass-app .m07-chart .m07-trend-plot { height:clamp(146px,19vw,200px); min-height:0; max-height:200px; margin:0; width:100%; border-radius:6.5px; background:linear-gradient(to bottom,transparent 10%,#e1e7ef 10.4%,transparent 10.8%,transparent 50%,#e1e7ef 50.4%,transparent 50.8%,transparent 90%,#e1e7ef 90.4%,transparent 90.8%); }
 .m07-trend-plot circle[tabindex]:focus-visible { outline:none; stroke:var(--metric-color); stroke-width:2; }
 .m07-trend-dates { margin-top:4px; padding-left:40px; }
 .m07-trend-period { display:block; margin-top:9px; color:var(--sub); }
 .glass-app .m07-calendar-single { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
-.glass-app .m07-calendar-grid .calendar-controls { background:var(--blue-tint); padding:14px; border-radius:15px; flex-wrap:wrap; gap:8px; }
+.glass-app .m07-calendar-grid .calendar-controls { background:var(--blue-tint); padding:14px; border-radius:9.75px; flex-wrap:wrap; gap:8px; }
 .glass-app .m07-calendar-grid .calendar-controls h2 { color:var(--blue-ink); }
 .glass-app .m07-calendar-grid .calendar-controls button { color:var(--blue-ink); background:#fff; border:1px solid #cedff8; }
 .glass-app .m07-calendar-grid .dates { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; margin-top:14px; }
 .glass-app .m07-calendar-grid .dates.m07-calendar-day { grid-template-columns:1fr; }
-.glass-app .m07-calendar-grid .dates button { width:100%; min-width:0; min-height:76px; border-radius:14px; border:1px solid transparent; display:flex; flex-direction:column; gap:4px; justify-content:center; align-items:center; font-weight:650; background:#f4f7fb; color:var(--ink); }
+.glass-app .m07-calendar-grid .dates button { width:100%; min-width:0; min-height:76px; border-radius:9.1px; border:1px solid transparent; display:flex; flex-direction:column; gap:4px; justify-content:center; align-items:center; font-weight:650; background:#f4f7fb; color:var(--ink); }
 .glass-app .m07-calendar-grid .dates button[data-date-status=recorded] { background:var(--emerald-tint); color:var(--emerald-ink); }
 .glass-app .m07-calendar-grid .dates button[data-date-status=future] { background:var(--violet-tint); color:var(--violet-ink); }
 .glass-app .m07-calendar-grid .dates button[aria-current=date] { border:2px solid var(--blue-fill); box-shadow:0 4px 10px #2265c51a; }
 .m07-date-caption { color:inherit; font-size:10px; font-weight:500; }
 .m07-calendar-grid .future { display:inline-block; width:8px; height:8px; background:var(--violet-fill); border-radius:50%; }
-.glass-app .m07-back-calendar { justify-self:start; color:var(--blue-ink); border:0; border-radius:12px; background:var(--blue-tint); padding:10px 14px; font-weight:650; }
+.glass-app .m07-back-calendar { justify-self:start; color:var(--blue-ink); border:0; border-radius:7.8px; background:var(--blue-tint); padding:10px 14px; font-weight:650; }
 .glass-app .m07-day-detail .m07-history-section .m07-score-grid,.glass-app .m07-daily-scoreboard .m07-score-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr)); gap:10px; }
 .m07-scoreboard-heading { display:grid; gap:4px; }
 .m07-scoreboard-heading h2 { margin:0; }
 .m07-task-date-filter { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin:14px 0 9px; }
-.glass-app .m07-task-date-filter button { background:var(--blue-tint); color:var(--blue-ink); border:0; border-radius:22px; padding:9px 15px; }
+.glass-app .m07-task-date-filter button { background:var(--blue-tint); color:var(--blue-ink); border:0; border-radius:14.3px; padding:9px 15px; }
 .glass-app .m07-task-date-filter button[aria-pressed=true] { background:var(--blue-fill); color:white; }
 .glass-app .m07-task-filter button[data-priority=P1] { color:var(--coral-ink); background:var(--coral-tint); }
 .glass-app .m07-task-filter button[data-priority=P2] { color:var(--amber-ink); background:var(--amber-tint); }
 .glass-app .m07-task-filter button[data-priority=P1][aria-pressed=true] { color:white; background:var(--coral-fill); }
 .glass-app .m07-task-filter button[data-priority=P2][aria-pressed=true] { color:white; background:var(--amber-fill); }
 .glass-app .m07-task-filter button[data-priority=All][aria-pressed=true] { color:white; background:var(--blue-fill); }
-.glass-app .m07-task-item { background:var(--blue-tint); border:0; border-radius:14px; margin-top:8px; padding:14px; }
+.glass-app .m07-task-item { background:var(--blue-tint); border:0; border-radius:9.1px; margin-top:8px; padding:14px; }
 .glass-app .m07-task-item[data-priority=P1] { background:linear-gradient(120deg,var(--coral-tint),white); }
 .glass-app .m07-task-item[data-priority=P2] { background:linear-gradient(120deg,var(--amber-tint),white); }
 .glass-app .m07-task-complete { display:flex; align-items:center; gap:10px; cursor:pointer; overflow-wrap:anywhere; }
 .glass-app .m07-task-complete input[type=checkbox] { width:23px; height:23px; min-width:23px; accent-color:var(--emerald-fill); cursor:pointer; }
-.glass-app .m07-history-task { background:var(--blue-tint); border:0; border-radius:12px; padding:12px; margin-top:8px; gap:10px; }
+.glass-app .m07-history-task { background:var(--blue-tint); border:0; border-radius:7.8px; padding:12px; margin-top:8px; gap:10px; }
 .glass-app .m07-history-task small { color:var(--blue-ink); }
 .glass-app .m07-history-task[data-done=true] { background:var(--emerald-tint); }
 .glass-app .m07-history-task[data-done=true] small { color:var(--emerald-ink); }
-.glass-app .m07-health-section { background:transparent; border-radius:16px; border:1px solid color-mix(in srgb,var(--metric-color) 12%,white); overflow:hidden; }
+.glass-app .m07-health-section { background:transparent; border-radius:10.4px; border:1px solid color-mix(in srgb,var(--metric-color) 12%,white); overflow:hidden; }
 .glass-app .m07-health-section>summary { background:color-mix(in srgb,var(--metric-color) 8%,white); gap:10px; padding:14px; min-height:58px; }
 .glass-app .m07-health-section>summary::after { display:none; }
 .m07-health-section .m07-section-icon { display:flex; color:var(--metric-color); flex:none; }
@@ -125,7 +125,7 @@
   .m07-lifetime-path { grid-template-columns:repeat(auto-fit,minmax(37px,1fr)); }
   .m07-lifetime-path>div small { font-size:10px; }
   .glass-app .m07-calendar-grid .dates { gap:4px; }
-  .glass-app .m07-calendar-grid .dates button { min-height:48px; border-radius:10px; padding:4px; }
+  .glass-app .m07-calendar-grid .dates button { min-height:48px; border-radius:6.5px; padding:4px; }
   .m07-date-caption { display:none; }
   .m07-trend-stats>div { padding:8px; }
   .m07-trend-stats small { font-size:11px; }

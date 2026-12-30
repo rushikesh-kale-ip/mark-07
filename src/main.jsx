@@ -34,6 +34,7 @@ import './styles/pearl.css'
 import './styles/chroma.css'
 import './styles/v21.css'
 import './styles/v22.css'
+import './styles/glass-consistency.css'
 import { HashRouter, Routes, Route, Navigate } from "react-router"
 import { login, handleCallback, logout } from "./services/authService"
 

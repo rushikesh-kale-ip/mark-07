@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { Wordmark } from './components/layout/Brand'
 import BackgroundScene from './components/layout/BackgroundScene'
 
 function Fingerprint() {
@@ -25,16 +26,16 @@ export default function EclipseLogin({ onLogin, error, loading }) {
   return (
     <main className="glass-app entry-screen">
       <BackgroundScene />
-      <header className="eclipse-name">MARK <span>07</span></header>
-      <div className="eclipse-art" aria-hidden="true" />
+      <header className="wordmark m07-entry-brand"><Wordmark /></header>
+      <div className="eclipse-art m07-entry-art" aria-hidden="true" />
       <div className="eclipse-copy">
-        <h1>Welcome<br /><em>to MARK-07</em></h1>
+        <h1>Welcome to MARK 07</h1>
 
       </div>
       <div className="e7-action">
         <button type="button" onClick={connect} disabled={loading || pending} aria-describedby="e7-hint">
           <Fingerprint />
-          {loading ? 'Checking session…' : pending ? 'Connecting…' : 'Verify your identity'}
+          {loading ? 'Checking session…' : pending ? 'Connecting…' : 'Sign in with Salesforce'}
         </button>
         <small id="e7-hint">Continue securely with Salesforce</small>
         {error && <p role="alert">{error}</p>}

@@ -108,3 +108,7 @@
 .eclipse-side .eclipse-copy p {
   font-size: clamp(14px, 1.9svh, 18px);
 }
+:root {
+ --m07-canvas-color:#e0d9f4;
+ --m07-canvas:radial-gradient(ellipse at 93% 4%,#9967e1c9 0%,transparent 36%),radial-gradient(ellipse at 1% 48%,#f486c6bc 0%,transparent 39%),radial-gradient(ellipse at 94% 57%,#48d9c2b8 0%,transparent 30%),radial-gradient(ellipse at 83% 96%,#ffd17dc9 0%,transparent 36%),radial-gradient(ellipse at 45% 4%,#a8bbff95 0%,transparent 48%),linear-gradient(140deg,#e8def6,#d8d1f1 58%,#f8dcd1);
+}

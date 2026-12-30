@@ -7,7 +7,7 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url))
 const html = read('index.html').toString()
 test('light mode is fixed before React loads, including a device with an old dark preference', () => {
   assert.match(html, /<html lang="en" data-theme="light">/)
-  assert.match(html, /name="theme-color" content="#ffffff"/)
+  assert.match(html, /name="theme-color" content="#e0d9f4"/)
   assert.doesNotMatch(html, /mark07-theme|data-theme="dark"/)
   for(const path of ['src/EclipseLogin.jsx','src/components/layout/AppHeader.jsx','src/components/pages/Personal.jsx','src/main.jsx'])
     assert.doesNotMatch(read(path).toString(), /ThemeToggle|ThemeProvider|useTheme/)
@@ -16,9 +16,9 @@ test('light mode is fixed before React loads, including a device with an old dar
 test('PWA opening colors match the default page and the side panel stays script-free', () => {
   const manifest = JSON.parse(read('public/manifest.webmanifest'))
   const side = read('public/eclipse.html').toString()
-  assert.equal(manifest.background_color, '#ffffff')
-  assert.equal(manifest.theme_color, '#ffffff')
-  assert.deepEqual(manifest.icons.map(icon => icon.src), ['mark07-app-v24-192.png', 'mark07-app-v24-512.png'])
+  assert.equal(manifest.background_color, '#e0d9f4')
+  assert.equal(manifest.theme_color, '#e0d9f4')
+  assert.deepEqual(manifest.icons.map(icon => icon.src), ['mark07-logo-192.png', 'mark07-logo.png'])
   assert.doesNotMatch(side, /<script\b/i)
   for (const page of [html, side]) {
     assert.match(page, /href="\.?\/eclipse\.css"/)
@@ -50,6 +50,6 @@ test('the local font and license are the approved Roboto assets', () => {
 
 test('startup loader has a light surface consistent with the PWA manifest', () => {
   const css = read('src/styles/launch.css').toString()
-  assert.match(css, /\.launch\s*\{[^}]*background:#fff;/)
+  assert.match(css, /\.launch\s*\{[^}]*background:var\(--m07-canvas, #e0d9f4\);/)
   assert.match(css, /@keyframes m07-dot-wave/)
 })

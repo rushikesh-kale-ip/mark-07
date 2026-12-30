@@ -2,7 +2,7 @@
 .insights > small { grid-column:1/-1 }
 .insights a { color:var(--accent); font:var(--font-link); text-decoration:none }
 .insights :is(select, input:not([type=checkbox])), .calendar button {
-  padding:7px 10px; border-radius:10px; border:var(--divider); background:var(--hover);
+  padding:7px 10px; border-radius:6.5px; border:var(--divider); background:var(--hover);
   font:var(--font-small); min-width:0; max-width:100%;
 }
 .insights option { background:var(--sheet); color:var(--ink) }
@@ -18,7 +18,7 @@
 .point::after { content:""; display:block; width:7px; height:7px; background:var(--accent); border:2px solid var(--sheet); border-radius:50%; margin:auto }
 .point:is(:hover,:focus)::before {
   position:absolute; bottom:100%; left:50%; transform:translateX(-50%); z-index:1; content:attr(aria-label);
-  white-space:nowrap; padding:5px 9px; border-radius:8px; font:var(--font-small); background:var(--ink); color:var(--sheet);
+  white-space:nowrap; padding:5px 9px; border-radius:5.2px; font:var(--font-small); background:var(--ink); color:var(--sheet);
 }
 .point:nth-of-type(-n+3)::before { transform:translateX(-25%) }
 .point:nth-last-of-type(-n+3)::before { transform:translateX(-80%) }
@@ -29,7 +29,7 @@
 .development progress::-webkit-progress-value { background:var(--metric-color) }
 .development progress::-moz-progress-bar { background:var(--metric-color) }
 .insights h3 { margin:20px 0 10px }
-.badges span { display:inline-flex; align-items:center; gap:7px; margin:4px; padding:10px; border:var(--edge-border); border-radius:13px; background:var(--panel); font:var(--font-nav) }
+.badges span { display:inline-flex; align-items:center; gap:7px; margin:4px; padding:10px; border:var(--edge-border); border-radius:8.45px; background:var(--panel); font:var(--font-nav) }
 .badges svg { color:var(--gold) }
 .badges:last-child svg { color:var(--sub) }
 .dates { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; margin:20px 0; gap:4px }
@@ -47,8 +47,8 @@
 .daily-detail { border-bottom:var(--divider); padding:8px 0; overflow-wrap:anywhere; font:var(--font-nav) }
 .calendar .glass-card { min-width:0 }
 .calendar .calendar-controls button { min-height:38px; min-width:36px }
-.calendar .dates .partial, .legend .partial { border-radius:1px; transform:rotate(45deg) }
-.calendar .dates .rest, .legend .rest { height:4px; border-radius:2px; margin-block:5px 1px }
+.calendar .dates .partial, .legend .partial { border-radius:0.65px; transform:rotate(45deg) }
+.calendar .dates .rest, .legend .rest { height:4px; border-radius:1.3px; margin-block:5px 1px }
 .calendar .dates .missed, .legend .missed { border-radius:0 }
 .calendar .dates .missing, .legend .missing { background:none; border:1px solid var(--sub) }
 @media (pointer: coarse) {
