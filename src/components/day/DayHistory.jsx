@@ -1,4 +1,5 @@
 import React,{useCallback} from 'react'
+import {formatTime} from '../common/timeDisplay.js'
 import {Link,useSearchParams} from 'react-router'
 import {dateKey,localDay,monthDates,shift} from '../dashboard/dates'
 import GlassCard from '../common/GlassCard'
@@ -23,6 +24,7 @@ const currency=n=>n==null?'—':n.toLocaleString('en-IN',{style:'currency',curre
 function display(field,value,row){
   if(Array.isArray(value))return value.map(optionText).join(', ')||'None selected'
   if(field.type==='skill')return row.series?.skillLabel||value
+  if(field.type==='time')return formatTime(value)
   if(field.type==='money')return currency(value)
   if(field.type==='rating')return ratingText(field,value)
   return field.type==='select'?optionText(value):String(value)

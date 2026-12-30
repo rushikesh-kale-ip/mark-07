@@ -12,7 +12,7 @@ import {Knowledge} from '../live/Catalog'
 
 export const preferenceKey='mark07:preferences'
 export function readPreferences(){
-  const defaults={reduce:false,clock24:false}
+  const defaults={reduce:false}
   try {
     const saved=JSON.parse(localStorage.getItem(preferenceKey)||'{}')
     return Object.fromEntries(Object.entries(defaults).map(([key,value])=>[key,typeof saved?.[key]==='boolean'?saved[key]:value]))
@@ -22,7 +22,7 @@ export function Preferences({options,setOptions,theme,onThemeChange}){
   const toggle=name=>setOptions(prev=>({...prev,[name]:!prev[name]}))
   return <GlassCard className="v22-config-card">
     <h2 className="m07-icon-label"><Icon name="sun"/>Appearance &amp; accessibility</h2>
-    {[[ 'reduce','Reduce motion'],['clock24','24-hour clock']].map(([key,label])=><label key={key} className="v22-toggle-row"><span>{label}</span><input type="checkbox" checked={options[key]} onChange={()=>toggle(key)}/></label>)}
+    <label className="v22-toggle-row"><span>Reduce motion</span><input type="checkbox" checked={options.reduce} onChange={()=>toggle('reduce')}/></label>
     <label className="v22-toggle-row"><span>Dark theme</span><input type="checkbox" checked={theme==='dark'} onChange={e=>onThemeChange(e.target.checked?'dark':'light')}/></label><small>Saved on this device.</small>
   </GlassCard>
 }

@@ -281,3 +281,58 @@
  .glass-app:not([data-motion=reduce]) .skill-tile button {transition:transform .16s ease,border-color .16s ease}
  .glass-app:not([data-motion=reduce]) .skill-tile button:enabled:active {transform:scale(.96)}
 }
+
+/* Final interface polish. Editable text retains normal selection. */
+.glass-app {-webkit-user-select:none;user-select:none}
+.glass-app :is(input,textarea,[contenteditable]:not([contenteditable=false])) {-webkit-user-select:text;user-select:text}
+.glass-app .m07-time-picker {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.glass-app .m07-time-picker select {width:100%;min-width:0;text-align:center}
+.glass-app .v22-y-labels {white-space:nowrap;min-width:max-content}
+
+/* Phase cards use the current theme surfaces and semantic status colours. */
+.glass-app .m07-phase-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:stretch}
+.glass-app .m07-phase-card {
+  --phase-ink:var(--blue-ink);--phase-tint:var(--blue-tint);
+  display:flex;flex-direction:column;gap:12px;text-align:left;min-width:0;
+  padding:clamp(14px,2vw,22px);border-top:3px solid var(--phase-ink);
+  background:color-mix(in srgb,var(--phase-tint) 23%,var(--surface-glass));overflow-wrap:anywhere
+}
+.glass-app .m07-phase-card[data-phase-status=Active]{--phase-ink:var(--emerald-ink);--phase-tint:var(--emerald-tint)}
+.glass-app .m07-phase-card[data-phase-status=Completed]{--phase-ink:var(--violet-ink);--phase-tint:var(--violet-tint)}
+.phase-card-heading {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:10px}
+.phase-card-heading h2 {margin:0;font-size:clamp(17px,2vw,21px);line-height:1.3}
+.phase-card-heading small {display:block;margin-top:5px;color:var(--sub)}
+.phase-card-icon {display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--phase-tint);color:var(--phase-ink)}
+.phase-card-status {align-self:start;font-size:11px;font-weight:700;padding:5px 8px;border-radius:8px;background:var(--phase-tint);color:var(--phase-ink)}
+.phase-card-period {display:flex;align-items:center;gap:8px;color:var(--sub);font-size:13px;padding:8px 0;border-block:1px solid var(--surface-rule)}
+.phase-card-period svg {flex:none;color:var(--phase-ink)}
+.glass-app .phase-card-copy {white-space:pre-wrap;overflow-wrap:anywhere;margin:0;line-height:1.55}
+.phase-card-learning {padding:12px;border-radius:9px;background:var(--surface-field)}
+.phase-card-learning h3 {font-size:14px;margin:0 0 7px;color:var(--phase-ink)}
+.glass-app .m07-phase-card .reading-actions {margin-top:auto;justify-content:flex-end}
+.glass-app .m07-phase-card .reading-actions button {display:inline-flex;gap:6px;align-items:center;color:var(--ink);background:var(--surface-field);border:1px solid var(--surface-edge);box-shadow:none}
+
+/* Welcome page: header and date stay at the top, identity control below the message. */
+.glass-app.entry-screen {padding:calc(112px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left));gap:clamp(13px,2.6svh,24px)}
+.m07-entry-top {position:absolute;inset:0 0 auto;z-index:2}
+.glass-app .m07-entry-top .m07-welcome-clock {position:relative;inset:auto;justify-content:space-between}
+.m07-entry-date {display:block;text-align:right;padding:9px max(17px,env(safe-area-inset-right)) 0 12px;white-space:nowrap;font-size:clamp(11px,2.8vw,13px);font-weight:650;color:var(--ink)}
+.glass-app.entry-screen .m07-entry-art {width:clamp(112px,26svh,238px);max-width:65vw}
+.glass-app.entry-screen .e7-print {width:clamp(65px,12svh,91px);background:transparent;box-shadow:none;border:0}
+:root[data-theme=dark] .glass-app.entry-screen .e7-print {background:transparent;box-shadow:none;border:0}
+.glass-app.entry-screen .e7-action {margin-top:clamp(4px,2.8svh,28px)}
+.glass-app.entry-screen .e7-action button {gap:9px}
+@media(max-width:600px){
+ .glass-app.entry-screen {justify-content:space-evenly;min-height:100dvh}
+ .glass-app.entry-screen .e7-action {margin-top:clamp(6px,4svh,40px)}
+}
+@media(max-height:620px){
+ .glass-app.entry-screen {gap:10px}
+ .glass-app.entry-screen .m07-entry-art {width:clamp(88px,22svh,128px)}
+ .glass-app.entry-screen .e7-print {width:60px}
+ .glass-app.entry-screen .e7-action {margin-top:4px}
+}
+@media(max-width:380px){
+ .m07-phase-card .phase-card-heading {grid-template-columns:auto minmax(0,1fr)}
+ .m07-phase-card .phase-card-status {grid-column:2;justify-self:start}
+}

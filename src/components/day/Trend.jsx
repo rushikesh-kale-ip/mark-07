@@ -1,4 +1,5 @@
 import React,{useState,useRef,useEffect} from 'react'
+import {formatTime,formatChartHour} from '../common/timeDisplay.js'
 import {formatDate,number} from '../live/Common'
 import {recordedDomain,position,dayMs} from './plotDomain'
 
@@ -17,7 +18,7 @@ const value=(row,path)=>{
 function show(row,path){
   const raw=value(row,path),u=unit(path)
   if(!Number.isFinite(raw))return raw==='NA'?'N/A':'—'
-  if(u==='Time')return row.inputs?.health?.[path.split('.')[1]]??'—'
+  if(u==='Time'){const time=row.inputs?.health?.[path.split('.')[1]];return time?formatTime(time):formatChartHour(raw)}
   if(u==='₹')return '₹'+raw.toLocaleString('en-IN')
   return number(raw,{'Rating':' / 5','Points':' pts','XP':' XP','%':'%'}[u])
 }
@@ -44,7 +45,7 @@ function Plot({rows,domain,defs,selected,onSelect,type}){
     const px=e.clientX-rect.left
     onSelect(domain.rows.reduce((a,b)=>Math.abs(x(a)-px)<Math.abs(x(b)-px)?a:b).date)
   }
-  const tick=n=>type==='Time'?String(Math.floor(n)%24).padStart(2,'0')+':'+String(Math.floor(n*60+.001)%60).padStart(2,'0'):type==='₹'?'₹'+n.toLocaleString('en-IN',{notation:'compact'}):number(n,type==='%'?'%':'')
+  const tick=n=>type==='Time'?formatChartHour(n):type==='₹'?'₹'+n.toLocaleString('en-IN',{notation:'compact'}):number(n,type==='%'?'%':'')
   const tickRows=domain.rows.filter((r,i)=>i===0||i===domain.rows.length-1||(width>450&&i===Math.floor(domain.rows.length/2)&&x(r)-x(domain.rows[0])>75&&x(domain.rows.at(-1))-x(r)>75))
   return <div className="v21-plot">
     <div className="v22-plot-title"><strong>{type==='%'?'Score (%)':type==='₹'?'Amount (₹)':type==='Time'?'Time of day':type}</strong><small>{formatDate(selected.date)}</small></div>

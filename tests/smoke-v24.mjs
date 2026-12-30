@@ -19,6 +19,8 @@ const {default:Login}=await server.ssrLoadModule('/src/EclipseLogin.jsx')
 const entry=renderToStaticMarkup(h(Login,{loading:false,theme:'light',onThemeChange:()=>{},onLogin:()=>{}}))
 assert.match(entry,/Verify your identity/)
 assert.match(entry,/Welcome to MARK 07/)
+assert.match(entry,/m07-entry-date[^>]*>[^<]*[AP]M/)
+assert.ok(entry.indexOf('One day')<entry.indexOf('Verify your identity'))
 const row={date:today,exists:true,revision:1,inputs:{health:{sleepQuality:5,bedtime:'23:00',wakeTime:'07:00'},reflection:{thoughts:'sample journal'}},scores:{health:46.5,sleep:80,life:65,xp:45,focus:70,discipline:0,stamina:70,endurance:60,recovery:75},series:{bedtime:23,wakeTime:7},healthMix:{sleep:2400},completedTasks:[{name:'Mock task',key:'1'}]}
 const overview={periodDays:30,averages:row.scores,latest:row,rolling:{consistency:50},sampleCounts:{health:1},badges:{health:'Silver'},healthMix:row.healthMix}
 const data={date:today,profile:{},v2:overview,progression:{rank:'Bronze I',level:1,xp:90,nextXP:500},characterDevelopment:[{key:'HEALTH',xp:15}]}
@@ -28,6 +30,8 @@ function render(comp,path,props,queue){
 }
 const dashboard=render(Dashboard,'/dashboard',{data,now:new Date(),title:'Hello'},[[]])
 assert.ok(dashboard.includes('Health Builder')&&dashboard.includes('15 lifetime XP')&&dashboard.includes('Today’s Score')&&!dashboard.includes('Personal development')&&dashboard.indexOf('Average life score')>dashboard.indexOf('Physical health'))
+assert.match(dashboard,/href="\/time-log"[^>]*>.*?Daily Log/)
+assert.doesNotMatch(dashboard,/href="\/configuration"/)
 const {default:Shell}=await load('layout/AppShell')
 const {Goals,default:Configuration,Preferences}=await load('pages/Personal')
 const {default:TimeLog}=await load('day/TimeLog')
@@ -46,6 +50,7 @@ assert.equal(new Set([...day.matchAll(/<details name="([^"]+)" class="m07-histor
 assert.doesNotMatch(day,/<details[^>]* open=/)
 const keys=['Daily Log','sample journal','Daily scoreboard','Health breakdown','Daily traits','Mock task']
 assert.ok(keys.every((k,i)=>day.includes(k)&&(!i||day.indexOf(k)>day.indexOf(keys[i-1]))))
+assert.ok(day.includes('11:00 PM')&&day.includes('7:00 AM'))
 const score=render(History,'/today-score',{scoresOnly:true},[{row}])
 assert.ok(score.includes('Daily scoreboard')&&!score.includes('sample journal')&&score.includes('45 XP'))
 assert.equal((score.match(/<details[^>]*class="m07-history-section m07-accordion/g)||[]).length,2)
@@ -53,9 +58,13 @@ assert.ok(score.includes("Morning log"))
 assert.doesNotMatch(score,/<details[^>]* open=/)
 const graph=render(History,'/progress',{graphs:true},[overview,{items:[row]},[],{items:[]}])
 assert.ok(graph.includes('Sleep score')&&graph.includes('Personal development')&&graph.includes('30-day averages')&&!graph.includes('Daily scoreboard'))
+const {default:Trend}=await load('day/Trend')
+const timeChart=renderToStaticMarkup(h(Trend,{rows:[row],definitions:[['Bedtime','series.bedtime','#224488'],['Wake time','series.wakeTime','#aa7711']]}))
+assert.ok(timeChart.includes('11:00 PM')&&timeChart.includes('7:00 AM'))
 for(const id of ['health','career','mental','wellness','finance','reflection']){
  const form=render(Forms,'/today?section='+id,{},[{row,skills:[]}])
  assert.ok(!/<details[^>]*class="m07-health-section"[^>]* open/.test(form))
+ if(id==='health')assert.match(form,/aria-label="[^"]*AM or PM"/)
  assert.ok(form.includes('Save this form')&&!form.includes('Daily results')&&!form.includes('Daily traits'))
 }
 const rewards=render(Rewards,'/rewards',{dashboard:data},[[]])
@@ -72,9 +81,9 @@ for(const label of ['Tasks','Goals','Notes &amp; mindset','Skills','Daily Log','
 assert.ok(config.indexOf('Daily Log')<config.indexOf('Tasks'))
 const log=render(TimeLog,'/time-log',{},[row])
 assert.equal((log.match(/<option/g)||[]).length,8)
-assert.ok(log.includes('06:00 – 09:00 · Saved')&&log.includes('>Save</button>'))
+assert.ok(log.includes('6:00 AM – 9:00 AM · Saved')&&log.includes('>Save</button>'))
 const {default:Tasks}=await load('live/Tasks')
-const {Skills,Knowledge,Profile}=await load('live/Catalog')
+const {Skills,Knowledge,Profile,Phases}=await load('live/Catalog')
 for(const [component,path,data,heading] of [
  [Tasks,'/tasks',{tasks:[],skills:[],day:row},'Add task'],
  [Goals,'/goals',[],'Learning Implementation'],
@@ -84,8 +93,11 @@ for(const [component,path,data,heading] of [
  const page=render(component,path,{},[data])
  assert.ok(page.includes('record-editor')&&page.includes('type="search"')&&page.includes(heading),path)
 }
+const phase=render(Phases,'/phases',{},[[{key:'phase',Name:'Reactivation',Status__c:'Active',Start_Date__c:today,Description__c:'Build steadily',Learning__c:'Lesson one'}]])
+assert.match(phase,/m07-phase-card[^>]*data-phase-status="Active"/)
+for(const label of ['Reactivation','Build steadily','Lesson one','Edit phase','Add phase'])assert.ok(phase.includes(label))
 assert.doesNotMatch(render(Profile,'/profile',{},[{Name:'User'}]),/Bronze|streak/i)
-const preferences=render(Preferences,'/preferences',{options:{reduce:false,clock24:false},theme:'dark',onThemeChange:()=>{}},[])
+const preferences=render(Preferences,'/preferences',{options:{reduce:false},theme:'dark',onThemeChange:()=>{}},[])
 assert.ok(preferences.includes('Dark theme')&&preferences.includes('checked'))
 console.log('Rendered dashboard, six forms, selected history, today scores, multi-series progress and rewards successfully.')
 }finally{await server.close()}

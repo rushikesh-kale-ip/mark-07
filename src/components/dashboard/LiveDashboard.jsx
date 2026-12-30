@@ -1,3 +1,4 @@
+import {formatClock} from '../common/timeDisplay.js'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { getDashboard, login } from '../../services/authService'
 import GlassCard from '../common/GlassCard'
@@ -70,7 +71,7 @@ export default function LiveDashboard({data,error,reload,now,options,today}) {
   const [failed,setFailed]=useState(false)
   if(!data)return <GlassCard className="m-live">{!today&&<h1 id="page-title" tabIndex={-1}>Dashboard</h1>}{error?<><p role="alert">{errors[error]||'Could not load Salesforce data.'}</p>{error==='SESSION_EXPIRED'?<button onClick={()=>(sessionStorage.setItem('mark07:returnPath',location.hash.slice(1)),login().catch(()=>setFailed(true)))}>Sign in again</button>:<button onClick={reload}>Retry</button>}{failed&&<p>Unable to start sign-in.</p>}</>:<Loader/>}</GlassCard>
   const date=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
-  const clock=now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:!options.clock24})
+  const clock=formatClock(now)
   const title=greeting(now.getHours())+(data.profile?.displayName?', '+data.profile.displayName:'')
   return <>
     {error&&<GlassCard><Status error={error}/><button onClick={reload}>Retry</button></GlassCard>}

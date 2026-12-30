@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import {formatClock} from './components/common/timeDisplay.js'
 import { watchMinute } from './components/layout/clock'
 import {Wordmark} from './components/layout/Brand'
 import ThemeToggle from './components/common/ThemeToggle'
@@ -30,12 +31,16 @@ export default function EclipseLogin({ onLogin, error, loading, theme, onThemeCh
   return (
     <main className="glass-app entry-screen">
       <BackgroundScene />
-      <header className="m07-welcome-clock"><span className="brand wordmark"><Wordmark/></span><div className="m07-welcome-date"><strong>{now.toLocaleDateString(undefined,{weekday:'long'})}</strong><time dateTime={now.toISOString()}>{now.toLocaleDateString(undefined,{day:'numeric',month:'short'})} · {now.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</time></div>{onThemeChange&&<ThemeToggle theme={theme} onChange={onThemeChange}/>}</header>
+      <div className="m07-entry-top">
+        <header className="m07-welcome-clock"><span className="brand wordmark"><Wordmark/></span>{onThemeChange&&<ThemeToggle theme={theme} onChange={onThemeChange}/>}</header>
+        <time className="m07-entry-date" dateTime={now.toISOString()}>{now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · {formatClock(now)}</time>
+      </div>
       <div className="eclipse-art m07-entry-art" aria-hidden="true" />
       <div className="eclipse-copy">
         <h1>Welcome to MARK 07</h1>
 
       </div>
+      <div className="m07-welcome-motivation"><h2>One day <em>at a time.</em></h2><p>What’s one thing you can do today?</p></div>
       <div className="e7-action">
         <button type="button" onClick={connect} disabled={loading || pending}>
           <Fingerprint />
@@ -43,7 +48,6 @@ export default function EclipseLogin({ onLogin, error, loading, theme, onThemeCh
         </button>
         {error && <p role="alert">{error}</p>}
       </div>
-      <div className="m07-welcome-motivation"><h2>One day <em>at a time.</em></h2><p>What’s one thing you can do today?</p></div>
     </main>
   )
 }

@@ -179,11 +179,20 @@ export function Phases({ onChange }) {
     <GlassCard><div className="row"><h2 className="m07-icon-label"><Icon name='calendar'/>Phase of life</h2><button className="daily-action" onClick={()=>setEditor({})}>+ Add phase</button></div>
       <div className="library-tools"><select aria-label="Phase status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">All phases</option>{opts(phasesStatus)}</select></div>
       </GlassCard>
-    {items.filter(p=>!filter||p.Status__c===filter).map(p=><GlassCard key={keyOf(p)}><div className="row"><h2>{nameOf(p)}</h2><small>{p.Status__c} · {p.Experience__c}</small></div>
-      <p>{formatDate(p.Start_Date__c)} → {p.End_Date__c ? formatDate(p.End_Date__c) : 'Open-ended'}</p>
-      {p.parentKey&&<small>Parent · {nameOf(items.find(i=>keyOf(i)===p.parentKey)||{key:p.parentKey})}</small>}
-      <p>{p.Description__c}</p>{p.Learning__c&&<><h3>Learning</h3><p>{p.Learning__c}</p></>}
-      <Actions><button onClick={()=>setEditor({row:p})}>Edit phase</button></Actions></GlassCard>)}
+    <div className="m07-phase-grid">
+      {items.filter(p=>!filter||p.Status__c===filter).map(p=><GlassCard as="article" className="m07-phase-card" data-phase-status={p.Status__c} key={keyOf(p)}>
+        <div className="phase-card-heading">
+          <span className="phase-card-icon"><Icon name={p.Status__c==='Completed'?'check':p.Status__c==='Active'?'bolt':'calendar'}/></span>
+          <div><h2>{nameOf(p)}</h2>{p.Experience__c&&<small>{p.Experience__c}</small>}</div>
+          <span className="phase-card-status">{p.Status__c}</span>
+        </div>
+        <div className="phase-card-period"><Icon name="calendar" size={17}/><span>{formatDate(p.Start_Date__c)} – {p.End_Date__c?formatDate(p.End_Date__c):'Open-ended'}</span></div>
+        {p.parentKey&&<small>Parent · {nameOf(items.find(i=>keyOf(i)===p.parentKey)||{key:p.parentKey})}</small>}
+        {p.Description__c&&<p className="phase-card-copy">{p.Description__c}</p>}
+        {p.Learning__c&&<div className="phase-card-learning"><h3 className="m07-icon-label"><Icon name="skills" size={17}/>Learning</h3><p className="phase-card-copy">{p.Learning__c}</p></div>}
+        <Actions><button type="button" onClick={()=>setEditor({row:p})}><Icon name="edit" size={16}/>Edit phase</button></Actions>
+      </GlassCard>)}
+    </div>
     {!items.some(p=>!filter||p.Status__c===filter)&&<GlassCard>No phases in this view.</GlassCard>}
     {editor&&<PhaseEditor row={editor.row} phases={items} onClose={()=>setEditor(null)} onSaved={updated}/>}
   </div>}</Remote>

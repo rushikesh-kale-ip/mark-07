@@ -1,8 +1,9 @@
+import {formatTime} from '../common/timeDisplay.js'
 export const logHours=['06','09','12','15','18','21','00','03','06']
 export const logLimit=8192
 export const blockLimit=1000
 export const logBlocks=logHours.slice(0,-1).map((start,i)=>({
-  start,end:logHours[i+1],label:start+':00 – '+logHours[i+1]+':00'
+  start,end:logHours[i+1],label:formatTime(start+':00')+' – '+formatTime(logHours[i+1]+':00')
 }))
 export function currentSlot(timeZone,now=new Date()){
   let hour=now.getHours()

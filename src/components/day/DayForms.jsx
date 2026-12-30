@@ -1,4 +1,5 @@
 import React,{useState,useCallback,useEffect,useRef} from 'react'
+import TimePicker from '../common/TimePicker.jsx'
 import {Link,useSearchParams} from 'react-router'
 import GlassCard from '../common/GlassCard'
 import Icon from '../common/Icon'
@@ -49,7 +50,6 @@ function Input({field:f,value,change,skills=[],savedSkillLabel}){
     </fieldset>
   }
   const select=f.type==='select'||f.type==='skill'
-  const money=f.type==='money'
   const id='hint-'+f.key
   return <div className="day-field">
     <label htmlFor={'field-'+f.key}>{f.label}</label>
@@ -60,9 +60,9 @@ function Input({field:f,value,change,skills=[],savedSkillLabel}){
     </select>:f.type==='textarea'?<>
       <textarea id={'field-'+f.key} aria-describedby={id} rows={4} maxLength={4000} value={value??''} onChange={e=>change(e.target.value)}/>
       <small className="day-count">{value?.length||0} / 4,000</small>
-    </>:<input id={'field-'+f.key} aria-describedby={id} type={money?'number':'time'} inputMode={money?'decimal':undefined}
-      placeholder={money?'0.00':undefined} step={money?'0.01':60} min={money?0:undefined} value={value??''}
-      onChange={e=>change(e.target.value===''?null:money?e.target.valueAsNumber:e.target.value)}/>}
+    </>:f.type==='time'?<TimePicker id={'field-'+f.key} description={id} label={f.label} value={value} onChange={change}/>:<input id={'field-'+f.key} aria-describedby={id} type="number" inputMode="decimal"
+      placeholder="0.00" step="0.01" min={0} value={value??''}
+      onChange={e=>change(e.target.value===''?null:e.target.valueAsNumber)}/>}
     <Impact field={f} value={value}/>
   </div>
 }
