@@ -4,6 +4,7 @@ import { pages } from '../../config/navigation'
 import AppHeader from './AppHeader'
 import BackgroundScene from './BackgroundScene'
 import Sidebar from './Sidebar'
+import {playTouchRouteMotion} from '../../services/touchMotion.js'
 
 export default function AppShell({ children, phase, displayName, date, motion, onLogout, theme, onThemeChange }) {
   const { pathname } = useLocation()
@@ -18,13 +19,17 @@ export default function AppShell({ children, phase, displayName, date, motion, o
   useLayoutEffect(() => {
     const original = document.title
     document.title = (title || 'Dashboard') + ' | MARK 07'
-    if (previousPath.current !== pathname) focusContent()
+    if (previousPath.current !== pathname) {
+      focusContent()
+      playTouchRouteMotion(document.querySelector('.reflection-page'))
+    }
     previousPath.current = pathname
     return () => { document.title = original }
   }, [pathname, title])
 
   function touchFeedback(event){
     if(event.pointerType!=='touch'||motion==='reduce'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    if(event.target.closest?.('.m07-touch-motion'))return
     const target=event.target.closest?.('button:not(:disabled),a,summary')
     target?.animate?.([{opacity:.68},{opacity:1}],{duration:340,easing:'ease-out'})
   }

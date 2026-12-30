@@ -22,27 +22,43 @@
   @keyframes m07-fingerprint-glow {50%{opacity:.62;transform:scale(.97)}}
 }
 
-/* Login uses the original assets and typography, without a forced central row. */
-.glass-app.entry-screen {display:flex;flex-direction:column;justify-content:flex-start;align-items:center;min-height:100dvh;gap:clamp(14px,3svh,28px);padding:calc(82px + env(safe-area-inset-top,0px)) 18px max(20px,env(safe-area-inset-bottom))}
+/* Keep the welcome group compact; reserve the lower space for the thumb action. */
+.glass-app.entry-screen {display:flex;flex-direction:column;justify-content:flex-start;align-items:center;min-height:100dvh;gap:clamp(18px,3.5svh,34px);padding:calc(82px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .entry-screen .m07-entry-heading {align-self:center;padding:clamp(8px,2svh,20px) 0 0;text-align:center}
 .entry-screen .m07-entry-heading .m07-entry-date {display:block;margin-top:8px;padding:0;color:var(--sub);font-size:clamp(12px,3.4vw,15px)}
-.glass-app.entry-screen .m07-entry-art {flex:none;width:clamp(108px,29svh,245px);max-width:65vw}
-.entry-screen .m07-entry-bottom {align-self:center;display:grid;justify-items:center;gap:clamp(15px,3svh,32px);padding:0;width:100%;margin-top:auto;margin-bottom:clamp(8px,4svh,40px)}
-.glass-app.entry-screen .m07-entry-bottom .e7-action {margin:0}
-@media(max-height:650px){.glass-app.entry-screen{gap:12px;padding-top:calc(72px + env(safe-area-inset-top,0px))}.entry-screen .m07-entry-heading{padding:0}.glass-app.entry-screen .m07-entry-art{width:clamp(90px,24svh,150px)}.entry-screen .m07-entry-bottom{gap:12px;margin-bottom:0}}
-@media(min-width:841px){.glass-app.entry-screen{gap:clamp(16px,3.4svh,32px)}.entry-screen .m07-entry-bottom{margin-top:0;margin-bottom:0}}
+.glass-app.entry-screen .m07-entry-art {flex:none;width:clamp(100px,25svh,210px);max-width:65vw}
+.entry-screen .m07-entry-bottom {align-self:center;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:space-between;gap:clamp(22px,5svh,48px);padding:0 0 clamp(12px,5svh,48px);width:100%;margin:0}
+.glass-app.entry-screen .m07-entry-bottom .e7-action {margin:auto 0 0}
+.glass-app.entry-screen .e7-print {width:clamp(65px,11svh,83px);background:transparent;box-shadow:none;border:0}
+.glass-app.entry-screen .e7-print::before {display:none;content:none}
+@media(max-height:650px){.glass-app.entry-screen{gap:12px;padding-top:calc(72px + env(safe-area-inset-top,0px))}.entry-screen .m07-entry-heading{padding:0}.glass-app.entry-screen .m07-entry-art{width:clamp(90px,22svh,140px)}.entry-screen .m07-entry-bottom{gap:12px;padding-bottom:0}}
+@media(min-width:841px){.glass-app.entry-screen{justify-content:center;gap:clamp(16px,3.4svh,32px)}.entry-screen .m07-entry-bottom{flex:none;padding:0;gap:clamp(18px,3svh,32px)}}
 .m07-inbox-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .m07-notification-panel li>span{flex:1}
 .m07-notification-panel button{min-height:38px;color:var(--accent)}
 .m07-notification-panel li>button{flex:none;min-width:40px}
+@keyframes m07-tap-press {
+  0% {transform:scale(1)}
+  35% {transform:scale(.965);filter:brightness(1.12)}
+  100% {transform:scale(1)}
+}
 @media(prefers-reduced-motion:no-preference){
-  .glass-app:not([data-motion=reduce]) :is(.m07-performance-card,.m07-score-tile,.m07-four-actions .daily-action,.m07-reward-hero,.m07-badge-ladder>div,.m07-earned-item,.m07-category-card,.reading).m07-touch-motion{animation:neon-press .28s ease-out}
-  .glass-app:not([data-motion=reduce]) :is(.m07-performance-card,.m07-score-tile,.m07-category-card,.m07-rating).m07-touch-motion .symbol{animation:neon-icon-energize .52s ease-out both}
-  .glass-app:not([data-motion=reduce]) :is(.m07-performance-card,.m07-badge-ladder>div,.m07-earned-item,.m07-reward-hero,.m07-rank-panel).m07-touch-motion .m07-trophy:not([data-rank=locked]){animation:neon-medal-turn .78s ease-out both}
-  .glass-app:not([data-motion=reduce]) .app-frame .nav-item.m07-touch-motion svg{animation:neon-nav-icon .4s ease-out}
+  .glass-app:not([data-motion=reduce]) .m07-touch-motion.m07-touch-motion{animation:m07-tap-press .36s ease-out}
+  .glass-app:not([data-motion=reduce]) .m07-touch-motion .symbol{animation:neon-icon-energize .52s ease-out both}
+  .glass-app:not([data-motion=reduce]) .m07-touch-motion .m07-trophy:not([data-rank=locked]),
+  .glass-app:not([data-motion=reduce]) .m07-trophy.m07-touch-motion:not([data-rank=locked]){animation:m07-medal-pop .6s ease-out}
+  .glass-app:not([data-motion=reduce]) .app-frame .nav-item.m07-touch-motion svg{animation:m07-nav-pop .44s ease-out}
+  .glass-app:not([data-motion=reduce]) .m07-touch-motion .m07-score-ring[data-filled=true]::after{animation:neon-ring-orbit .95s linear}
+  .glass-app:not([data-motion=reduce]) .m07-touch-motion .m07-mini-meter span[data-filled=true]{animation:living-meter .7s ease-out both}
 }
 
-@media(prefers-reduced-motion:no-preference){
- .glass-app:not([data-motion=reduce]) .m07-performance-card.m07-touch-motion .m07-score-ring[data-filled=true]::after{animation:neon-ring-orbit .95s linear}
- .glass-app:not([data-motion=reduce]) .m07-score-tile.m07-touch-motion .m07-mini-meter span[data-filled=true]{animation:living-meter .7s ease-out both}
+@keyframes m07-nav-pop {
+  0%,100% {transform:translateY(0) scale(1)}
+  40% {transform:translateY(-4px) scale(1.22)}
+  72% {transform:translateY(1px) scale(.96)}
+}
+@keyframes m07-medal-pop {
+  0%,100% {transform:rotate(0) scale(1)}
+  35% {transform:rotate(-14deg) scale(1.2)}
+  65% {transform:rotate(9deg) scale(1.1)}
 }

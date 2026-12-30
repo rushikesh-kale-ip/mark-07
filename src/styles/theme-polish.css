@@ -371,3 +371,11 @@
 .glass-app .phase-card-status {border:1px solid color-mix(in srgb,var(--phase-ink) 25%,transparent)}
 .glass-app .phase-card-period {background:var(--surface-field);border:0;border-radius:9px;padding:10px}
 .glass-app .m07-phase-card .reading-actions button {color:var(--phase-ink);background:var(--phase-tint)}
+
+/* Unlocked achievements only. Keep the trophy's own rank colors. */
+:root[data-theme="dark"] .glass-app .m07-reward-page .m07-earned-grid .m07-earned-item {
+  background:var(--surface-field,#303650);
+  border:1px solid var(--surface-edge);
+}
+:root[data-theme="dark"] .glass-app .m07-earned-grid .m07-earned-item > div > strong {color:var(--ink)}
+:root[data-theme="dark"] .glass-app .m07-earned-grid .m07-earned-item > div > small {color:var(--sub)}
