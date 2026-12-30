@@ -20,6 +20,9 @@ test('worker updates shell online, keeps coherent offline fallback, never interc
  try {
   mkdirSync(join(dir,'dist','assets'),{recursive:true})
   writeFileSync(join(dir,'dist','index.html'),'cached html')
+  for(const icon of ['mark07-logo.png','mark07-app-v24-192.png','512.png','mark07-app-v24-512.png','mark07-dark-logo.png']){
+   writeFileSync(join(dir,'dist',icon),'fixture')
+  }
   writeFileSync(join(dir,'dist','assets','app-new.js'),'new js')
   execFileSync(process.execPath,[fileURLToPath(new URL('../offline.mjs',import.meta.url))],{cwd:dir})
   const root='https://example.test/mark07/'
@@ -55,5 +58,7 @@ test('worker updates shell online, keeps coherent offline fallback, never interc
   assert.equal(await request(root+'assets/app-old.js','cors'),'old js')
   assert.equal(request('https://salesforce.example/services/data','cors'),undefined)
   assert.equal(request(root+'api','cors','POST'),undefined)
+  for(const icon of ['mark07-logo.png','mark07-app-v24-192.png'])assert.equal(await request(root+icon,'cors'),'new js')
+  for(const icon of ['512.png','mark07-app-v24-512.png','mark07-dark-logo.png'])assert.equal(request(root+icon,'cors'),undefined)
  } finally {rmSync(dir,{recursive:true,force:true})}
 })

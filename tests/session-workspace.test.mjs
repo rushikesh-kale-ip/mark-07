@@ -27,7 +27,13 @@ test('time log updates preserve other blocks, task delete reaches V2, logout rev
   globalThis.fetch=async(url,init)=>{
     const path=new URL(url).pathname
     calls.push(path)
-    if(path.endsWith('/token'))return Response.json({access_token:'mock'})
+    if(path.endsWith('/token')){
+      assert.equal(init.redirect,'error')
+      assert.equal(init.credentials,'omit')
+      assert.equal(init.cache,'no-store')
+      assert.equal(init.body.get('code_verifier'),'mock')
+      return Response.json({access_token:'mock'})
+    }
     if(path.endsWith('/revoke')){
       assert.equal(init.body.get('token'),'mock')
       revoked=true

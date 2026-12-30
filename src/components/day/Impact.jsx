@@ -75,23 +75,3 @@ export function TraitRadar({row,links=[],pending=false,period,heading=true}){
     <small aria-live="polite">{selected!==null?axes[selected][1]+' · '+axes[selected][3]:pending?'Highlights follow your input. Scores are pending.':'Select a trait to see its inputs.'}</small>
   </section>
 }
-
-// Fixed weights from the scoring guide. These are not today's results.
-const weights=[['Sleep',30,0,'#7351bd'],['Nutrition',30,30,'#067c61'],['Activity',30,60,'#2365be'],['Personal care',10,90,'#b05416']]
-export function HealthWeights(){
-  const [selected,setSelected]=useState(null)
-  return <section className="health-weights">
-    <svg viewBox="0 0 128 128" aria-hidden="true">
-      {weights.map(([name,amount,start,color],i)=><circle key={name} cx="64" cy="64" r="52" fill="none" stroke={color}
-        pathLength="100" strokeDasharray={(amount-0.6)+' 100'} strokeDashoffset={-start} transform="rotate(-90 64 64)"
-        strokeWidth={i===selected?19:13} opacity={selected===null||i===selected?1:0.35}/>)}
-      <text x="64" y="70" textAnchor="middle" fill="#203754" fontSize="19" fontWeight="700">{selected===null?'100':weights[selected][1]}%</text>
-    </svg>
-    <div><strong>Health score weights</strong>
-      <div className="weight-options">{weights.map(([name,amount,,color],i)=>
-        <button key={name} type="button" aria-pressed={selected===i} style={{'--axis':color}}
-          onClick={()=>setSelected(selected===i?null:i)}>{name} · {amount}%</button>)}</div>
-      <small>Formula weights for a complete day</small>
-    </div>
-  </section>
-}

@@ -16,7 +16,14 @@ self.addEventListener('push',event=>{
     data:{route:notificationRoute(data.route)}
   });
   const pages=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-  for(const page of pages)if(typeof page.postMessage==='function')page.postMessage({type:'m07:notification'});
+  // GitHub Pages projects can share one origin. Only refresh MARK 07 windows.
+  const scope=new URL(self.registration.scope);
+  for(const page of pages){
+    const url=new URL(page.url);
+    if(url.origin===scope.origin&&(url.pathname===scope.pathname||url.pathname===scope.pathname+'index.html')){
+      page.postMessage?.({type:'m07:notification'});
+    }
+  }
   })());
 });
 self.addEventListener('notificationclick',event=>{

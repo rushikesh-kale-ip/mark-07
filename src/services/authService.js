@@ -95,6 +95,9 @@ export async function handleCallback() {
         {
             method: 'POST',
             signal: AbortSignal.timeout(20000),
+            // Keep the code and verifier on the configured token endpoint.
+            redirect: 'error',
+            credentials: 'omit',
             cache: 'no-store',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded'

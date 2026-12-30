@@ -1,10 +1,16 @@
 // Generate the offline list from Vite's build, including hashed JS and CSS.
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
+// Keep old public URLs available online without downloading unused artwork on every install.
+const legacyArt=new Set(['./512.png','./mark07-app-v24-512.png','./mark07-dark-logo.png'])
 const files=readdirSync('dist',{recursive:true,withFileTypes:true})
  .filter(f=>f.isFile() && f.name!=='sw.js')
  .map(f=>('./'+f.parentPath.slice(4).replace(/^[/\\]/,'')+'/'+f.name).replaceAll('\\','/').replace('.//','./'))
+ .filter(file=>!legacyArt.has(file))
+ .sort()
 const hash=createHash('sha256')
+// Include the manifest itself so renames also invalidate the release cache.
+hash.update(JSON.stringify(files))
 for(const f of files)hash.update(readFileSync('dist/'+f))
 writeFileSync('dist/sw.js',`
 importScripts('./session-bridge.js','./push-events.js')
@@ -12,6 +18,8 @@ const root=self.registration.scope
 const prefix='mark07:'+root+':'
 const current=prefix+'${hash.digest('hex').slice(0,16)}'
 const assets=${JSON.stringify(files)}.map(f=>new URL(f,root).href)
+const assetURLs=new Set(assets)
+const scope=new URL(root)
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(current)
  await c.addAll(assets)
@@ -52,12 +60,12 @@ async function previousAsset(r){
 self.addEventListener('fetch',e=>{
  const r=e.request
  if(r.method!=='GET')return
- const url=new URL(r.url),scope=new URL(root)
+ const url=new URL(r.url)
  if(url.origin!==scope.origin)return
  if(r.mode==='navigate'&&(url.pathname===scope.pathname||url.pathname===scope.pathname+'index.html')){
   e.respondWith(navigation(r));return
  }
- if(assets.includes(r.url)){e.respondWith(asset(r));return}
+ if(assetURLs.has(r.url)){e.respondWith(asset(r));return}
  if(url.pathname.startsWith(scope.pathname+'assets/'))e.respondWith(previousAsset(r))
 })
 `)

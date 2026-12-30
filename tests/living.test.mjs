@@ -120,7 +120,7 @@ test('Eclipse uses independent luminous accents and preserves score semantics',(
     const palette=colors(theme)
     for(const category of categories)assert.ok(palette['lumen-'+category.color],category.color)
   }
-  assert.match(read('src/components/dashboard/PerformanceDisplay.jsx'),/--metric-lumen/)
+  assert.match(read('src/components/dashboard/V2MetricCard.jsx'),/--metric-lumen/)
   assert.match(css,/var\(--metric-lumen\) var\(--ring-value\),var\(--eclipse-track\) var\(--ring-value\) 100%/)
   assert.doesNotMatch(css,/--performance-color:|\.m07-rating-buttons|\.m07-health-content/)
   for(const name of ['bronze','silver','gold','platinum','diamond','master','eclipse']){

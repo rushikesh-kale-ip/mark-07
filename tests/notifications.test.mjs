@@ -18,7 +18,9 @@ test('push worker displays data-only messages and navigates only to approved app
   const events={},notifications=[],navigations=[],messages=[]
   const scope='https://example.test/mark-07/'
   const client={url:scope+'#/dashboard',focus:async()=>{},navigate:async url=>navigations.push(url),postMessage:m=>messages.push(m.type)}
-  const self={registration:{scope,showNotification:async (...args)=>notifications.push(args)},clients:{matchAll:async()=>[client],openWindow:async url=>navigations.push(url)},addEventListener:(name,fn)=>events[name]=fn}
+  const sibling={...client,url:'https://example.test/another-project/'}
+  const otherOrigin={...client,url:'https://other.test/mark-07/'}
+  const self={registration:{scope,showNotification:async (...args)=>notifications.push(args)},clients:{matchAll:async()=>[sibling,otherOrigin,client],openWindow:async url=>navigations.push(url)},addEventListener:(name,fn)=>events[name]=fn}
   runInNewContext(readFileSync(new URL('../public/push-events.js',import.meta.url),'utf8'),{self,URL})
   async function push(data){let promise;events.push({data:{json:()=>data},waitUntil:p=>promise=p});await promise}
   async function click(data){let promise;events.notificationclick({notification:{data,close(){}},waitUntil:p=>promise=p});await promise}
