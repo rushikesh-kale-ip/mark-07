@@ -4,6 +4,10 @@ import fs from 'node:fs'
 export default defineConfig(({ command }) => ({
   base: './',
 
+  build: {
+    cssMinify: false,
+  },
+
   server: {
     host: 'localhost',
     port: 5173,
