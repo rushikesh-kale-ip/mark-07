@@ -39,9 +39,10 @@ import './styles/v22.css'
 import './styles/glass-consistency.css'
 import './styles/theme-polish.css'
 import './styles/notifications.css'
+import {installTouchMotion} from './services/touchMotion.js'
 import {getTheme,applyTheme} from './services/theme.js'
 import { HashRouter, Routes, Route, Navigate } from "react-router"
-import { login, handleCallback, logout } from "./services/authService"
+import { login, handleCallback, logout, logoutBrowser } from "./services/authService"
 
 const returnKey = 'mark07:returnPath'
 function knownRoute(route) {
@@ -50,6 +51,7 @@ function knownRoute(route) {
 
 function AuthenticatedApp({onLogout,theme,onThemeChange}) {
   const [now, setNow] = useState(() => new Date())
+  useEffect(installTouchMotion,[])
 
   const dashboard = useDashboard(now, true)
   const today = dateKey(now)
@@ -106,6 +108,7 @@ function App() {
   const [authenticated, setAuthenticated] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [needsBrowserLogout,setNeedsBrowserLogout]=useState(false)
 
   useEffect(() => {
     async function initializeAuth() {
@@ -142,17 +145,20 @@ function App() {
 
   async function signOut(){
     setAuthenticated(false)
+    setNeedsBrowserLogout(false)
     setError('')
     setLoading(true)
     let revoked=false
     try { revoked=await logout() }
     finally {
       setLoading(false)
-      if(!revoked)setError('Signed out of MARK 07. Salesforce token revocation could not be confirmed.')
+      if(!revoked){setNeedsBrowserLogout(true);setError('Signed out locally. Salesforce token revocation could not be confirmed. Finish Salesforce sign-out before signing in again.')}
+      else logoutBrowser()
     }
   }
 
   async function startLogin() {
+    if(needsBrowserLogout){logoutBrowser();return}
     try {
       setError('')
       const path = window.location.hash.slice(1)
@@ -167,7 +173,7 @@ function App() {
     <Launch loading={loading} />
     {!loading && (authenticated
       ? <HashRouter><AuthenticatedApp onLogout={signOut} theme={theme} onThemeChange={setTheme}/></HashRouter>
-      : <EclipseLogin loading={loading} onLogin={startLogin} error={error} theme={theme} onThemeChange={setTheme} />)}
+      : <EclipseLogin loading={loading} onLogin={startLogin} finishingLogout={needsBrowserLogout} error={error} theme={theme} onThemeChange={setTheme} />)}
   </>
 }
 

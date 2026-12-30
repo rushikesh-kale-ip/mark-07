@@ -28,12 +28,30 @@ async function readyWorker(){
   try{return await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Service worker not ready. Reload the installed app.')),10000)})])}
   finally{clearTimeout(timer)}
 }
+async function deviceToken(){
+  const registration=await readyWorker()
+  const {msg,messaging:instance}=await messaging()
+  return msg.getToken(instance,{vapidKey,serviceWorkerRegistration:registration})
+}
+export async function deviceFingerprint(){
+  if(!configured||!supported()||Notification.permission!=='granted')return null
+  const token=await deviceToken()
+  if(!token)return null
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))
+  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')
+}
+export async function currentDeviceStatus(signal){
+  const server=await api.notificationStatus(signal)
+  if(!server.enabled)return {...server,current:false}
+  try{
+    const fingerprint=await deviceFingerprint()
+    return {...server,current:!!fingerprint&&fingerprint===server.fingerprint}
+  }catch{return {...server,current:false,checkFailed:true}}
+}
 export async function enablePush(){
   if(!configured||!supported())throw Error('Push is not configured or supported.')
   if(await Notification.requestPermission()!=='granted')throw Error('Notification permission was not granted.')
-  const registration=await readyWorker()
-  const {msg,messaging:instance}=await messaging()
-  const token=await msg.getToken(instance,{vapidKey,serviceWorkerRegistration:registration})
+  const token=await deviceToken()
   if(!token)throw Error('No device registration token returned.')
   return api.notificationEnable(token)
 }

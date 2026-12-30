@@ -23,16 +23,18 @@ test('time log updates preserve other blocks, task delete reaches V2, logout rev
   const {handleCallback,requestMark07,logout}=await server.ssrLoadModule('/src/services/authService.js')
   const client=createV2Client(requestMark07)
   const calls=[]
-  let saved
+  let saved, revoked=false
   globalThis.fetch=async(url,init)=>{
     const path=new URL(url).pathname
     calls.push(path)
     if(path.endsWith('/token'))return Response.json({access_token:'mock'})
     if(path.endsWith('/revoke')){
       assert.equal(init.body.get('token'),'mock')
+      revoked=true
       return new Response(null,{status:200})
     }
     assert.equal(init.headers.Authorization,'Bearer mock')
+    if(revoked && path.startsWith('/services/data/'))return new Response(null,{status:401})
     if(init.method==='PUT'){
       const body=JSON.parse(init.body)
       assert.equal(body.section,'timeLog')
@@ -55,6 +57,7 @@ test('time log updates preserve other blocks, task delete reaches V2, logout rev
   assert.equal(await logout(),true)
   assert.equal(store.size,0)
   assert.ok(calls.includes('/services/apexrest/mark07/v1/logout/'))
-  assert.equal(calls.at(-1),'/services/oauth2/revoke')
+  assert.ok(calls.includes('/services/oauth2/revoke'))
+  assert.ok(calls.at(-1).startsWith('/services/data/'))
   await assert.rejects(client.daily(date),/SESSION_EXPIRED/)
 })

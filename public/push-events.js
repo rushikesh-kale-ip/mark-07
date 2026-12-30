@@ -9,12 +9,15 @@ self.addEventListener('push',event=>{
   try{payload=event.data?.json()}catch{return}
   const data=payload?.data;
   if(!data||typeof data.title!=='string'||typeof data.body!=='string')return;
-  event.waitUntil(self.registration.showNotification(data.title.slice(0,100),{
+  event.waitUntil((async()=>{await self.registration.showNotification(data.title.slice(0,100),{
     body:data.body.slice(0,400),tag:String(data.tag||'mark07').slice(0,100),
     icon:new URL('mark07-app-v24-192.png',self.registration.scope).href,
     badge:new URL('mark07-app-v24-192.png',self.registration.scope).href,
     data:{route:notificationRoute(data.route)}
-  }));
+  });
+  const pages=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  for(const page of pages)if(typeof page.postMessage==='function')page.postMessage({type:'m07:notification'});
+  })());
 });
 self.addEventListener('notificationclick',event=>{
   event.notification.close();

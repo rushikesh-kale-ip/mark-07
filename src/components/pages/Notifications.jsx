@@ -5,13 +5,13 @@ import CountedField from '../common/CountedField'
 import {api,keyOf} from '../../services/mark07Api'
 import {useRemote,useMutation} from '../../hooks/useRemote'
 import {Remote,Status,Actions,formatDate} from '../live/Common'
-import {configured,supported,enablePush,disablePush} from '../../services/pushService'
+import {configured,supported,enablePush,disablePush,currentDeviceStatus} from '../../services/pushService'
 import {dateKey,localDay,shift} from '../dashboard/dates'
 export function Plans({today}){
   const rows=useRemote(api.plans)
   const [editing,setEditing]=useState(null)
   const [generation,reset]=React.useReducer(n=>n+1,0)
-  const mutation=useMutation(()=>{rows.reload();window.dispatchEvent(new Event('m07:plans-changed'))})
+  const mutation=useMutation(rows.reload)
   const min=dateKey(shift(localDay(today),1))
   async function save(e){
     e.preventDefault()
@@ -33,18 +33,18 @@ export function Plans({today}){
   </div>
 }
 export function NotificationSettings(){
-  const resource=useRemote(api.notificationStatus)
+  const resource=useRemote(currentDeviceStatus)
   const mutation=useMutation(resource.reload)
   return <div className="m07-page"><Remote resource={resource}>{data=><GlassCard className="m07-notification-settings">
     <h2 className="m07-icon-label"><Icon name="bell"/>PWA notifications</h2>
-    <p>{data.enabled?'A device is registered.':'No device registered.'}</p>
-    <p>Daily Log reminders every three hours, plus upcoming plans. One registered device per profile.</p>
+    <p>{data.current?'✓ This device is registered.':data.checkFailed?'A device is registered, but this device could not be verified.':data.enabled?'Another device or an older registration is active.':'No device registered.'}</p>
+    <p>Daily Log reminders from 9 AM to 9 PM, plus upcoming plans. One registered device per profile.</p>
     {!configured&&<p role="status">Firebase configuration required before enabling notifications.</p>}
     {!supported()&&<p role="status">This browser does not support push notifications.</p>}
     <Status {...mutation}/>
-    <Actions><button className="daily-action" disabled={mutation.busy||!configured||!supported()} onClick={()=>mutation.run(enablePush,'Device registered.')}>{data.enabled?'Register this device again':'Enable notifications'}</button>
-      <button disabled={mutation.busy||!data.enabled} onClick={()=>mutation.run(api.notificationTest,'Push accepted by Firebase.')}>Send test</button>
-      <button disabled={mutation.busy||!data.enabled} onClick={()=>mutation.run(disablePush,'Notifications disabled.')}>Disable</button></Actions>
+    <Actions><button className="daily-action" disabled={mutation.busy||resource.loading||data.current||!configured||!supported()} onClick={()=>mutation.run(enablePush,'Device registered.')}>{data.current?'Device registered':data.enabled?'Register this device':'Enable notifications'}</button>
+      <button disabled={mutation.busy||resource.loading||!data.current} onClick={()=>mutation.run(api.notificationTest,'Firebase accepted the test. Check your device notifications.')}>Send test</button>
+      <button disabled={mutation.busy||resource.loading||!data.enabled} onClick={()=>mutation.run(disablePush,'Notifications disabled.')}>Disable</button></Actions>
     <small>Sound and lock-screen visibility depend on your device settings. Registering a new device replaces the previous one.</small>
   </GlassCard>}</Remote></div>
 }

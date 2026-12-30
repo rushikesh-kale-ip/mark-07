@@ -29,6 +29,9 @@ export const api = {
   planSave: (key,data) => write('plans',key?'PATCH':'POST',data,key?[key]:[]),
   planDelete: key => write('plans','DELETE',undefined,[key]),
   notificationStatus: signal => read('notifications',signal),
+  notificationInbox: signal => read('notifications',signal,null,['inbox']),
+  notificationRead: id => write('notifications','DELETE',undefined,['inbox',id]),
+  notificationReadAll: () => write('notifications','DELETE',undefined,['inbox']),
   notificationEnable: token => write('notifications','PUT',{token}),
   notificationDisable: () => write('notifications','DELETE'),
   notificationTest: () => write('notifications','POST'),
@@ -68,6 +71,11 @@ export const errorText = error => {
   if (msg === 'SESSION_EXPIRED') return 'Your Salesforce session expired.'
   if (msg === 'CHECK_READ_ACCESS') return 'Salesforce access denied. Check the integration permission set.'
   if (error?.name === 'TimeoutError' || error?.name === 'AbortError') return 'Salesforce request timed out. Check the saved data before retrying a write.'
+  if (msg === 'NO_DEVICE') return 'No device registered. Enable notifications first.'
+  if (msg === 'DEVICE_OR_PROJECT_NOT_FOUND') return 'Firebase could not find this device or project. Check configuration and register again if needed.'
+  if (msg === 'FIREBASE_AUTHORIZATION_FAILED') return 'Firebase authorization failed. Check the Salesforce Named Credential and project permissions.'
+  if (msg === 'FIREBASE_CALLOUT_FAILED') return 'Salesforce could not call Firebase. Check Named Credential access.'
+  if (msg === 'PROJECT_NOT_CONFIGURED') return 'Configure the M07_Firebase_Project custom label.'
   if (msg === 'Failed to fetch') return 'Could not reach Salesforce. Check your connection and CORS.'
   return msg
 }

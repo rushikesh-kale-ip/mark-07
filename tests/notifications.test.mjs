@@ -15,9 +15,9 @@ test('sleep plot places morning above night and normalizes next-day bedtime',()=
 })
 
 test('push worker displays data-only messages and navigates only to approved app routes',async()=>{
-  const events={},notifications=[],navigations=[]
+  const events={},notifications=[],navigations=[],messages=[]
   const scope='https://example.test/mark-07/'
-  const client={url:scope+'#/dashboard',focus:async()=>{},navigate:async url=>navigations.push(url)}
+  const client={url:scope+'#/dashboard',focus:async()=>{},navigate:async url=>navigations.push(url),postMessage:m=>messages.push(m.type)}
   const self={registration:{scope,showNotification:async (...args)=>notifications.push(args)},clients:{matchAll:async()=>[client],openWindow:async url=>navigations.push(url)},addEventListener:(name,fn)=>events[name]=fn}
   runInNewContext(readFileSync(new URL('../public/push-events.js',import.meta.url),'utf8'),{self,URL})
   async function push(data){let promise;events.push({data:{json:()=>data},waitUntil:p=>promise=p});await promise}
@@ -25,6 +25,7 @@ test('push worker displays data-only messages and navigates only to approved app
   const route='/time-log?date=2026-12-30&slot=09'
   await push({data:{title:'Daily Log',body:'Update',route,tag:'log-test'}})
   assert.equal(notifications.length,1)
+  assert.deepEqual(messages,['m07:notification'])
   assert.equal(notifications[0][1].data.route,route)
   await click(notifications[0][1].data)
   assert.equal(navigations.at(-1),scope+'#'+route)

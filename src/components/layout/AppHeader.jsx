@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Icon from '../common/Icon'
 import {api} from '../../services/mark07Api'
-import {useRemote} from '../../hooks/useRemote'
-import {formatDate} from '../live/Common'
+import {useRemote,useMutation} from '../../hooks/useRemote'
+import {formatDate,Status} from '../live/Common'
 import ThemeToggle from '../common/ThemeToggle'
 
 import { Link } from 'react-router'
@@ -11,9 +11,18 @@ import { personalPages } from '../../config/navigation'
 export default function AppHeader({ title, date, displayName, onLogout, theme, onThemeChange }) {
   const [expanded, setExpanded] = useState(false)
   const [notices,setNotices]=useState(false)
-  const plans=useRemote(api.plans)
+  const inbox=useRemote(api.notificationInbox)
+  const read=useMutation(inbox.reload)
   const bell=useRef(null)
-  useEffect(()=>{const refresh=()=>plans.reload();window.addEventListener('focus',refresh);window.addEventListener('m07:plans-changed',refresh);return()=>{window.removeEventListener('focus',refresh);window.removeEventListener('m07:plans-changed',refresh)}},[plans.reload])
+  useEffect(()=>{
+    const refresh=()=>{if(document.visibilityState!=='hidden')inbox.reload()}
+    const pushed=event=>{if(event.data?.type==='m07:notification')refresh()}
+    window.addEventListener('focus',refresh)
+    document.addEventListener('visibilitychange',refresh)
+    navigator.serviceWorker?.addEventListener('message',pushed)
+    const timer=setInterval(refresh,60000)
+    return()=>{clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);navigator.serviceWorker?.removeEventListener('message',pushed)}
+  },[inbox.reload])
   const name = displayName?.trim() || 'Profile'
   const controls = useRef(null)
   const profile = useRef(null)
@@ -46,10 +55,11 @@ export default function AppHeader({ title, date, displayName, onLogout, theme, o
       </div></div>}
       <div className="header-controls" ref={controls}>
         {onThemeChange&&<ThemeToggle theme={theme} onChange={onThemeChange}/>}
-        <button type="button" className="round-control m07-bell" ref={bell} aria-label="Upcoming plans" aria-expanded={notices} aria-controls="m07-notifications" onClick={()=>{setExpanded(false);setNotices(v=>!v);plans.reload()}}><Icon name="bell"/>{!!plans.data?.length&&<span className="m07-bell-count">{plans.data.length}</span>}</button>
+        <button type="button" className="round-control m07-bell" ref={bell} aria-label="Notifications" aria-expanded={notices} aria-controls="m07-notifications" onClick={()=>{setExpanded(false);setNotices(v=>!v);inbox.reload()}}><Icon name="bell"/>{!!inbox.data?.count&&<span className="m07-bell-count">{inbox.data.count}</span>}</button>
         <section className="header-panel m07-notification-panel" id="m07-notifications" hidden={!notices}>
-          <h2>Upcoming plans</h2>
-          {plans.error?<p>Could not load plans. <button onClick={plans.reload}>Retry</button></p>:plans.loading&&!plans.data?<p>Loading…</p>:!plans.data?.length?<p>No pending plans.</p>:<ul>{[...plans.data].sort((a,b)=>a.Due_Date__c.localeCompare(b.Due_Date__c)).map(p=><li key={p.key}><Icon name="calendar" size={17}/><span><strong>{p.Name}</strong><small>{formatDate(p.Due_Date__c)}</small></span></li>)}</ul>}
+          <div className="m07-inbox-heading"><h2>Notifications</h2>{!!inbox.data?.count&&<button type="button" disabled={read.busy||inbox.loading} onClick={()=>read.run(api.notificationReadAll,'Notifications cleared.')}>Mark all as read</button>}</div>
+          <Status {...read}/>
+          {inbox.error?<p>Could not load notifications. <button onClick={inbox.reload}>Retry</button></p>:inbox.loading&&!inbox.data?<p>Loading…</p>:!inbox.data?.items?.length?<p>No unread notifications.</p>:<ul>{inbox.data.items.map(p=><li key={p.Id}><Icon name="calendar" size={17}/><span><strong>{p.Name}</strong><small>Plan · {formatDate(p.Due_Date__c)}</small></span><button type="button" disabled={read.busy||inbox.loading} aria-label={'Mark '+p.Name+' as read'} onClick={()=>read.run(()=>api.notificationRead(p.Id),'Marked as read.')}>✓</button></li>)}</ul>}
           <Link to="/plans" onClick={()=>setNotices(false)}><Icon name="edit"/>Manage plans</Link>
         </section>
         <button type="button" className="round-control avatar" ref={profile} aria-label="Profile"

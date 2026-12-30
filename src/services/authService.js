@@ -24,7 +24,7 @@ async function generateCodeChallenge(verifier) {
     return base64UrlEncode(hash);
 }
 
-export async function login(silent = false) {
+export async function login() {
 
     const codeVerifier = generateRandomString();
     const codeChallenge = await generateCodeChallenge(codeVerifier);
@@ -43,8 +43,7 @@ export async function login(silent = false) {
         code_challenge_method: 'S256'
     });
 
-    if (!silent) params.set('prompt','login');
-    else params.set('immediate','true');
+    params.set('prompt','login');
     const authorizationUrl =
         `${config.domain}${config.endpoints.authorize}?${params}`;
 
@@ -327,24 +326,48 @@ export async function logout() {
     } catch { /* In-memory access is already cleared. */ }
     window.history.replaceState(null,'',window.location.pathname);
     if (!token && !refresh) return true;
-    // The Apex API attempts revocation of the authenticated current session.
-    // The direct OAuth endpoint remains the fallback if Apex cannot see the session.
-    let revoked = false;
-    if (token) try {
-        const response = await fetch(config.domain+'/services/apexrest/mark07/v1/logout/',{
-            method:'POST',cache:'no-store',credentials:'omit',redirect:'error',
-            headers:{Authorization:'Bearer '+token,Accept:'application/json'},
-            signal:AbortSignal.timeout(6500)
-        });
-        revoked=response.ok && (await response.json())?.data?.revoked===true;
-    } catch {}
-    if (revoked && !refresh) return true;
+    // Revoke refresh authorization first if issued. Then terminate this access session.
+    let refreshRevoked = !refresh;
+    if (refresh) {
+        refreshRevoked = await revokeOAuth(refresh);
+    }
+    if (token) {
+        try {
+            await fetch(config.domain+'/services/apexrest/mark07/v1/logout/',{
+                method:'POST',cache:'no-store',credentials:'omit',redirect:'error',
+                headers:{Authorization:'Bearer '+token,Accept:'application/json'},
+                signal:AbortSignal.timeout(6500)
+            });
+        } catch {}
+        // Apex may be unavailable; direct revocation is always attempted.
+        await revokeOAuth(token);
+        // Confirm the old token is actually rejected, rather than trusting a 200 logout response.
+        try {
+            const response=await fetch(config.domain+config.endpoints.data+'/'+config.apiVersion+'/',{
+                headers:{Authorization:'Bearer '+token},credentials:'omit',redirect:'error',
+                cache:'no-store',signal:AbortSignal.timeout(8000)
+            });
+            return refreshRevoked && response.status===401;
+        } catch {return false;}
+    }
+    return refreshRevoked;
+}
+
+async function revokeOAuth(token) {
     try {
-        const response = await fetch(config.domain+config.endpoints.revoke,{
+        const response=await fetch(config.domain+config.endpoints.revoke,{
             method:'POST',cache:'no-store',credentials:'omit',
             headers:{'Content-Type':'application/x-www-form-urlencoded'},
-            body:new URLSearchParams({token:refresh||token}),redirect:'error',keepalive:true,signal:AbortSignal.timeout(8000)
+            body:new URLSearchParams({token}),redirect:'error',signal:AbortSignal.timeout(8000)
         });
         return response.ok && !response.redirected;
-    } catch { return false; }
+    } catch {return false;}
+}
+
+// Front-channel Salesforce browser logout; no OAuth token appears in the URL.
+// Salesforce may require its configured Logout URL to return to this application.
+export function logoutBrowser() {
+    const url=new URL('/secur/logout.jsp',config.domain);
+    url.searchParams.set('retUrl',config.redirectUri);
+    window.location.replace(url.href);
 }
