@@ -36,6 +36,7 @@ export function createV2Client(request) {
     dayHistory: (date,signal)=>read('history',{date},signal),
     saveSection: payload=>write('daily','PUT',payload),
     completeTask: key=>write('tasks','POST',undefined,[key,'complete']),
+    deleteTask: key=>write('tasks','POST',undefined,[key,'delete']),
     history: (from,to,signal)=>pages('history',from,to,signal),
     calendar: (from,to,signal)=>pages('calendar',from,to,signal),
     progress: (from,to,signal)=>pages('progress',from,to,signal),

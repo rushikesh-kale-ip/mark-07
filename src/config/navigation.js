@@ -1,6 +1,8 @@
 export const personalPages = {
   '/profile': 'My Profile',
-  '/configuration': 'Configuration'
+  '/phase': 'Phase of Life',
+  '/backup': 'Data & account backup',
+  '/preferences': 'Appearance & accessibility'
 }
 
 // Only these existing hash routes can be restored after sign-in.
@@ -13,12 +15,15 @@ export const pages = {
   '/progress': 'Progress',
   '/calendar': 'Calendar',
   '/rewards': 'Rewards',
-  '/library': 'Library',
+  '/library': 'Notes & mindset',
+  '/configuration': 'Configuration',
+  '/notes': 'Notes & mindset',
+  '/time-log': 'Daily time log',
   '/settings': 'Settings',
   '/skills': 'Skills',
   '/personality': 'My Personality',
   '/phase': 'Phase of Life',
-  '/goals': 'My Goals',
+  '/goals': 'Goals & challenges',
   '/preferences': 'Preferences',
   '/backup': 'Backup',
   ...personalPages
@@ -26,7 +31,7 @@ export const pages = {
 
 export const primaryNavigation = [
   { label: 'Home', icon: 'home', to: '/dashboard' },
-  { label: 'Library', icon: 'library', to: '/library' },
+  { label: 'Configuration', icon: 'settings', to: '/configuration' },
   { label: 'Progress', icon: 'progress', to: '/progress' },
   { label: 'Calendar', icon: 'calendar', to: '/calendar' },
   { label: 'Rewards', icon: 'rewards', to: '/rewards' }

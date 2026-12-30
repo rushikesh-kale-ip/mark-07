@@ -43,12 +43,11 @@ export async function login(silent = false) {
         code_challenge_method: 'S256'
     });
 
+    if (!silent) params.set('prompt','login');
+    else params.set('immediate','true');
     const authorizationUrl =
         `${config.domain}${config.endpoints.authorize}?${params}`;
 
-    if (silent) {
-        params.set('immediate', 'true');
-    }
 
     window.location.assign(authorizationUrl);
 }
@@ -95,6 +94,7 @@ export async function handleCallback() {
         `${config.domain}${config.endpoints.token}`,
         {
             method: 'POST',
+            signal: AbortSignal.timeout(20000),
             cache: 'no-store',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded'
@@ -275,7 +275,7 @@ export async function requestMark07(module, { method = 'GET', segments = [], que
     // Salesforce requires / before the wildcard. Dashboard is the only exact mapping.
     if (version === 2 && !(
         module === 'backup' ? segments.length === 1 && segments[0] === 'history' :
-        module === 'tasks' ? segments.length === 2 && segments[1] === 'complete' : segments.length === 0
+        module === 'tasks' ? segments.length === 2 && ['complete','delete'].includes(segments[1]) : segments.length === 0
     )) throw new Error('Invalid V2 endpoint');
     const path = '/services/apexrest/mark07/v' + version + '/' + module +
         (version === 2 ? (segments.length ? '/' + segments.map(encodeURIComponent).join('/') : '') :
@@ -326,8 +326,8 @@ export async function logout() {
         const response = await fetch(config.domain+config.endpoints.revoke,{
             method:'POST',cache:'no-store',credentials:'omit',
             headers:{'Content-Type':'application/x-www-form-urlencoded'},
-            body:new URLSearchParams({token}),signal:AbortSignal.timeout(4000)
+            body:new URLSearchParams({token}),redirect:'error',keepalive:true,signal:AbortSignal.timeout(8000)
         });
-        return response.ok;
+        return response.ok && !response.redirected;
     } catch { return false; }
 }

@@ -45,7 +45,7 @@ export default function AppHeader({ title, date, displayName, onLogout, theme, o
         <section className="header-panel" id="profile-menu" hidden={!expanded}>
           <h2>{name}</h2>
           {Object.entries(personalPages).map(([to, label]) => (
-            <Link key={to} to={to} onClick={() => setExpanded(false)}><Icon name={to==='/profile'?'people':'settings'}/><span>{label}</span></Link>
+            <Link key={to} to={to} onClick={() => setExpanded(false)}><Icon name={{'/profile':'people','/phase':'calendar','/backup':'archive','/preferences':'sun'}[to]||'settings'}/><span>{label}</span></Link>
           ))}
           <button className="v22-logout" type="button" onClick={()=>{setExpanded(false);onLogout()}}><Icon name="logout"/>Sign out</button>
         </section>

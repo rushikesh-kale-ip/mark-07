@@ -4,13 +4,14 @@ import React, { useState, useEffect, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import LiveDashboard, { useDashboard } from './components/dashboard/LiveDashboard'
 import DayForms from './components/day/DayForms'
+import TimeLog from './components/day/TimeLog.jsx'
 import DayHistory from './components/day/DayHistory'
 import {DayStateProvider} from './components/day/DayState'
 import Tasks from './components/live/Tasks'
-import { Knowledge, Phases, Profile } from './components/live/Catalog'
+import { Knowledge, Phases, Profile, Skills } from './components/live/Catalog'
 import Rewards from './components/live/Rewards'
 import Backup from './components/live/Backup'
-import Personal,{Goals,readPreferences,preferenceKey} from './components/pages/Personal'
+import Personal,{Goals,Notes,Preferences,ConfigurationBack,readPreferences,preferenceKey} from './components/pages/Personal'
 import { watchMinute } from './components/layout/clock'
 import AppShell from './components/layout/AppShell'
 import { dateKey } from './components/dashboard/dates'
@@ -68,21 +69,24 @@ function AuthenticatedApp({onLogout,theme,onThemeChange}) {
       <Routes>
         <Route path="/dashboard" element={<LiveDashboard {...dashboard} now={now} options={options} />} />
         <Route path="/today" element={dated(<DayForms today={serverDate} profile={dashboard.data?.v2?.profile} onChange={refresh}/>)} />
-        <Route path="/tasks" element={dated(<Tasks today={serverDate} profile={dashboard.data?.v2?.profile} onChange={refresh} />)} />
+        <Route path="/tasks" element={dated(<ConfigurationBack><Tasks today={serverDate} profile={dashboard.data?.v2?.profile} onChange={refresh}/></ConfigurationBack>)} />
         <Route path="/today-score" element={dated(<DayHistory today={serverDate} profile={dashboard.data?.v2?.profile} scoresOnly/>)} />
         <Route path="/journal" element={dated(<DayForms today={serverDate} profile={dashboard.data?.v2?.profile} onChange={refresh} journalOnly/>)} />
         <Route path="/progress" element={dated(<DayHistory today={serverDate} profile={dashboard.data?.v2?.profile} overview={dashboard.data?.v2} graphs/>)} />
         <Route path="/calendar" element={dated(<DayHistory today={serverDate} profile={dashboard.data?.v2?.profile}/>)} />
         <Route path="/rewards" element={<Rewards dashboard={dashboard.data} />} />
-        <Route path="/library" element={<Knowledge onChange={refresh} />} />
+        <Route path="/library" element={<ConfigurationBack><Knowledge onChange={refresh}/></ConfigurationBack>}/>
+        <Route path="/notes" element={<ConfigurationBack><Notes onChange={refresh}/></ConfigurationBack>}/>
+        <Route path="/time-log" element={dated(<TimeLog today={serverDate} profile={dashboard.data?.v2?.profile} onChange={refresh}/>)}/>
         <Route path="/personality" element={<Knowledge type="Personality" onChange={refresh} />} />
-        <Route path="/skills" element={<Navigate to="/configuration" replace/>}/>
-        <Route path="/configuration" element={<Personal dashboard={dashboard.data} onChange={refresh} options={options} setOptions={setOptions}/>} />
+        <Route path="/skills" element={<ConfigurationBack><Skills dashboard={dashboard.data} onChange={refresh}/></ConfigurationBack>}/>
+        <Route path="/configuration" element={dated(<Personal today={serverDate} profile={dashboard.data?.v2?.profile}/>)} />
         <Route path="/profile" element={<Profile dashboard={dashboard.data} onChange={refresh} />} />
         <Route path="/phase" element={<Phases onChange={refresh} />} />
-        <Route path="/goals" element={<Goals/>} />
+        <Route path="/goals" element={<ConfigurationBack><Goals onChange={refresh}/></ConfigurationBack>}/>
         <Route path="/backup" element={dated(<Backup onChange={refresh} profile={dashboard.data?.v2?.profile} />)} />
-        {['/settings','/preferences'].map(path => <Route key={path} path={path} element={<Navigate to="/configuration?tab=app" replace/>} />)}
+        <Route path="/settings" element={<Navigate to="/preferences" replace/>}/>
+        <Route path="/preferences" element={<Preferences options={options} setOptions={setOptions} theme={theme} onThemeChange={onThemeChange}/>}/>
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
       </DayStateProvider>
@@ -101,12 +105,8 @@ function App() {
 
   useEffect(() => {
     async function initializeAuth() {
-      const key = 'mark07_logged_in';
-
       try {
-        const resume = sessionStorage.getItem(key) === 'true';
-
-        sessionStorage.removeItem(key);
+        sessionStorage.removeItem('mark07_logged_in');
 
         if (await handleCallback()) {
 
@@ -125,23 +125,8 @@ function App() {
             location.pathname + '#' + path
           );
 
-          sessionStorage.setItem(key, 'true');
-
           setAuthenticated(true);
-
-        } else if (resume) {
-
-          const path = location.hash.slice(1);
-
-          sessionStorage.setItem(
-            returnKey,
-            knownRoute(path) ? path : '/dashboard'
-          );
-
-          await login();
-          return;
         }
-
       } catch (err) {
         setError(err.message);
       }
@@ -155,9 +140,12 @@ function App() {
     setAuthenticated(false)
     setError('')
     setLoading(true)
-    const revoked=await logout()
-    setLoading(false)
-    if(!revoked)setError('Signed out of MARK 07. Salesforce token revocation could not be confirmed.')
+    let revoked=false
+    try { revoked=await logout() }
+    finally {
+      setLoading(false)
+      if(!revoked)setError('Signed out of MARK 07. Salesforce token revocation could not be confirmed.')
+    }
   }
 
   async function startLogin() {

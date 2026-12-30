@@ -79,7 +79,6 @@
 .m07-task-item .m07-priority { border:0; background:#eaf2ff; color:#295a9e; }
 .m07-task-item .m07-priority[data-priority=P1] { background:#ffe9ea; color:#a43d49; }
 .m07-task-item .m07-priority[data-priority=P2] { background:#fff2d6; color:#8c5905; }
-.m07-task-item .reading-actions button { border:0!important; background:#edf2f8!important; }
 .m07-selected-date { border-radius:10.4px; padding:14px; background:#eaf3ff; margin-bottom:12px; flex-wrap:wrap; }
 .m07-selected-date h2 { color:#215eae; font-weight:650; }
 .m07-history-section { background:#f6f9ff; border-radius:13px; padding:18px; margin-top:14px; }

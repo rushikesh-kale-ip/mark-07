@@ -11,6 +11,7 @@ import {useRemote} from '../../hooks/useRemote'
 import {activeSkillOptions} from '../../services/v2Client'
 import {sections,fieldsFor} from './fields'
 import {optionText,ratingText,scoreLabel} from './presentation'
+import {TimeLogHistory} from './TimeLog.jsx'
 import {DailyResults,Charts} from './ScoreViews'
 import {editable} from './window.js'
 import {charts} from './chartDefs.js'
@@ -26,6 +27,12 @@ function display(field,value,row){
   if(field.type==='rating')return ratingText(field,value)
   return field.type==='select'?optionText(value):String(value)
 }
+function Journal({row,canEdit}){
+  return <Accordion title="Daily time log" icon="clock" tone="career">
+    <TimeLogHistory row={row}/>
+    {canEdit&&<Link to={'/time-log?date='+row.date}>Edit time log ↗</Link>}
+  </Accordion>
+}
 function Day({row,canEdit}){
   const ordered=[sections[5],...sections.slice(0,5)]
   return <GlassCard className="m07-day-detail m07-v2-day-detail">
@@ -39,8 +46,9 @@ function Day({row,canEdit}){
         <div className="m07-history-values">{fieldsFor(section).filter(f=>values[f.key]!=null).map(f=><div className="m07-history-value" key={f.key}><small>{f.label}</small><strong>{display(f,values[f.key],row)}</strong></div>)}</div>
       </Accordion>
     })}
+    <Journal row={row} canEdit={canEdit}/>
     <DailyResults row={row}/>
-    <Accordion title="Other daily activity" icon="tasks" tone="execution"><section className="m07-activity-detail"><h3>Completed tasks</h3>{row.completedTasks?.length?<ul>{row.completedTasks.map(t=><li key={t.key}><strong>{t.name}</strong> · {t.priority}{t.obstacle&&<p>Difficulty: {t.obstacle}</p>}</li>)}</ul>:<small>None recorded</small>}</section>
+    <Accordion title="Other daily activity" icon="tasks" tone="execution"><section className="m07-activity-detail"><h3>Completed tasks</h3>{row.completedTasks?.length?<ul>{row.completedTasks.map(t=><li key={t.key}><strong>{t.name}</strong> · {t.priority}{t.deleted?' · Deleted':t.completed?' · Completed':' · Not completed'}{t.obstacle&&<p>Difficulty: {t.obstacle}</p>}</li>)}</ul>:<small>None recorded</small>}</section>
     <section className="m07-activity-detail"><h3>Achievements unlocked</h3>{row.achievements?.length?<ul>{row.achievements.map(a=><li key={a.key}>{a.label||a.key}</li>)}</ul>:<small>None recorded</small>}</section>
     {!!Object.keys(row.rollingBadges||{}).length&&<section className="m07-activity-detail"><h3>30-day badges on this date</h3><div className="m07-history-values">{Object.entries(row.rollingBadges).map(([id,b])=><div key={id} className="m07-history-value"><small>{scoreLabel(id)}</small><strong>{b.rank} · {b.mean}%</strong><small>{b.observations} observations</small></div>)}</div></section>}
     {['actions','knowledge'].map(group=>row.activity?.[group]?.length>0&&
@@ -65,7 +73,7 @@ function SelectedDay({date,today,profile,scoresOnly}){
     return {row,legacy:legacy.exists?legacy:null}
   },[date,profile?.v2Start])
   const resource=useRemote(load,date)
-  return <Remote resource={resource}>{({row,legacy})=>row.exists?(scoresOnly?<GlassCard className="m07-today-results"><DailyResults key={date} row={row}/></GlassCard>:<Day key={date} row={row} canEdit={editable(date,today,profile)}/>):legacy?<GlassCard className="m07-day-detail"><h2>{formatDate(date)}</h2>{scoresOnly?<Link to={'/calendar?date='+date}>View entry ↗</Link>:<RecordedDay d={legacy}/>}</GlassCard>:<GlassCard><h2>{formatDate(date)}</h2><p>No record on this date.</p>{editable(date,today,profile)&&<Link to={'/today?date='+date}>Add entry ↗</Link>}</GlassCard>}</Remote>
+  return <Remote resource={resource}>{({row,legacy})=>row.exists?(scoresOnly?<GlassCard className="m07-today-results"><AccordionGroup key={date}><DailyResults row={row}/><Journal row={row} canEdit={editable(date,today,profile)}/></AccordionGroup></GlassCard>:<Day key={date} row={row} canEdit={editable(date,today,profile)}/>):legacy?<GlassCard className="m07-day-detail"><h2>{formatDate(date)}</h2>{scoresOnly?<Link to={'/calendar?date='+date}>View entry ↗</Link>:<RecordedDay d={legacy}/>}</GlassCard>:<GlassCard><h2>{formatDate(date)}</h2><p>No record on this date.</p>{editable(date,today,profile)&&<Link to={'/today?date='+date}>Add entry ↗</Link>}</GlassCard>}</Remote>
 }
 function CalendarGrid({date,today,profile,setParams}){
   const from=dateKey(new Date(date.getFullYear(),date.getMonth(),1))

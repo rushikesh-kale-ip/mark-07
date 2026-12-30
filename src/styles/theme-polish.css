@@ -132,3 +132,114 @@
  :root[data-theme="dark"] .glass-app:not(.entry-screen) :is(.primary-nav,.header-panel,.app-sidebar),:root[data-theme="dark"] .glass-app .glass-modal,
  :root[data-theme="dark"] .glass-app:not(.entry-screen) .app-frame::before,:root[data-theme="dark"] .m07-welcome-clock{background:var(--sheet);backdrop-filter:none}
 }
+
+/* V2.4.7: neutral calendar surfaces, accents only on the icon/indicator. */
+.glass-app .m07-day-detail .m07-accordion,.glass-app .m07-time-log .m07-accordion {
+ background:var(--surface-glass);border:1px solid var(--surface-edge);border-inline-start:2px solid color-mix(in srgb,var(--accordion-accent) 65%,transparent);
+}
+.glass-app .m07-day-detail .m07-accordion>summary,.glass-app .m07-time-log .m07-accordion>summary {background:transparent}
+.glass-app .m07-day-detail .m07-accordion .m07-history-value {background:transparent;color:var(--ink)}
+.glass-app .m07-day-detail .m07-accordion .m07-history-value small {color:var(--accordion-accent)}
+.m07-time-history {display:grid;gap:8px}
+.m07-time-history>div {padding:9px;border-bottom:1px solid var(--surface-rule)}
+.m07-time-history small {color:var(--accent);font-weight:650}
+.m07-time-history p,.m07-time-existing {white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}
+.m07-time-log {display:grid;gap:10px}
+.m07-char-count {display:block;text-align:right;color:var(--sub);font-size:11px;font-variant-numeric:tabular-nums}
+.glass-app .m07-configuration-links {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.glass-app .m07-configuration-links .v22-profile-link .v22-feature-icon {background:color-mix(in srgb,var(--config-tone) 15%,var(--surface-field));color:var(--config-tone);box-shadow:none;width:42px;height:42px}
+.m07-config-back {justify-self:start;color:var(--accent);font-weight:600}
+.m07-config-overview {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.m07-config-summary h3 svg {color:var(--config-tone);flex:none}
+.m07-config-summary ul {padding-inline-start:18px;margin:10px 0;overflow-wrap:anywhere}
+.glass-app .m07-task-item[data-priority=P1] {border-inline-start:3px solid var(--coral-ink)}
+.glass-app .m07-task-item[data-priority=P2] {border-inline-start:3px solid var(--amber-ink)}
+.glass-app .m07-history-task[data-done=true] small {color:var(--green)}
+.glass-app .m07-library-card[data-kind="Sticky Note"] {--kind-ink:var(--amber-ink);--kind-tint:var(--amber-tint)}
+.glass-app .m07-library-card[data-kind=Manifestation] {--kind-ink:var(--cyan-ink);--kind-tint:var(--cyan-tint)}
+.glass-app .m07-welcome-clock {box-shadow:none;border-bottom:1px solid var(--surface-rule);background:var(--surface-glass)}
+.glass-app .m07-welcome-clock .brand {display:flex;align-items:center;gap:7px;height:auto;min-width:0;white-space:nowrap;padding:0;border:0;color:var(--ink)}
+.glass-app .m07-welcome-clock .m07-theme-toggle {box-shadow:none}
+.m07-welcome-date {margin-left:auto;display:grid;text-align:right;gap:2px;line-height:1.2}
+.m07-welcome-date time {font-size:12px;color:var(--sub);white-space:nowrap}
+@media(max-width:480px){
+ .glass-app .m07-welcome-clock .brand {font-size:12px;letter-spacing:.06em}
+ .glass-app .m07-welcome-clock .brand svg {width:28px;height:28px}
+ .m07-welcome-date time {font-size:11px}
+ .glass-app.entry-screen {padding-top:calc(80px + env(safe-area-inset-top,0px))}
+ .glass-app .m07-configuration-links {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .glass-app .m07-configuration-links .v22-profile-link {padding:11px;gap:7px}
+ .glass-app .m07-configuration-links .v22-profile-link .v22-feature-icon {width:32px;height:32px}
+ .glass-app .m07-configuration-links .v22-profile-link strong {font-size:13px;overflow-wrap:anywhere}
+ .glass-app .v22-config-tabs {flex-wrap:wrap}
+ .glass-app .v22-config-tabs button {flex:1 1 100%;justify-content:flex-start}
+}
+/* Dark surfaces: audit remaining light-only treatments and preserve status semantics. */
+:root[data-theme=dark] .glass-app .v22-config-tabs button {color:var(--sub);box-shadow:none}
+:root[data-theme=dark] .glass-app .v22-config-tabs button[aria-pressed=true] {background:var(--surface-field);color:var(--accent)}
+:root[data-theme=dark] .glass-app .day-tabs button:is(:hover,[aria-pressed=true]),
+:root[data-theme=dark] .glass-app .day-v2 .m07-tags .m07-check:has(:checked){background:color-mix(in srgb,var(--metric-color) 12%,var(--surface-field));color:var(--metric-color);border-color:var(--metric-color)}
+:root[data-theme=dark] .glass-app :is(.trait-radar,.health-weights,.trait-buttons button strong,.impact-note,.v21-readout span){color:var(--ink)}
+:root[data-theme=dark] .glass-app :is(.v21-readout span,.day-v2 .impact-toggle,.day-v2 .impact-context,.impact-list span,.day-v2 .m07-reference,.day-v2 .day-results,.day-results dl div){background:var(--surface-field);color:var(--sub);border-color:var(--surface-edge)}
+:root[data-theme=dark] .glass-app .impact-list [data-dir=up]{color:var(--green);background:var(--emerald-tint)}
+:root[data-theme=dark] .glass-app .impact-list :is([data-dir=down],[data-dir=pressure]){color:var(--coral-ink);background:var(--coral-tint)}
+:root[data-theme=dark] .glass-app .impact-list :is([data-dir=mid],[data-dir=conditional]){color:var(--amber-ink);background:var(--amber-tint)}
+:root[data-theme=dark] .glass-app .day-v2 :is(.trait-buttons,.weight-options) button{color:var(--ink)}
+:root[data-theme=dark] .glass-app .day-v2 :is(.trait-buttons,.weight-options) button:is([data-linked=true],[aria-pressed=true],:hover){background:color-mix(in srgb,var(--axis) 16%,var(--surface-field));border-color:var(--axis)}
+:root[data-theme=dark] .glass-app :is(.v22-show-more,.m07-back-calendar,.m07-task-date-filter button){background:var(--blue-tint);color:var(--blue-ink)}
+:root[data-theme=dark] .glass-app .m07-task-date-filter button[aria-pressed=true]{background:var(--action-fill);color:var(--action-ink)}
+:root[data-theme=dark] .glass-app .m07-task-item[data-priority=P1] .m07-priority{background:var(--coral-tint);color:var(--coral-ink)}
+:root[data-theme=dark] .glass-app .m07-task-item[data-priority=P2] .m07-priority{background:var(--amber-tint);color:var(--amber-ink)}
+:root[data-theme=dark] .glass-app .m07-history-section details:not(.m07-accordion){background:var(--surface-field);color:var(--ink)}
+:root[data-theme=dark] .glass-app .m07-performance-card:hover{background:color-mix(in srgb,var(--metric-lumen,var(--metric-color)) 12%,var(--surface-glass));border-color:var(--surface-edge)}
+:root[data-theme=dark] .glass-app .m07-welcome-clock{background:#222740de;box-shadow:none}
+:root[data-theme=dark] .glass-app .m07-day-detail .m07-accordion{background:var(--surface-glass);border-color:var(--surface-edge);border-inline-start-color:color-mix(in srgb,var(--accordion-accent) 65%,transparent)}
+@media(forced-colors:active){
+ .glass-app .m07-day-detail .m07-accordion,.glass-app .m07-time-log .m07-accordion{background:Canvas;border:1px solid CanvasText}
+}
+@media(max-width:480px){
+ .glass-app .primary-nav .nav-item[href="#/configuration"]{font-size:clamp(8px,2.45vw,11px);letter-spacing:-.02em}
+}
+.glass-app .m07-history-task[data-deleted=true] small{color:var(--coral-ink)}
+
+/* Configuration workspace */
+.glass-app .m07-config-summary {display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+.glass-app .m07-config-summary :is(h3,ul,small){margin:0;line-height:1.45}
+.glass-app .m07-config-summary .summary-empty {display:block;color:var(--sub);padding-inline-start:29px}
+.glass-app .record-workspace {display:grid;grid-template-columns:minmax(290px,35fr) minmax(0,65fr);align-items:start;gap:clamp(12px,1.5vw,22px);text-align:left}
+.record-workspace :is(.record-editor,.workspace-page,.m07-page,.reading-grid,.reading,.m07-fieldset,.daily-form,.daily-form label,.library-tools){min-width:0;max-width:100%}
+.glass-app .record-workspace .record-editor {padding:clamp(14px,1.4vw,22px)}
+.record-editor summary,.m07-task-history summary {cursor:pointer;display:flex;align-items:center;gap:9px;list-style:none;flex-wrap:wrap;font-weight:700;font-size:17px;min-height:40px;color:var(--ink)}
+.record-editor summary svg {color:var(--accent)}
+.record-editor summary::-webkit-details-marker,.m07-task-history summary::-webkit-details-marker {display:none}
+.record-workspace summary::after {content:'';margin-inline-start:auto;border:solid currentColor;border-width:0 2px 2px 0;width:7px;height:7px;transform:rotate(45deg);margin-right:5px}
+.record-workspace details[open]>summary::after {transform:rotate(225deg)}
+.record-workspace .m07-task-history summary small {color:var(--sub);font-weight:500}
+.glass-app .record-editor .m07-fieldset {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0;margin:12px 0 0;border:0}
+.glass-app .record-workspace .library-tools {display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.glass-app .record-workspace .library-tools :is(input[type=search],select) {flex:1 1 130px;width:0;min-width:0;min-height:44px}
+.glass-app .record-workspace .library-tools input[type=search] {flex-grow:2}
+.record-workspace .library-tools label {display:flex;align-items:center;gap:7px;color:var(--sub);font-size:14px}
+.glass-app .record-workspace .library-tools input[type=checkbox]{flex:none;width:18px;height:18px;accent-color:var(--accent)}
+.glass-app .record-workspace .reading-actions button,.glass-app .record-workspace .record-editor .text-link {
+  color:var(--ink);background:var(--surface-field);border:1px solid var(--surface-edge);box-shadow:none;padding:8px 12px;min-height:40px;border-radius:var(--field-radius);font-weight:600
+}
+.glass-app .record-workspace .reading-actions button[data-action=delete]{color:var(--coral-ink);background:var(--coral-tint)}
+.glass-app .record-workspace .reading-actions button:hover {border-color:currentColor}
+.glass-app .record-workspace .m07-task-item {padding:12px 14px;overflow-wrap:anywhere;display:grid;gap:6px}
+.glass-app .record-workspace .m07-task-item .row {flex-wrap:wrap;gap:6px}
+.glass-app .record-workspace .m07-task-item :is(h3,p,.reading-actions) {margin:0;min-width:0}
+.glass-app .record-workspace .m07-task-item .reading-actions {justify-content:flex-end}
+.glass-app .record-workspace .record-editor :is(input,textarea,select),.glass-app .m07-time-log :is(textarea,select) {display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin-top:4px}
+.glass-app .m07-time-log {width:min(100%,740px);box-sizing:border-box;justify-self:center;text-align:left}
+.glass-app .m07-time-log .daily-form {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.glass-app .m07-time-log .m07-char-count {margin-top:-9px}
+.glass-app .m07-time-history p,.m07-time-existing {white-space:pre-wrap;overflow-wrap:anywhere}
+:root[data-theme=dark] .glass-app :is(.record-workspace,.m07-time-log) :is(input:not([type=checkbox]),select,textarea) {color:var(--ink);background:var(--surface-field);border-color:var(--surface-edge)}
+@media(max-width:900px){
+ .glass-app .record-workspace {grid-template-columns:minmax(0,1fr)}
+ .glass-app .record-workspace .library-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .glass-app .record-workspace .library-tools :is(input[type=search],select) {width:100%;font-size:16px;box-sizing:border-box}
+ .glass-app .record-workspace .library-tools input[type=search]{grid-column:1/-1}
+ .glass-app .record-workspace .reading-actions button {min-height:44px}
+}

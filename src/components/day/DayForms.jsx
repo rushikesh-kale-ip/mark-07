@@ -177,6 +177,7 @@ function Form({section,date,row,skills,next,onNext,profile,onSaved,onReload,serv
       </details>})}
       </fieldset>
     </GlassCard>
+    {section.id==='reflection'&&<Link to={'/time-log?date='+date}>Daily time log ↗</Link>}
     <GlassCard className="m07-save">
       <Status error={error} busy={busy}/>
       {conflict&&<div className="day-conflict">

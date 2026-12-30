@@ -22,7 +22,7 @@ test('dashboard savings displays Apex current projection, including zero and bey
  assert.equal(savingsMetric({averages:{economic:50}}).value,null)
 })
 test('profile has distinct navigation and sign out clears local session and attempts revocation',()=>{
- assert.deepEqual(Object.keys(personalPages),['/profile','/configuration'])
+ assert.deepEqual(Object.keys(personalPages),['/profile','/phase','/backup','/preferences'])
  const auth=read('src/services/authService.js').split('export async function logout()')[1]
  assert.match(auth,/accessToken = null/)
  assert.match(auth,/sessionStorage.removeItem/)

@@ -1,12 +1,14 @@
-import React from 'react'
-import Modal from '../common/Modal'
-import {api,keyOf} from '../../services/mark07Api'
+import React,{useCallback} from 'react'
+import CountedField from '../common/CountedField'
+import {dateKey,localDay,shift} from '../dashboard/dates'
+import RecordEditor from '../common/RecordEditor'
+import {api,v2,keyOf} from '../../services/mark07Api'
 import {useRemote,useMutation} from '../../hooks/useRemote'
 import {Actions,Remote,Status,formatDate} from '../live/Common'
-import {Link,useSearchParams} from 'react-router'
+import {Link} from 'react-router'
 import Icon from '../common/Icon'
 import GlassCard from '../common/GlassCard'
-import {Skills} from '../live/Catalog'
+import {Knowledge} from '../live/Catalog'
 
 export const preferenceKey='mark07:preferences'
 export function readPreferences(){
@@ -16,71 +18,103 @@ export function readPreferences(){
     return Object.fromEntries(Object.entries(defaults).map(([key,value])=>[key,typeof saved?.[key]==='boolean'?saved[key]:value]))
   }catch{return defaults}
 }
-function Preferences({options,setOptions}){
+export function Preferences({options,setOptions,theme,onThemeChange}){
   const toggle=name=>setOptions(prev=>({...prev,[name]:!prev[name]}))
   return <GlassCard className="v22-config-card">
     <h2 className="m07-icon-label"><Icon name="sun"/>Appearance &amp; accessibility</h2>
     {[[ 'reduce','Reduce motion'],['clock24','24-hour clock']].map(([key,label])=><label key={key} className="v22-toggle-row"><span>{label}</span><input type="checkbox" checked={options[key]} onChange={()=>toggle(key)}/></label>)}
-    <small>Saved on this device.</small>
+    <label className="v22-toggle-row"><span>Dark theme</span><input type="checkbox" checked={theme==='dark'} onChange={e=>onThemeChange(e.target.checked?'dark':'light')}/></label><small>Saved on this device.</small>
   </GlassCard>
 }
-export default function Personal({dashboard,onChange,options,setOptions}){
-  const [params,setParams]=useSearchParams()
-  const active=params.get('tab')==='app'?'app':'skills'
+export const configurationLinks=[
+  ['/tasks','Tasks','tasks','execution'],['/goals','Goals & challenges','target','career'],
+  ['/notes','Notes & mindset','journal','purple'],['/skills','Skills','skills','green'],
+  ['/time-log','Daily time log','clock','life']
+]
+export function ConfigurationBack({children}){
+  return <div className="m07-page"><Link className="m07-config-back" to="/configuration">← Configuration</Link>{children}</div>
+}
+export default function Personal({today,profile}){
+  const load=useCallback(async signal=>{
+    const [tasks,day]=await Promise.all([api.tasks(signal),v2.dayHistory(today,signal)])
+    return {tasks,day}
+  },[today])
+  const resource=useRemote(load,today)
+  const yesterday=dateKey(shift(localDay(today),-1))
+  const created=t=>{try{return new Intl.DateTimeFormat('sv-SE',{timeZone:profile?.timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t.CreatedDate))}catch{return ''}}
   return <div className="workspace-page v22-config">
-    <div className="v22-config-tabs" role="group" aria-label="Configuration section">
-      {[['skills','Skills','skills'],['app','App settings','settings']].map(([key,label,icon])=><button key={key} aria-pressed={active===key} onClick={()=>setParams({tab:key})}><Icon name={icon}/>{label}</button>)}
-    </div>
-    {active==='skills'?<Skills dashboard={dashboard} onChange={onChange}/>:<>
-      <Preferences options={options} setOptions={setOptions}/>
-      <GlassCard className="v22-config-card">
-        <h2>Data &amp; account</h2>
-        <Link className="v22-setting-link" to="/today?section=finance"><Icon name="cash"/>Financial settings <span>›</span></Link>
-        <Link className="v22-setting-link" to="/backup"><Icon name="archive"/>Backup and restore <span>›</span></Link>
-      </GlassCard>
-    </>}
+    <div className="m07-configuration-links">{configurationLinks.map(([to,title,icon,tone])=><Link className="v22-profile-link" key={to} to={to} style={{'--config-tone':'var(--'+tone+')'}}><span className="v22-feature-icon"><Icon name={icon}/></span><strong>{title}</strong><span>›</span></Link>)}</div>
+    <Remote resource={resource}>{({tasks,day})=><div className="m07-config-overview">
+      {[
+        ['Completed today',(day.completedTasks||[]).filter(t=>t.completed).map(t=>t.name),'tasks','green'],
+        ['Added yesterday',[...new Map([...tasks,...(day.completedTasks||[]).map(t=>t.task).filter(Boolean)].filter(t=>created(t)===yesterday).map(t=>[keyOf(t),t.Name])).values()],'clock','career'],
+        ['P1 short-term',tasks.filter(t=>t.Priority__c==='P1'&&t.Type__c==='Task').map(t=>t.Name),'bolt','execution']
+      ].map(([title,items,icon,tone])=><GlassCard key={title} className="m07-config-summary" style={{'--config-tone':'var(--'+tone+')'}}><h3 className="m07-icon-label"><Icon name={icon}/>{title}</h3>{items.length?<ul>{items.map((name,i)=><li key={i}>{name}</li>)}</ul>:<small className="summary-empty">No tasks</small>}</GlassCard>)}
+    </div>}</Remote>
   </div>
 }
+export function Notes({onChange}){
+  return <Knowledge onChange={onChange}/>
+}
 
-export function Goals(){
+const types=['Goal','Problem','Learning Implementation']
+export function Goals({onChange}){
   const resource=useRemote(api.actions)
   const [editor,setEditor]=React.useState(null)
-  const mutation=useMutation(resource.reload)
+  const [generation,reset]=React.useReducer(n=>n+1,0)
+  const [archive,setArchive]=React.useState(false)
+  const [status,setStatus]=React.useState('All')
+  const [type,setType]=React.useState('')
+  const [query,setQuery]=React.useState('')
+  const mutation=useMutation(()=>{resource.reload();onChange?.()})
   async function save(event){
     event.preventDefault()
     const data=Object.fromEntries(new FormData(event.currentTarget))
     data.Due_Date__c ||= null
-    if(await mutation.run(()=>api.actionSave(keyOf(editor),data)))setEditor(null)
+    if(!editor)data.Active__c=true
+    if(await mutation.run(()=>api.actionSave(keyOf(editor),data))){
+      setType(data.Type__c);setStatus('All');setQuery('');setArchive(editor?.Active__c===false)
+      setEditor(null);reset()
+    }
   }
-  return <div className="m07-page">
-    <GlassCard><div className="row">
-      <h2>Goals, problems and learning</h2>
-      <button className="daily-action" onClick={()=>setEditor({})}>+ Add entry</button>
-    </div>{!editor&&<Status {...mutation}/>}</GlassCard>
-    <Remote resource={resource}>{rows=><div className="reading-grid">
-      {!rows.length&&<GlassCard>Use Add entry to set your first goal.</GlassCard>}
-      {rows.map(row=><GlassCard key={keyOf(row)} className="reading">
-        <small>{row.Type__c} · {row.Status__c}</small><h2>{row.Name}</h2>
-        {row.Due_Date__c&&<small>Due {formatDate(row.Due_Date__c)}</small>}
-        <p>{row.Details__c}</p>
-        <Actions><button onClick={()=>setEditor(row)}>Edit</button>
-          <button disabled={mutation.busy} onClick={()=>{if(window.confirm('Delete this entry?'))mutation.run(()=>api.actionDelete(keyOf(row)),'Entry removed.')}}>Delete</button>
-        </Actions>
-      </GlassCard>)}
-    </div>}</Remote>
-    {editor&&<Modal title={editor.Name?'Edit entry':'Add entry'} onClose={()=>!mutation.busy&&setEditor(null)}>
+  const options=types.map(t=><option key={t}>{t}</option>)
+  return <div className="record-workspace">
+    <RecordEditor key={keyOf(editor)||generation} title={editor?'Edit entry':'Add entry'} editing={!!editor} onClose={()=>!mutation.busy&&setEditor(null)}>
       <form className="daily-form" onSubmit={save}><fieldset className="m07-fieldset" disabled={mutation.busy}>
-        <label>Type<select name="Type__c" defaultValue={editor.Type__c||'Goal'}>
-          <option>Goal</option><option>Problem</option><option>Learning Implementation</option>
-        </select></label>
-        <label>Name<input name="Name" defaultValue={editor.Name} required maxLength={80}/></label>
-        <label>Status<select name="Status__c" defaultValue={editor.Status__c||'Open'}>
+        <label>Type<select name="Type__c" defaultValue={editor?.Type__c||type||'Goal'}>{options}</select></label>
+        <label>Name<CountedField as="input" name="Name" defaultValue={editor?.Name} required maxLength={80}/></label>
+        <label>Status<select name="Status__c" defaultValue={editor?.Status__c||'Open'}>
           <option>Open</option><option>In Progress</option><option>Blocked</option><option>Completed</option>
         </select></label>
-        <label>Due date<input type="date" name="Due_Date__c" defaultValue={editor.Due_Date__c||''}/></label>
-        <label>Details<textarea name="Details__c" rows={4} maxLength={8192} defaultValue={editor.Details__c}/></label>
-        <Status {...mutation}/><button className="daily-action">Save entry</button>
+        <label>Due date<input type="date" name="Due_Date__c" defaultValue={editor?.Due_Date__c||''}/></label>
+        <label>Details<CountedField name="Details__c" rows={4} maxLength={8192} defaultValue={editor?.Details__c}/></label>
+        <button className="daily-action">Save entry</button>
       </fieldset></form>
-    </Modal>}
+    </RecordEditor>
+    <div className="m07-page">
+      <Status {...mutation}/>
+      <GlassCard><div className="library-tools record-tools">
+        <input type="search" aria-label="Search entries" placeholder="Search entries" value={query} onChange={e=>setQuery(e.target.value)}/>
+        <select aria-label="Entry type" value={type} onChange={e=>setType(e.target.value)}><option value="">All types</option>{options}</select>
+        <select aria-label="Status" value={status} onChange={e=>setStatus(e.target.value)}>{['All','Open','In Progress','Blocked','Completed'].map(s=><option key={s} value={s}>{s==='All'?'All statuses':s}</option>)}</select>
+        <select aria-label="Archive filter" value={archive?'archived':'active'} onChange={e=>setArchive(e.target.value==='archived')}><option value="active">Active</option><option value="archived">Archived</option></select>
+      </div></GlassCard>
+      <Remote resource={resource}>{all=>{
+        const rows=all.filter(r=>(!type||r.Type__c===type)&&(r.Active__c!==false)!==archive&&(status==='All'||r.Status__c===status)&&
+          (r.Name+' '+(r.Details__c||'')).toLowerCase().includes(query.toLowerCase()))
+        return <div className="reading-grid">
+          {!rows.length&&<GlassCard>No matching entries.</GlassCard>}
+          {rows.map(row=><GlassCard key={keyOf(row)} className="reading">
+            <small className="m07-icon-label"><Icon name={row.Type__c==='Goal'?'target':row.Type__c==='Problem'?'shield':'skills'}/>{row.Type__c} · {row.Status__c}</small>
+            <h2>{row.Name}</h2>{row.Due_Date__c&&<small>Due {formatDate(row.Due_Date__c)}</small>}<p>{row.Details__c}</p>
+            <Actions><button disabled={mutation.busy} onClick={()=>setEditor(row)}>Edit</button>
+              <button disabled={mutation.busy} onClick={()=>mutation.run(()=>api.actionSave(keyOf(row),{Active__c:row.Active__c===false}))}>{row.Active__c===false?'Unarchive':'Archive'}</button>
+              <button data-action="delete" disabled={mutation.busy} onClick={async()=>{
+                if(window.confirm('Delete this entry?')&&await mutation.run(()=>api.actionDelete(keyOf(row)),'Entry removed.')&&keyOf(row)===keyOf(editor))setEditor(null)
+              }}>Delete</button></Actions>
+          </GlassCard>)}
+        </div>
+      }}</Remote>
+    </div>
   </div>
 }
