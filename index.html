@@ -10,7 +10,11 @@
   #m07-bootstrap { position:fixed; inset:0; display:grid; place-items:center; z-index:100; text-align:center; font:500 14px/1.5 system-ui,sans-serif; color:#26334d; background:#e0d9f4 }
   html[data-theme="dark"] #m07-bootstrap {color:#e7eaff;background:#14172b}
   #m07-bootstrap .m07-loading {display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px}
-  #m07-bootstrap .m07-launch-logo {width:min(56vw,26vh,220px);aspect-ratio:1}
+  #m07-bootstrap .m07-launch-logo {position:relative;width:min(56vw,26vh,220px);aspect-ratio:1;display:block;background:url('/mark07-logo.png') center/62% auto no-repeat}
+  #m07-bootstrap .m07-launch-logo::before {content:none}
+  #m07-bootstrap .m07-launch-logo::after {content:"";position:absolute;inset:5%;border:1px solid #4986c780;border-radius:50%;background:radial-gradient(circle at 50% 3px,#fff 2px,#4edbff 4px,transparent 9px);animation:m07-bootstrap-orbit 2.8s linear infinite;will-change:transform}
+  @keyframes m07-bootstrap-orbit {to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){#m07-bootstrap .m07-launch-logo::after{animation:none}}
   #m07-bootstrap-recovery {max-width:290px}
   #m07-bootstrap-recovery button {font:inherit;min-height:44px;padding:8px 20px;border:1px solid currentColor;border-radius:10px;background:transparent;color:inherit;cursor:pointer}
 </style>

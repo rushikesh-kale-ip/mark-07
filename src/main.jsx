@@ -9,6 +9,7 @@ import DayHistory from './components/day/DayHistory'
 import {DayStateProvider} from './components/day/DayState'
 import Tasks from './components/live/Tasks'
 import { Knowledge, Phases, Profile, Skills } from './components/live/Catalog'
+import {Plans,NotificationSettings} from './components/pages/Notifications'
 import Rewards from './components/live/Rewards'
 import Backup from './components/live/Backup'
 import Personal,{Goals,Notes,Preferences,ConfigurationBack,readPreferences,preferenceKey} from './components/pages/Personal'
@@ -37,6 +38,7 @@ import './styles/v21.css'
 import './styles/v22.css'
 import './styles/glass-consistency.css'
 import './styles/theme-polish.css'
+import './styles/notifications.css'
 import {getTheme,applyTheme} from './services/theme.js'
 import { HashRouter, Routes, Route, Navigate } from "react-router"
 import { login, handleCallback, logout } from "./services/authService"
@@ -81,6 +83,8 @@ function AuthenticatedApp({onLogout,theme,onThemeChange}) {
         <Route path="/personality" element={<Knowledge type="Personality" onChange={refresh} />} />
         <Route path="/skills" element={<ConfigurationBack><Skills dashboard={dashboard.data} onChange={refresh}/></ConfigurationBack>}/>
         <Route path="/configuration" element={dated(<Personal today={serverDate} profile={dashboard.data?.v2?.profile}/>)} />
+        <Route path="/plans" element={dated(<ConfigurationBack><Plans today={serverDate}/></ConfigurationBack>)} />
+        <Route path="/notification-settings" element={<ConfigurationBack><NotificationSettings/></ConfigurationBack>} />
         <Route path="/profile" element={<Profile dashboard={dashboard.data} onChange={refresh} />} />
         <Route path="/phase" element={<Phases onChange={refresh} />} />
         <Route path="/goals" element={<ConfigurationBack><Goals onChange={refresh}/></ConfigurationBack>}/>

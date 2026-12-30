@@ -1,0 +1,25 @@
+.glass-app .m07-bell {position:relative;flex:none}
+.m07-bell-count {position:absolute;top:1px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:12px;background:#be3c67;color:white;font-size:10px;font-weight:750;display:grid;place-items:center}
+.glass-app .m07-notification-panel {width:min(90vw,320px);max-height:min(65vh,450px);overflow:auto}
+.m07-notification-panel ul {list-style:none;padding:0;margin:0}
+.m07-notification-panel li {display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--surface-rule);overflow-wrap:anywhere}
+.m07-notification-panel li svg {flex:none;color:var(--career)}
+.m07-notification-panel li span,.m07-plan-list article>span {display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.m07-notification-panel li small,.m07-plan-list small {color:var(--sub)}
+.m07-plan-list {display:grid;gap:8px}
+.m07-plan-list article {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px;border:1px solid var(--surface-edge);border-radius:var(--card-radius);background:var(--surface-field)}
+.m07-notification-settings p {margin-block:8px}
+@media(max-width:420px) {
+  .glass-app:not(.entry-screen) .app-sidebar .brand {gap:5px}
+  .glass-app:not(.entry-screen) .app-sidebar .brand .wordmark {font-size:12px;letter-spacing:.12em}
+  .glass-app:not(.entry-screen) .app-header .header-controls {gap:5px}
+  .glass-app:not(.entry-screen) .header-controls .round-control {width:37px;height:37px;min-width:37px;min-height:37px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .m07-launch-logo::after,.m07-entry-art::after {animation:m07-mobile-orbit 3s linear infinite;will-change:transform;transform-origin:center}
+  .entry-screen .e7-print svg {animation:m07-fingerprint-glow 2.4s ease-in-out infinite}
+  @keyframes m07-mobile-orbit {from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  @keyframes m07-fingerprint-glow {50%{opacity:.62;transform:scale(.97)}}
+}
+
+.entry-screen .m07-entry-top .m07-entry-date {text-align:right;padding:8px max(15px,env(safe-area-inset-right)) 0 8px}

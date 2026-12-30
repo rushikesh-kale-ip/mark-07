@@ -9,3 +9,11 @@ export function recordedDomain(rows,paths,getValue) {
 export function position(date,domain,width,padding=14) {
   return domain.start===domain.end?width/2:padding+(width-2*padding)*(Date.parse(date)-domain.start)/(domain.end-domain.start)
 }
+
+// Align sleep times to the same overnight cycle without changing stored values.
+export function sleepPlotHour(hour, path){
+  if(!Number.isFinite(hour))return hour
+  const clock=((hour%24)+24)%24
+  if(path==='series.bedtime')return clock<12?clock+24:clock
+  return clock
+}

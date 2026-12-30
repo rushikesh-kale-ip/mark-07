@@ -1,3 +1,4 @@
+if (self.location.pathname.endsWith('/session-bridge.js')) importScripts('./push-events.js');
 // Temporary in-memory token storage
 const handoffs = new Map();
 

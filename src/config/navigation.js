@@ -17,6 +17,8 @@ export const pages = {
   '/rewards': 'Rewards',
   '/library': 'Notes & mindset',
   '/configuration': 'Configuration',
+  '/plans': 'Plans',
+  '/notification-settings': 'PWA Notifications',
   '/notes': 'Notes & mindset',
   '/time-log': 'Daily Log',
   '/settings': 'Settings',

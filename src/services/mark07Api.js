@@ -25,6 +25,13 @@ export const list = (module, signal, query) =>
   collectPages(after => read(module, signal, { ...query, after }))
 
 export const api = {
+  plans: signal => list('plans', signal),
+  planSave: (key,data) => write('plans',key?'PATCH':'POST',data,key?[key]:[]),
+  planDelete: key => write('plans','DELETE',undefined,[key]),
+  notificationStatus: signal => read('notifications',signal),
+  notificationEnable: token => write('notifications','PUT',{token}),
+  notificationDisable: () => write('notifications','DELETE'),
+  notificationTest: () => write('notifications','POST'),
   dashboard: signal => read('dashboard', signal),
   daily: (date, signal) => read('daily', signal, null, [date]),
   actions: signal => list('actions', signal),
@@ -33,11 +40,9 @@ export const api = {
   tasks: signal => list('tasks', signal),
   taskSave: (key, data) => write('tasks', key ? 'PATCH' : 'POST', data, key ? [key] : []),
   taskDelete: key => write('tasks', 'DELETE', undefined, [key]),
-  taskComplete: key => write('tasks', 'POST', undefined, [key, 'complete']),
   skills: signal => list('skills', signal),
   skillSave: (key, data) => write('skills', key ? 'PATCH' : 'POST', data, key ? [key] : []),
   config: signal => list('config', signal),
-  configSave: (key, data) => write('config', 'PATCH', data, [key]),
   knowledge: signal => list('knowledge', signal),
   knowledgeSave: (key, data) => write('knowledge', key ? 'PATCH' : 'POST', data, key ? [key] : []),
   knowledgeDelete: key => write('knowledge', 'DELETE', undefined, [key]),

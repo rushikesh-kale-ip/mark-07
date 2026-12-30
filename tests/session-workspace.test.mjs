@@ -54,6 +54,7 @@ test('time log updates preserve other blocks, task delete reaches V2, logout rev
   store.set('mark07:returnPath','/today')
   assert.equal(await logout(),true)
   assert.equal(store.size,0)
+  assert.ok(calls.includes('/services/apexrest/mark07/v1/logout/'))
   assert.equal(calls.at(-1),'/services/oauth2/revoke')
   await assert.rejects(client.daily(date),/SESSION_EXPIRED/)
 })

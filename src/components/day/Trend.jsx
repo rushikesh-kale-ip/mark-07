@@ -1,7 +1,7 @@
 import React,{useState,useRef,useEffect} from 'react'
 import {formatTime,formatChartHour} from '../common/timeDisplay.js'
 import {formatDate,number} from '../live/Common'
-import {recordedDomain,position,dayMs} from './plotDomain'
+import {recordedDomain,position,dayMs,sleepPlotHour} from './plotDomain'
 
 function unit(path){
   const [group,k]=path.split('.')
@@ -26,7 +26,8 @@ const shortDate=date=>new Date(date+'T12:00:00').toLocaleDateString('en-GB',{day
 function Plot({rows,domain,defs,selected,onSelect,type}){
   const ref=useRef(null)
   const [width,setWidth]=useState(600)
-  const nums=rows.flatMap(r=>defs.map(d=>value(r,d[1]))).filter(Number.isFinite)
+  const plotted=(row,path)=>type==='Time'?sleepPlotHour(value(row,path),path):value(row,path)
+  const nums=rows.flatMap(r=>defs.map(d=>plotted(r,d[1]))).filter(Number.isFinite)
   useEffect(()=>{
     const el=ref.current
     if(!el)return
@@ -40,7 +41,7 @@ function Plot({rows,domain,defs,selected,onSelect,type}){
   const max=Math.max(type==='%'?100:type==='Rating'?5:min,...nums)
   const h=184,top=16,bottom=148
   const x=r=>position(r.date,domain,width,12)
-  const y=n=>max===min?(top+bottom)/2:bottom-(bottom-top)*(n-min)/(max-min)
+  const y=n=>max===min?(top+bottom)/2:type==='Time'?top+(bottom-top)*(n-min)/(max-min):bottom-(bottom-top)*(n-min)/(max-min)
   function scrub(e){
     const rect=e.currentTarget.getBoundingClientRect()
     const px=e.clientX-rect.left
@@ -59,9 +60,9 @@ function Plot({rows,domain,defs,selected,onSelect,type}){
           <path d={'M'+x(selected)+' 4V'+bottom} stroke="#8594ad" strokeDasharray="3 3"/>
           {defs.map(([,path,color])=>{
             const pts=rows.filter(r=>Number.isFinite(value(r,path)))
-            const d=pts.map((r,i)=>(i&&Date.parse(r.date)-Date.parse(pts[i-1].date)===dayMs?'L':'M')+x(r)+' '+y(value(r,path))).join(' ')
+            const d=pts.map((r,i)=>(i&&Date.parse(r.date)-Date.parse(pts[i-1].date)===dayMs?'L':'M')+x(r)+' '+y(plotted(r,path))).join(' ')
             return <g key={path}><path className="v21-trace" pathLength="1" d={d} stroke={color} strokeWidth="2.5" fill="none" vectorEffect="non-scaling-stroke"/>
-              {pts.map(r=><circle key={r.date} cx={x(r)} cy={y(value(r,path))} r={r.date===selected.date?5:3.2} fill={color} stroke="white" strokeWidth="1.5"/>)}</g>
+              {pts.map(r=><circle key={r.date} cx={x(r)} cy={y(plotted(r,path))} r={r.date===selected.date?5:3.2} fill={color} stroke="white" strokeWidth="1.5"/>)}</g>
           })}
           {tickRows.map((r,i)=><text key={r.date} x={x(r)} y="171" textAnchor={domain.rows.length===1?'middle':i===0?'start':i===tickRows.length-1?'end':'middle'} fill="#42536d" fontSize="11">{shortDate(r.date)}</text>)}
         </svg>

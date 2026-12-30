@@ -33,10 +33,10 @@ export default function EclipseLogin({ onLogin, error, loading, theme, onThemeCh
       <BackgroundScene />
       <div className="m07-entry-top">
         <header className="m07-welcome-clock"><span className="brand wordmark"><Wordmark/></span>{onThemeChange&&<ThemeToggle theme={theme} onChange={onThemeChange}/>}</header>
+        <time className="m07-entry-date" dateTime={now.toISOString()}>{now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · {formatClock(now)}</time>
       </div>
       <div className="eclipse-copy m07-entry-heading">
         <h1>Welcome to MARK 07</h1>
-        <time className="m07-entry-date" dateTime={now.toISOString()}>{now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · {formatClock(now)}</time>
       </div>
       <div className="eclipse-art m07-entry-art" aria-hidden="true" />
       <div className="m07-entry-bottom">

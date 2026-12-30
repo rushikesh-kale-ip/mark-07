@@ -16,11 +16,11 @@ export function TimeLogHistory({row}){
   if(error)return <p role="alert">Unable to read the saved time log.</p>
   return <div className="m07-time-history">{logBlocks.filter(b=>notes[b.start]).map(b=><div key={b.start}><small>{b.label}</small><p>{notes[b.start]}</p></div>)}{!Object.keys(notes).length&&<small>No time updates recorded.</small>}</div>
 }
-function Editor({row,resource,onChange,canEdit,timeZone}){
+function Editor({row,resource,onChange,canEdit,timeZone,initialSlot}){
   const [current,setCurrent]=useState(null)
   const saved=current?.revision>row.revision?current:row
   const {notes,error:decodeError}=readNotes(saved)
-  const [slot,setSlot]=useState(()=>currentSlot(timeZone))
+  const [slot,setSlot]=useState(()=>logBlocks.some(b=>b.start===initialSlot)?initialSlot:currentSlot(timeZone))
   const [drafts,setDrafts]=useState({})
   const draft=drafts[slot]
   const [busy,setBusy]=useState(false)
@@ -91,5 +91,5 @@ export default function TimeLog({today,profile,onChange}){
   const date=params.get('date')||today
   const load=useCallback(signal=>v2.daily(date,signal),[date])
   const resource=useRemote(load,date)
-  return <div className="m07-page"><Link to="/configuration">← Configuration</Link><Remote resource={resource}>{row=><Editor timeZone={profile?.timeZone||row.timeZone} key={date} row={row} resource={resource} onChange={onChange} canEdit={editable(date,today,profile)}/>}</Remote></div>
+  return <div className="m07-page"><Link to="/configuration">← Configuration</Link><Remote resource={resource}>{row=><Editor timeZone={profile?.timeZone||row.timeZone} key={date+'-'+(params.get('slot')||'')} initialSlot={params.get('slot')} row={row} resource={resource} onChange={onChange} canEdit={editable(date,today,profile)}/>}</Remote></div>
 }

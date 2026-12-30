@@ -53,6 +53,7 @@ export async function login(silent = false) {
 }
 
 let accessToken = null;
+let refreshToken = null;
 
 export async function handleCallback() {
 
@@ -120,6 +121,7 @@ export async function handleCallback() {
     }
 
     accessToken = data.access_token;
+    refreshToken = data.refresh_token || null;
 
     return true;
 }
@@ -252,6 +254,7 @@ async function resumeAfterReload() {
 
 // Keep the bearer token in memory and limit requests to the configured Salesforce origin.
 const methods = {
+    plans: ['GET','POST','PATCH','DELETE'], notifications: ['GET','PUT','POST','DELETE'], logout: ['POST'],
     actions: ['GET', 'POST', 'PATCH', 'DELETE'], dashboard: ['GET'], daily: ['GET', 'PUT'], tasks: ['GET', 'POST', 'PATCH', 'DELETE'],
     skills: ['GET', 'POST', 'PATCH'], config: ['GET', 'PATCH'],
     knowledge: ['GET', 'POST', 'PATCH', 'DELETE'], calendar: ['GET'], progress: ['GET'],
@@ -312,7 +315,9 @@ export async function getDashboard(signal) {
 // Clear the local session synchronously before attempting remote revocation.
 export async function logout() {
     const token = accessToken;
+    const refresh = refreshToken;
     accessToken = null;
+    refreshToken = null;
     try {
         const key = sessionStorage.getItem(handoffKey);
         if (key && worker) worker.postMessage({type:'mark07:forget',key});
@@ -321,12 +326,24 @@ export async function logout() {
         }
     } catch { /* In-memory access is already cleared. */ }
     window.history.replaceState(null,'',window.location.pathname);
-    if (!token) return true;
+    if (!token && !refresh) return true;
+    // The Apex API attempts revocation of the authenticated current session.
+    // The direct OAuth endpoint remains the fallback if Apex cannot see the session.
+    let revoked = false;
+    if (token) try {
+        const response = await fetch(config.domain+'/services/apexrest/mark07/v1/logout/',{
+            method:'POST',cache:'no-store',credentials:'omit',redirect:'error',
+            headers:{Authorization:'Bearer '+token,Accept:'application/json'},
+            signal:AbortSignal.timeout(6500)
+        });
+        revoked=response.ok && (await response.json())?.data?.revoked===true;
+    } catch {}
+    if (revoked && !refresh) return true;
     try {
         const response = await fetch(config.domain+config.endpoints.revoke,{
             method:'POST',cache:'no-store',credentials:'omit',
             headers:{'Content-Type':'application/x-www-form-urlencoded'},
-            body:new URLSearchParams({token}),redirect:'error',keepalive:true,signal:AbortSignal.timeout(8000)
+            body:new URLSearchParams({token:refresh||token}),redirect:'error',keepalive:true,signal:AbortSignal.timeout(8000)
         });
         return response.ok && !response.redirected;
     } catch { return false; }
