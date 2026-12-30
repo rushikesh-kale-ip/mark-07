@@ -1,6 +1,6 @@
 import EclipseLogin from './EclipseLogin'
 import Launch from './components/layout/Launch'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import LiveDashboard, { useDashboard } from './components/dashboard/LiveDashboard'
 import DayForms from './components/day/DayForms'
@@ -35,6 +35,8 @@ import './styles/chroma.css'
 import './styles/v21.css'
 import './styles/v22.css'
 import './styles/glass-consistency.css'
+import './styles/theme-polish.css'
+import {getTheme,applyTheme} from './services/theme.js'
 import { HashRouter, Routes, Route, Navigate } from "react-router"
 import { login, handleCallback, logout } from "./services/authService"
 
@@ -43,7 +45,7 @@ function knownRoute(route) {
   return typeof route === 'string' && Object.hasOwn(pages, route.split('?')[0])
 }
 
-function AuthenticatedApp({onLogout}) {
+function AuthenticatedApp({onLogout,theme,onThemeChange}) {
   const [now, setNow] = useState(() => new Date())
 
   const dashboard = useDashboard(now, true)
@@ -59,7 +61,7 @@ function AuthenticatedApp({onLogout}) {
   // Salesforce day is authoritative. Do not write to a guessed device-local date.
   const dated = component => serverDate ? component : <LiveDashboard {...dashboard} now={now} options={options} today />
 
-  return <AppShell displayName={dashboard.data?.profile?.displayName} date={serverDate||today} motion={options.reduce ? "reduce" : "system"} phase={dashboard.data?.phase} onLogout={onLogout}>
+  return <AppShell displayName={dashboard.data?.profile?.displayName} date={serverDate||today} motion={options.reduce ? "reduce" : "system"} phase={dashboard.data?.phase} onLogout={onLogout} theme={theme} onThemeChange={onThemeChange}>
     <div className="reflection-page">
       {dateMismatch && <p className="m07-error" role="status">Device date {today} differs from Salesforce date {serverDate}. Records use the Salesforce date.</p>}
       <DayStateProvider>
@@ -91,6 +93,8 @@ function AuthenticatedApp({onLogout}) {
 // Keep OAuth on the registered callback URL. Restore only a known internal
 // route after authService has validated the callback and exchanged the code.
 function App() {
+  const [theme,setTheme]=useState(getTheme)
+  useLayoutEffect(()=>applyTheme(theme),[theme])
   const [authenticated, setAuthenticated] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -170,8 +174,8 @@ function App() {
   return <>
     <Launch loading={loading} />
     {!loading && (authenticated
-      ? <HashRouter><AuthenticatedApp onLogout={signOut}/></HashRouter>
-      : <EclipseLogin loading={loading} onLogin={startLogin} error={error} />)}
+      ? <HashRouter><AuthenticatedApp onLogout={signOut} theme={theme} onThemeChange={setTheme}/></HashRouter>
+      : <EclipseLogin loading={loading} onLogin={startLogin} error={error} theme={theme} onThemeChange={setTheme} />)}
   </>
 }
 

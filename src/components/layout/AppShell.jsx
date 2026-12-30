@@ -5,7 +5,7 @@ import AppHeader from './AppHeader'
 import BackgroundScene from './BackgroundScene'
 import Sidebar from './Sidebar'
 
-export default function AppShell({ children, phase, displayName, date, motion, onLogout }) {
+export default function AppShell({ children, phase, displayName, date, motion, onLogout, theme, onThemeChange }) {
   const { pathname } = useLocation()
   const previousPath = useRef(pathname)
   const title = pathname === '/dashboard' ? 'Overview' : pages[pathname]
@@ -23,14 +23,20 @@ export default function AppShell({ children, phase, displayName, date, motion, o
     return () => { document.title = original }
   }, [pathname, title])
 
+  function touchFeedback(event){
+    if(event.pointerType!=='touch'||motion==='reduce'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    const target=event.target.closest?.('button:not(:disabled),a,summary')
+    target?.animate?.([{opacity:.68},{opacity:1}],{duration:340,easing:'ease-out'})
+  }
+
   return (
-    <div className="glass-app" data-motion={motion}>
+    <div className="glass-app" data-motion={motion} onPointerUp={touchFeedback}>
       <button type="button" className="skip-navigation" onClick={focusContent}>Skip to content</button>
       <BackgroundScene />
       <div className="glass-surface app-frame">
         <Sidebar phase={phase} />
         <main className="app-main" aria-labelledby="page-title">
-          <AppHeader key={pathname} title={pathname === '/dashboard' ? null : title} date={date} displayName={displayName} onLogout={onLogout}/>
+          <AppHeader key={pathname} title={pathname === '/dashboard' ? null : title} date={date} displayName={displayName} onLogout={onLogout} theme={theme} onThemeChange={onThemeChange}/>
           {children}
         </main>
       </div>

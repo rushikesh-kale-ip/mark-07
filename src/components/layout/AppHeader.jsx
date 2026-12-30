@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Icon from '../common/Icon'
+import ThemeToggle from '../common/ThemeToggle'
 
 import { Link } from 'react-router'
 import { personalPages } from '../../config/navigation'
 
-export default function AppHeader({ title, date, displayName, onLogout }) {
+export default function AppHeader({ title, date, displayName, onLogout, theme, onThemeChange }) {
   const [expanded, setExpanded] = useState(false)
   const name = displayName?.trim() || 'Profile'
   const controls = useRef(null)
@@ -37,6 +38,7 @@ export default function AppHeader({ title, date, displayName, onLogout }) {
         <time dateTime={date}>{date}</time>
       </div></div>}
       <div className="header-controls" ref={controls}>
+        {onThemeChange&&<ThemeToggle theme={theme} onChange={onThemeChange}/>}
         <button type="button" className="round-control avatar" ref={profile} aria-label="Profile"
           aria-expanded={expanded} aria-controls="profile-menu"
           onClick={() => setExpanded(open => !open)}><span className="m07-profile-initial" aria-hidden="true">{Array.from(name)[0].toUpperCase()}</span></button>

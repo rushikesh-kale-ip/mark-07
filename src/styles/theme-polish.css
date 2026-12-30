@@ -1,0 +1,134 @@
+/* V2.4.6: semantic, exclusive accordions and a matched dark glass palette. */
+.m07-accordion-group {display:grid;gap:9px;min-width:0}
+.glass-app .m07-accordion,.glass-app .m07-day-detail .m07-accordion {
+  display:block;
+  background:color-mix(in srgb,var(--accordion-accent,var(--accent)) 14%,var(--surface-field));
+  border:1px solid color-mix(in srgb,var(--accordion-accent,var(--accent)) 25%,var(--surface-edge));
+  border-inline-start:3px solid var(--accordion-accent,var(--accent));
+}
+.glass-app .m07-accordion:not([open])>.m07-accordion-content {display:none}
+.glass-app .m07-accordion>summary {min-height:52px;gap:10px;scroll-margin-top:16px}
+.m07-accordion-title {display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.m07-accordion-title strong {overflow-wrap:anywhere}
+.m07-accordion-icon {display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:var(--control-radius);color:var(--accordion-accent);background:color-mix(in srgb,var(--accordion-accent) 16%,var(--surface-field))}
+.m07-accordion-meta {text-align:right;max-width:30%;line-height:1.25;overflow-wrap:anywhere}
+.glass-app .m07-accordion .m07-fold-state {flex:none;color:var(--accordion-accent)}
+.glass-app .m07-accordion-content {gap:12px;padding:12px}
+.glass-app .m07-accordion .v21-charts {grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:14px}
+.m07-activity-detail {padding:6px 0 12px;border-bottom:1px solid var(--surface-rule);min-width:0}
+.m07-activity-detail:last-child {border-bottom:0;padding-bottom:0}
+.m07-activity-detail ul {padding-inline-start:20px;overflow-wrap:anywhere}
+.glass-app .m07-calendar-grid .dates button[data-date-status=recorded] {
+  color:var(--green);background:color-mix(in srgb,var(--green) 16%,var(--surface-field));
+  border-color:color-mix(in srgb,var(--green) 30%,transparent)
+}
+.glass-app .m07-calendar-grid .dates button[data-date-status=future] {color:var(--sub);background:transparent;opacity:.5}
+.glass-app .m07-calendar-grid .dates button[aria-current=date] {border:2px solid var(--accent)}
+.glass-app .m07-calendar-grid .dates button[data-date-status=recorded] .achieved {background:var(--green);border-color:var(--green)}
+.glass-app .m07-calendar-grid .legend small:first-child {color:var(--green)}
+.glass-app:not(.entry-screen) .header-controls .avatar {box-shadow:0 2px 7px #4a357b20,inset 0 1px #ffffffa0}
+.glass-app .m07-theme-toggle {
+ display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%;
+ color:var(--purple);background:var(--surface-field);border:1px solid var(--surface-edge);
+ box-shadow:0 2px 7px #2e315a14;cursor:pointer
+}
+.m07-welcome-clock time {margin-left:auto}
+@media(max-width:1000px) {
+ .glass-app:not(.entry-screen) .app-sidebar .brand {max-width:calc(100% - 118px)}
+}
+@media(max-width:840px) {
+ .glass-app:not(.entry-screen) .app-frame::before {box-shadow:0 3px 9px #4a357b15}
+ .glass-app .m07-accordion>summary {scroll-margin-top:calc(80px + env(safe-area-inset-top,0px));padding-inline:10px}
+ .glass-app .m07-accordion-content {padding:9px}
+ .m07-welcome-clock {font-size:12px;gap:8px}
+ .m07-welcome-clock .m07-theme-toggle {width:36px;height:36px}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .glass-app:not([data-motion=reduce]) .m07-accordion[open]>.m07-accordion-content {animation:m07-section-reveal .32s ease-out both}
+ @keyframes m07-section-reveal {from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+}
+:root[data-theme="dark"] {
+ color-scheme:dark;
+ --theme-color:#14172b;
+ --sheet:#20263e;
+ --surface-glass:#282c47b8;
+ --surface-field:#303650d9;
+ --surface-edge:#b7c3f32e;
+ --surface-rule:#b7c3f32a;
+ --surface-shadow:0 4px 18px #05081433;
+ --card-radius:15.6px;--modal-radius:18.2px;--field-radius:9.1px;
+}
+:root[data-theme="dark"] .glass-app {
+ --emerald-ink:#83efbe;--emerald-tint:#214639;
+ --violet-ink:#d7baff;--violet-tint:#403459;
+ --amber-ink:#ffdc97;--amber-tint:#51412b;
+ --blue-ink:#a7cdff;--blue-tint:#293f60;
+ --coral-ink:#ffc0ca;--coral-tint:#533041;
+ --indigo-ink:#c1c5ff;--indigo-tint:#34375c;
+ --cyan-ink:#a4e4f0;--cyan-tint:#25464d;
+ --chrome-line:var(--surface-rule);
+}
+:root[data-theme="dark"] .glass-app:not(.entry-screen) .app-sidebar {
+ background:linear-gradient(165deg,#272d47b8,#1b2036a8);border-color:var(--surface-edge);box-shadow:none
+}
+:root[data-theme="dark"] .glass-app:not(.entry-screen) .app-frame .nav-item[aria-current=page]{
+ background:#6754a54d;border-color:#bea7ff4f;color:#e2d3ff;box-shadow:none
+}
+:root[data-theme="dark"] .glass-app:not(.entry-screen) .app-frame .nav-item:hover:not([aria-current=page]){background:var(--hover)}
+:root[data-theme="dark"] .glass-app:not(.entry-screen) :is(.primary-nav,.header-panel),
+:root[data-theme="dark"] .glass-app .glass-modal,
+:root[data-theme="dark"] .m07-welcome-clock{background:#222740f2;border-color:var(--surface-edge);color:var(--ink);box-shadow:var(--surface-shadow)}
+:root[data-theme="dark"] .glass-app .header-panel :is(a,button):hover {background:var(--hover)}
+:root[data-theme="dark"] .glass-app .header-panel .v22-logout {color:var(--pink)}
+:root[data-theme="dark"] .glass-app:not(.entry-screen) .header-controls .avatar {background:linear-gradient(145deg,#4b416d,#302e50);color:#eee9ff;box-shadow:0 2px 7px #0a0b1b48}
+:root[data-theme="dark"] .glass-app :is(.app-header time,.v22-empty-plot,.v21-readout b) {color:var(--sub)}
+:root[data-theme="dark"] .entry-screen .e7-print {background:linear-gradient(145deg,#4a456b,#252d49);box-shadow:var(--surface-shadow);color:var(--accent)}
+:root[data-theme="dark"] .m07-welcome-motivation em {color:var(--purple)}
+:root[data-theme="dark"] .glass-app select option {background:var(--sheet);color:var(--ink)}
+:root[data-theme="dark"] .glass-app .m07-rank-panel {
+ --ink:#f5f8ff;--sub:#c2cde2;--accent:#80caff;--gold:#ffe095;--purple:#d2b5ff;--rule:#a9c8f230;
+ --sheet:#20263e;--aurora-title-start:#f5f8ff;--aurora-title-end:#a3c8ff;
+}
+:root[data-theme="dark"] .glass-app .m07-rank-panel .m07-inline-affirmation,
+:root[data-theme="dark"] .glass-app .m07-rank-panel .m07-inline-affirmation button {color:var(--purple)}
+:root[data-theme="dark"] .glass-app:not(.entry-screen) .m07-v2-card-link .m07-v2-compact,
+:root[data-theme="dark"] .glass-app:not(.entry-screen) .m07-dashboard-stats .m07-summary-metric,
+:root[data-theme="dark"] .glass-app .m07-score-grid .m07-score-tile .symbol {
+ background:color-mix(in srgb,var(--metric-color,var(--accent)) 12%,var(--surface-field));border-color:var(--surface-edge)
+}
+:root[data-theme="dark"] .glass-app .m07-v2-card-link .m07-score-ring[data-filled=true] {
+ background:conic-gradient(from -90deg,var(--metric-lumen),color-mix(in srgb,var(--metric-lumen) 64%,white) var(--ring-value),var(--rule) var(--ring-value))
+}
+:root[data-theme="dark"] .glass-app .m07-reward-page .m07-mastery-grid>div,
+:root[data-theme="dark"] .glass-app :is(.m07-task-item,.m07-task-filter button,.v21-switches button,.m07-check,.m07-history-value,.m07-history-notes>div) {
+ background:var(--surface-field);border-color:var(--surface-edge);color:var(--ink)
+}
+:root[data-theme="dark"] .glass-app .v21-switches button[aria-pressed=true] {border-color:var(--accent);color:var(--ink);background:color-mix(in srgb,var(--line) 25%,var(--surface-field))}
+:root[data-theme="dark"] .glass-app .m07-task-filter button[aria-pressed=true] {background:var(--blue-tint);color:var(--blue-ink);border:1px solid var(--blue-ink)}
+:root[data-theme="dark"] .glass-app .day-v2 .v21-results .m07-xp-chip {color:var(--gold)}
+:root[data-theme="dark"] .glass-app :is(.health-weights,.trait-radar,.v21-axis) svg text {fill:var(--ink)}
+:root[data-theme="dark"] .glass-app .trait-radar svg polygon:not(.trait-shape) {fill:var(--surface-field);stroke:var(--surface-rule)}
+:root[data-theme="dark"] .glass-app .health-weights svg circle[stroke="#edf1f7"] {stroke:var(--surface-rule)}
+:root[data-theme="dark"] .glass-app .v21-axis svg path[stroke="#dce5f1"] {stroke:var(--surface-rule)}
+@media(max-width:840px){
+ :root[data-theme="dark"] .glass-app:not(.entry-screen) .app-sidebar {background:transparent}
+ :root[data-theme="dark"] .glass-app:not(.entry-screen) .app-frame::before {background:#222740ef;border-color:var(--surface-edge);box-shadow:0 3px 9px #080a192b}
+}
+@media(forced-colors:active){
+ .glass-app .m07-accordion,.glass-app .m07-theme-toggle {background:Canvas;color:CanvasText;border:1px solid CanvasText}
+ .glass-app .m07-accordion-icon {background:Canvas;color:CanvasText}
+}
+/* Keep rating quality and selected/unavailable states legible in dark mode. */
+:root[data-theme="dark"] .day-v2 [data-rating=low] {--answer:#ff9aaa;--wash:#54283c}
+:root[data-theme="dark"] .day-v2 [data-rating=fair] {--answer:#ffb48a;--wash:#52372e}
+:root[data-theme="dark"] .day-v2 [data-rating=average] {--answer:#ffdc88;--wash:#51432c}
+:root[data-theme="dark"] .day-v2 [data-rating=good] {--answer:#c6e78a;--wash:#394831}
+:root[data-theme="dark"] .day-v2 [data-rating=high] {--answer:#8ff0c1;--wash:#254b40}
+:root[data-theme="dark"] .day-v2 [data-rating=na] {--answer:#dbe3f4;--wash:#343b50}
+:root[data-theme="dark"] .day-v2 [data-rating^=intensity-] {--answer:#b4d7ff;--wash:#2b4161}
+:root[data-theme="dark"] .glass-app .day-v2 .m07-rating-buttons button:disabled {background:var(--surface-field)}
+:root[data-theme="dark"] .glass-app .day-v2 .day-continue {background:var(--blue-tint);color:var(--blue-ink)}
+@media(prefers-reduced-transparency:reduce){
+ :root[data-theme="dark"] .glass-app:not(.entry-screen) :is(.primary-nav,.header-panel,.app-sidebar),:root[data-theme="dark"] .glass-app .glass-modal,
+ :root[data-theme="dark"] .glass-app:not(.entry-screen) .app-frame::before,:root[data-theme="dark"] .m07-welcome-clock{background:var(--sheet);backdrop-filter:none}
+}

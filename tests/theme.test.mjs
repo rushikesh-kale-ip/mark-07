@@ -5,12 +5,15 @@ import { createHash } from 'node:crypto'
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url))
 const html = read('index.html').toString()
-test('light mode is fixed before React loads, including a device with an old dark preference', () => {
+test('light default and persisted dark selection are applied before React loads', () => {
   assert.match(html, /<html lang="en" data-theme="light">/)
   assert.match(html, /name="theme-color" content="#e0d9f4"/)
-  assert.doesNotMatch(html, /mark07-theme|data-theme="dark"/)
-  for(const path of ['src/EclipseLogin.jsx','src/components/layout/AppHeader.jsx','src/components/pages/Personal.jsx','src/main.jsx'])
-    assert.doesNotMatch(read(path).toString(), /ThemeToggle|ThemeProvider|useTheme/)
+  assert.match(html, /localStorage.getItem\("mark07:theme"\)/)
+  assert.match(html, /dataset.theme="dark"/)
+  assert.match(read('src/main.jsx').toString(), /applyTheme\(theme\)/)
+  assert.match(read('src/components/layout/AppHeader.jsx').toString(), /<ThemeToggle/)
+  assert.match(read('src/EclipseLogin.jsx').toString(), /<ThemeToggle/)
+  assert.match(read('src/styles/theme-polish.css').toString(), /data-theme="dark"/)
 })
 
 test('PWA opening colors match the default page and the side panel stays script-free', () => {

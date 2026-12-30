@@ -3,7 +3,7 @@ import {Link,useSearchParams} from 'react-router'
 import {dateKey,localDay,monthDates,shift} from '../dashboard/dates'
 import GlassCard from '../common/GlassCard'
 import Loader from '../common/Loader'
-import Accordion from '../common/Accordion'
+import Accordion,{AccordionGroup} from '../common/Accordion'
 import {formatDate,Choice,Remote,Status} from '../live/Common'
 import {RecordedDay} from '../live/History'
 import {api,v2} from '../../services/mark07Api'
@@ -30,27 +30,31 @@ function Day({row,canEdit}){
   const ordered=[sections[5],...sections.slice(0,5)]
   return <GlassCard className="m07-day-detail m07-v2-day-detail">
     <div className="row"><h2>{formatDate(row.date)}</h2><small>Salesforce V2 · {row.calculationVersion}</small></div>
+    <AccordionGroup>
     {ordered.map(section=>{
-      const values=row.inputs?.[section.id]
-      return values&&<Accordion key={section.id} title={section.label} section={section.id==='reflection'?'reflection':section.id==='health'?'health':'scores'}>
+      const values=row.inputs?.[section.id]||{}
+      return <Accordion key={section.id} title={section.label} icon={section.icon} tone={section.tone} section={section.id==='reflection'?'reflection':section.id==='health'?'health':'scores'}>
         {canEdit&&<div className="row"><Link to={'/today?date='+row.date+'&section='+section.id}>Edit ↗</Link></div>}
+        {!fieldsFor(section).some(f=>values[f.key]!=null)&&<small>No data recorded</small>}
         <div className="m07-history-values">{fieldsFor(section).filter(f=>values[f.key]!=null).map(f=><div className="m07-history-value" key={f.key}><small>{f.label}</small><strong>{display(f,values[f.key],row)}</strong></div>)}</div>
       </Accordion>
     })}
     <DailyResults row={row}/>
-    <Accordion title="Completed tasks" section="tasks">{row.completedTasks?.length?<ul>{row.completedTasks.map(t=><li key={t.key}><strong>{t.name}</strong> · {t.priority}{t.obstacle&&<p>Difficulty: {t.obstacle}</p>}</li>)}</ul>:<small>None recorded</small>}</Accordion>
-    <Accordion title="Achievements unlocked" section="scores">{row.achievements?.length?<ul>{row.achievements.map(a=><li key={a.key}>{a.label||a.key}</li>)}</ul>:<small>None recorded</small>}</Accordion>
-    {!!Object.keys(row.rollingBadges||{}).length&&<Accordion title="30-day badges on this date" section="scores"><div className="m07-history-values">{Object.entries(row.rollingBadges).map(([id,b])=><div key={id} className="m07-history-value"><small>{scoreLabel(id)}</small><strong>{b.rank} · {b.mean}%</strong><small>{b.observations} observations</small></div>)}</div></Accordion>}
+    <Accordion title="Other daily activity" icon="tasks" tone="execution"><section className="m07-activity-detail"><h3>Completed tasks</h3>{row.completedTasks?.length?<ul>{row.completedTasks.map(t=><li key={t.key}><strong>{t.name}</strong> · {t.priority}{t.obstacle&&<p>Difficulty: {t.obstacle}</p>}</li>)}</ul>:<small>None recorded</small>}</section>
+    <section className="m07-activity-detail"><h3>Achievements unlocked</h3>{row.achievements?.length?<ul>{row.achievements.map(a=><li key={a.key}>{a.label||a.key}</li>)}</ul>:<small>None recorded</small>}</section>
+    {!!Object.keys(row.rollingBadges||{}).length&&<section className="m07-activity-detail"><h3>30-day badges on this date</h3><div className="m07-history-values">{Object.entries(row.rollingBadges).map(([id,b])=><div key={id} className="m07-history-value"><small>{scoreLabel(id)}</small><strong>{b.rank} · {b.mean}%</strong><small>{b.observations} observations</small></div>)}</div></section>}
     {['actions','knowledge'].map(group=>row.activity?.[group]?.length>0&&
-      <Accordion key={group} title={(group==='actions'?'Tasks, goals and skills':'Library')+' · '+row.activity[group].length}>
+      <section className="m07-activity-detail" key={group}><h3>{(group==='actions'?'Tasks, goals and skills':'Library')+' · '+row.activity[group].length}</h3>
         <div className="m07-history-values">{row.activity[group].map(item=>
           <div className="m07-history-value" key={item.External_Key__c}>
             <small>{item.Type__c} {item.Skill_Status__c||item.Status__c}</small>
             <strong>{item.Name}</strong><p>{item.Content__c||item.Details__c}</p>
             {item.Due_Date__c&&<small>Due {formatDate(item.Due_Date__c)}</small>}
           </div>)}</div>
-      </Accordion>)}
-    {row.financial&&<Accordion title="Financial snapshot" section="scores"><div className="m07-history-values">{[['Saved',row.financial.entry],['Actual balance',row.financial.actualBalance],['Smoothed balance',row.financial.smoothedBalance],['Allocation',row.financial.allocated]].map(([label,value])=><div key={label} className="m07-history-value"><small>{label}</small><strong>{currency(value)}</strong></div>)}</div></Accordion>}
+      </section>)}
+    {row.financial&&<section className="m07-activity-detail"><h3>Financial snapshot</h3><div className="m07-history-values">{[['Saved',row.financial.entry],['Actual balance',row.financial.actualBalance],['Smoothed balance',row.financial.smoothedBalance],['Allocation',row.financial.allocated]].map(([label,value])=><div key={label} className="m07-history-value"><small>{label}</small><strong>{currency(value)}</strong></div>)}</div></section>}
+    </Accordion>
+    </AccordionGroup>
   </GlassCard>
 }
 function SelectedDay({date,today,profile,scoresOnly}){
@@ -140,11 +144,13 @@ function Graphs({today,profile,overview}){
         </tbody></table></div><small>Actual and smoothed balances are returned by Apex. Allocation is not an additional deposit.</small></>}
       </>
     }}</Remote>
-    <Remote resource={summary}>{data=><>
-      <div className="row"><h2>Personal development</h2><small>{range} days · {formatDate(from)} – {formatDate(today)}</small></div>
+    <Remote resource={summary}>{data=><AccordionGroup>
+      <Accordion title="Personal development" icon="target" tone="purple" meta={range+' days'}>
+      <small>{formatDate(from)} – {formatDate(today)}</small>
       <div className="m07-v2-trait-grid">{traitCards.map(definition=><V2MetricCard compact key={definition[0]} definition={definition} overview={data} period={range}/>)}</div>
-      {data.latest&&<Charts key={range} period={range+'-day averages'} row={{scores:data.averages,healthMix:data.healthMix}}/>}
-    </>}</Remote>
+      </Accordion>
+      <Accordion title="Health breakdown" icon="health" tone="green" meta={range+' days'}>{data.latest?<Charts key={range} period={range+'-day averages'} row={{scores:data.averages,healthMix:data.healthMix}}/>:<p>No scored data.</p>}</Accordion>
+    </AccordionGroup>}</Remote>
   </GlassCard>
 }
 export default function DayHistory({today,graphs,profile,overview,scoresOnly}){

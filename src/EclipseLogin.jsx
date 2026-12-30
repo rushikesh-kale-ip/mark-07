@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { watchMinute } from './components/layout/clock'
+import ThemeToggle from './components/common/ThemeToggle'
 import BackgroundScene from './components/layout/BackgroundScene'
 
 function Fingerprint() {
@@ -11,7 +12,7 @@ function Fingerprint() {
   </div>
 }
 
-export default function EclipseLogin({ onLogin, error, loading }) {
+export default function EclipseLogin({ onLogin, error, loading, theme, onThemeChange }) {
   const [pending, setPending] = useState(false)
   const [now,setNow]=useState(()=>new Date())
   useEffect(()=>watchMinute(setNow),[])
@@ -28,7 +29,7 @@ export default function EclipseLogin({ onLogin, error, loading }) {
   return (
     <main className="glass-app entry-screen">
       <BackgroundScene />
-      <header className="m07-welcome-clock"><strong>{now.toLocaleDateString(undefined,{weekday:"long"})}</strong><time dateTime={now.toISOString()}>{now.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})} · {now.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}</time></header>
+      <header className="m07-welcome-clock"><strong>{now.toLocaleDateString(undefined,{weekday:"long"})}</strong><time dateTime={now.toISOString()}>{now.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})} · {now.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}</time>{onThemeChange&&<ThemeToggle theme={theme} onChange={onThemeChange}/>}</header>
       <div className="eclipse-art m07-entry-art" aria-hidden="true" />
       <div className="eclipse-copy">
         <h1>Welcome to MARK 07</h1>

@@ -37,7 +37,7 @@ export function Charts({row,period}){
 export function DailyResults({row}){
   const scores=row.scores||{}
   const extra=Object.keys(scores).filter(k=>k!=='xp'&&!visuals.some(([id])=>k===id))
-  return <div className="v21-results"><Accordion title="Daily scoreboard">
+  return <Accordion title="Daily scoreboard" icon="progress" tone="life" className="v21-results">
     <div className="row"><small>{formatDate(row.date)}</small><strong className="m07-xp-chip"><Icon name="bolt"/>{number(scores.xp??row.xp?.daily,' XP')}</strong></div>
     <div className="m07-score-grid v21-score-grid">{[...visuals,...extra.map(k=>[k,scoreLabel(k),'progress','accent'])].map(([k,label,icon,tone])=>{
       const n=scores[k],unit=row.scoreUnits?.[k]
@@ -47,8 +47,6 @@ export function DailyResults({row}){
         {n==null?<small>{k==='workStrain'?(row.explanation?.workStrain?.observed!=null?row.explanation.workStrain.observed+'/5 valid days · 14-day window':'Requires 5 valid days in 14 days'):'Not scored'}</small>:k==='workStrain'?<small>Lower is better</small>:null}
       </div>
     })}</div>
-    </Accordion>
-    <Accordion title="Health breakdown"><div className="v21-charts"><HealthMix scores={row.scores} weights={row.healthMix} heading={false}/></div></Accordion>
-    <Accordion title="Daily traits"><div className="v21-charts"><TraitRadar row={row} heading={false}/></div></Accordion>
-  </div>
+    <div className="v21-charts m07-daily-charts"><HealthMix scores={row.scores} weights={row.healthMix}/><TraitRadar row={row}/></div>
+  </Accordion>
 }
