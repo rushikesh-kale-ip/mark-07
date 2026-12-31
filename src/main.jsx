@@ -1,3 +1,4 @@
+import Notepad from './components/pages/Notepad'
 import EclipseLogin from './EclipseLogin'
 import Launch from './components/layout/Launch'
 import React, { useState, useEffect, useLayoutEffect } from 'react'
@@ -39,6 +40,7 @@ import './styles/v22.css'
 import './styles/glass-consistency.css'
 import './styles/theme-polish.css'
 import './styles/notifications.css'
+import './styles/notepad.css'
 import {installTouchMotion} from './services/touchMotion.js'
 import {getTheme,applyTheme} from './services/theme.js'
 import { HashRouter, Routes, Route, Navigate } from "react-router"
@@ -50,6 +52,8 @@ function knownRoute(route) {
 }
 
 function AuthenticatedApp({onLogout,theme,onThemeChange}) {
+  // Volatile draft survives route changes, never a sign-out or page reload.
+  const noteDraft=React.useRef(null)
   const [now, setNow] = useState(() => new Date())
   useEffect(installTouchMotion,[])
 
@@ -85,6 +89,7 @@ function AuthenticatedApp({onLogout,theme,onThemeChange}) {
         <Route path="/personality" element={<Knowledge type="Personality" onChange={refresh} />} />
         <Route path="/skills" element={<ConfigurationBack><Skills dashboard={dashboard.data} onChange={refresh}/></ConfigurationBack>}/>
         <Route path="/configuration" element={dated(<Personal today={serverDate} profile={dashboard.data?.v2?.profile}/>)} />
+        <Route path="/notepad" element={<ConfigurationBack><Notepad scratch={noteDraft}/></ConfigurationBack>} />
         <Route path="/plans" element={dated(<ConfigurationBack><Plans today={serverDate}/></ConfigurationBack>)} />
         <Route path="/notification-settings" element={<ConfigurationBack><NotificationSettings/></ConfigurationBack>} />
         <Route path="/profile" element={<Profile dashboard={dashboard.data} onChange={refresh} />} />

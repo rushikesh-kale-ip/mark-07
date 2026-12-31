@@ -28,6 +28,7 @@ export function Preferences({options,setOptions,theme,onThemeChange}){
 }
 export const configurationLinks=[
   ['/time-log','Daily Log','clock','life'],
+  ['/notepad','Notepad','journal','purple'],
   ['/plans','Plans','calendar','career'],
   ['/notification-settings','PWA Notifications','bell','purple'],
   ['/tasks','Tasks','tasks','execution'],['/goals','Goals & challenges','target','career'],

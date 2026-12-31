@@ -256,6 +256,7 @@ async function resumeAfterReload() {
 
 // Keep the bearer token in memory and limit requests to the configured Salesforce origin.
 const methods = {
+    notepad: ['GET','POST','PATCH','DELETE'],
     plans: ['GET','POST','PATCH','DELETE'], notifications: ['GET','PUT','POST','DELETE'], logout: ['POST'],
     actions: ['GET', 'POST', 'PATCH', 'DELETE'], dashboard: ['GET'], daily: ['GET', 'PUT'], tasks: ['GET', 'POST', 'PATCH', 'DELETE'],
     skills: ['GET', 'POST', 'PATCH'], config: ['GET', 'PATCH'],

@@ -1,0 +1,85 @@
+/* Keep header changes scoped to the inbox. Profile menu buttons stay full width. */
+.glass-app:not(.entry-screen) .app-header #m07-notifications {
+  width:min(380px,calc(100vw - 36px)); padding:10px 14px;
+  max-height:min(68dvh,500px); overflow:auto; box-sizing:border-box;
+}
+#m07-notifications:not([hidden]) {display:block}
+#m07-notifications .m07-inbox-heading {display:flex;flex-wrap:wrap;gap:0 8px;align-items:center}
+#m07-notifications .m07-inbox-heading h2 {font-size:16px;padding:0;border:none}
+#m07-notifications .m07-inbox-heading button {width:auto;padding:0 2px;white-space:nowrap;font-size:13px}
+#m07-notifications ul {width:100%;display:block}
+#m07-notifications li {display:grid;grid-template-columns:20px minmax(0,1fr) 40px;gap:8px;padding:10px 0;border-top:1px solid var(--surface-rule);border-bottom:none}
+#m07-notifications li span {white-space:normal;word-break:normal;overflow-wrap:anywhere;line-height:1.45;text-align:left}
+#m07-notifications li button {width:40px;padding:0;justify-content:center;background:var(--hover);font-size:19px}
+#m07-notifications li strong {font-size:15px}
+#m07-notifications li small {font-size:13px}
+
+.glass-app.entry-screen .m07-entry-heading h1 {font-size:clamp(23px,6.6vw,40px);line-height:1.18}
+.glass-app.entry-screen .m07-entry-heading .m07-entry-date {font-size:clamp(14px,3.85vw,17px)}
+.glass-app.entry-screen .m07-welcome-motivation h2 {font-size:clamp(24px,6.25vw,38px)}
+.glass-app.entry-screen .m07-welcome-motivation p {font-size:clamp(14px,4.1vw,19px)}
+.glass-app.entry-screen .e7-action button {font-size:clamp(15px,3.95vw,18px)}
+.glass-app.entry-screen .m07-welcome-clock .wordmark {font-size:clamp(14px,3.8vw,18px)}
+
+.glass-app .pad {
+  --paper:color-mix(in srgb,var(--sheet) 82%,transparent);
+  color:var(--ink); min-width:0; padding-bottom:20px;
+}
+.pad :is(header,.pad-line,.pad-tools) {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.pad header {margin:8px 0 16px}
+.pad header h2 {font-size:clamp(22px,3vw,30px);font-weight:800;margin:0}
+.pad-grid {display:grid;grid-template-columns:minmax(215px,29%) minmax(0,1fr);background:var(--paper);border:1px solid var(--surface-edge);border-radius:var(--card-radius);overflow:hidden}
+.pad-grid :is(aside,article,.pad-empty) {min-width:0;padding:clamp(12px,1.8vw,24px)}
+.pad-grid aside {border-right:1px solid var(--surface-rule)}
+.pad-grid article {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.pad .pad-empty {align-self:center;text-align:center}
+.pad :is(p,small) {font-size:14px;color:var(--sub);line-height:1.45}
+.glass-app .pad button {color:var(--ink);font-size:14px;font-weight:650;padding:8px 11px;min-height:42px;border-radius:10px;border:1px solid transparent;background:transparent;cursor:pointer}
+.glass-app .pad button:is(:hover,[aria-pressed=true]) {background:var(--hover);border-color:var(--accent)}
+.glass-app .pad button.pad-primary {background:#2456c6;color:#fff;padding-inline:19px}
+.glass-app .pad button.pad-remove,.glass-app .pad [role=alert] {color:var(--pink)}
+.glass-app .pad button:disabled {opacity:.6;cursor:default}
+.pad :is(button,input,textarea):focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+.glass-app .pad :is(input,textarea,.pad-preview) {box-sizing:border-box;width:100%;min-width:0;user-select:text;-webkit-user-select:text;background:transparent;color:var(--ink);border:0;border-radius:0;padding:6px 3px;font-family:inherit;font-size:17px;line-height:1.65;font-weight:500}
+.glass-app .pad input[type=search] {border-radius:12px;background:var(--surface-field);padding:12px;font-size:16px;border:1px solid var(--surface-edge);margin-bottom:12px}
+.glass-app .pad article input {font-size:clamp(21px,2vw,28px);font-weight:780;line-height:1.3}
+.pad-list {display:grid;grid-template-columns:minmax(0,1fr);gap:7px;max-height:60dvh;overflow:auto}
+.glass-app .pad-list button {display:grid;text-align:left;gap:5px;overflow-wrap:anywhere;background:var(--surface-field);padding:13px}
+.pad-list strong {font-size:16px}
+.pad-list small {font-size:12px}
+.pad .pad-tools {justify-content:flex-start;border-block:1px solid var(--surface-rule);padding:4px 0;gap:3px}
+.glass-app .pad-tools button {padding:6px 9px;color:var(--accent)}
+.pad-tools button:last-child {margin-left:auto}
+.glass-app .pad article :is(textarea,.pad-preview) {height:clamp(230px,44dvh,660px);font-family:inherit;font-size:17px;line-height:1.7;font-weight:500;overflow:auto;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}
+.pad-preview code {background:var(--hover);padding:2px 4px}
+.pad-preview h3 {margin-block:12px;font-size:21px}
+@media(max-width:740px){
+  .pad-grid {display:block}
+  .pad-grid aside {border:0}
+  .pad[data-editing=true] aside,.pad[data-editing=false] .pad-empty {display:none}
+  .pad-grid article {gap:6px}
+  .pad .pad-line small {font-size:12px}
+  .glass-app .pad-tools button {font-size:13px;padding:5px}
+}
+.glass-app .pad article input[aria-label="Note title"] {
+  background:transparent;border:0;box-shadow:none;padding:3px 0;
+  font-size:clamp(22px,2.1vw,30px);font-weight:780;
+}
+.glass-app .pad article textarea {box-shadow:none;background:transparent;border:none;padding:8px}
+.glass-app .pad article :is(textarea,input):focus-visible {outline:1px solid var(--accent);border-radius:8px}
+.glass-app .pad article .pad-tools button:first-child:not(:last-child) {font-weight:850}
+.glass-app .pad article .pad-tools button:nth-child(2) {font-style:italic}
+.glass-app .pad article .pad-tools button:last-child {background:var(--hover)}
+.glass-app .pad article .pad-line:last-child {border-top:1px solid var(--surface-rule);padding-top:10px}
+.glass-app .pad .pad-list button {border-left:3px solid var(--surface-edge)}
+.glass-app .pad .pad-list button[aria-pressed=true] {border-left-color:var(--accent)}
+@media(min-width:841px){
+  .glass-app .pad header h2 {display:none}
+  .glass-app .pad header {justify-content:flex-end;margin:-40px 0 12px;pointer-events:none}
+  .glass-app .pad header button {pointer-events:auto}
+}
+@media(max-width:740px){
+  .glass-app .pad[data-editing=true] header {display:none}
+  .glass-app .pad article :is(textarea,.pad-preview) {height:clamp(200px,calc(100dvh - 515px),530px)}
+  .glass-app .pad article .pad-line:last-child {scroll-margin-bottom:100px}
+}
