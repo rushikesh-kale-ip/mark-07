@@ -1,6 +1,6 @@
 // FCM data-only payloads are delivered to the existing MARK 07 service worker.
 function notificationRoute(value){
-  if(value==='/plans'||value==='/notification-settings')return value;
+  if(['/ai-summary','/rewards','/tasks','/today','/plans'].includes(value)||value==='/notification-settings')return value;
   if(typeof value==='string'&&/^\/time-log\?date=\d{4}-\d{2}-\d{2}&slot=(00|03|06|09|12|15|18|21)$/.test(value))return value;
   return '/dashboard';
 }

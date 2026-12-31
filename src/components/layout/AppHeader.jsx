@@ -15,12 +15,13 @@ export default function AppHeader({ title, date, displayName, onLogout, theme, o
   const read=useMutation(inbox.reload)
   const bell=useRef(null)
   useEffect(()=>{
-    const refresh=()=>{if(document.visibilityState!=='hidden')inbox.reload()}
-    const pushed=event=>{if(event.data?.type==='m07:notification')refresh()}
+    let last=Date.now()
+    const refresh=()=>{if(document.visibilityState!=='hidden'&&Date.now()-last>=60000){last=Date.now();inbox.reload()}}
+    const pushed=event=>{if(event.data?.type==='m07:notification'){last=0;refresh()}}
     window.addEventListener('focus',refresh)
     document.addEventListener('visibilitychange',refresh)
     navigator.serviceWorker?.addEventListener('message',pushed)
-    const timer=setInterval(refresh,60000)
+    const timer=setInterval(refresh,300000)
     return()=>{clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);navigator.serviceWorker?.removeEventListener('message',pushed)}
   },[inbox.reload])
   const name = displayName?.trim() || 'Profile'
@@ -59,7 +60,7 @@ export default function AppHeader({ title, date, displayName, onLogout, theme, o
         <section className="header-panel m07-notification-panel" id="m07-notifications" hidden={!notices}>
           <div className="m07-inbox-heading"><h2>Notifications</h2>{!!inbox.data?.count&&<button type="button" disabled={read.busy||inbox.loading} onClick={()=>read.run(api.notificationReadAll,'Notifications cleared.')}>Mark all as read</button>}</div>
           <Status {...read}/>
-          {inbox.error?<p>Could not load notifications. <button onClick={inbox.reload}>Retry</button></p>:inbox.loading&&!inbox.data?<p>Loading…</p>:!inbox.data?.items?.length?<p>No unread notifications.</p>:<ul>{inbox.data.items.map(p=><li key={p.Id}><Icon name="calendar" size={17}/><span><strong>{p.Name}</strong><small>Plan · {formatDate(p.Due_Date__c)}</small></span><button type="button" disabled={read.busy||inbox.loading} aria-label={'Mark '+p.Name+' as read'} onClick={()=>read.run(()=>api.notificationRead(p.Id),'Marked as read.')}>✓</button></li>)}</ul>}
+          {inbox.error?<p>Could not load notifications. <button onClick={inbox.reload}>Retry</button></p>:inbox.loading&&!inbox.data?<p>Loading…</p>:!inbox.data?.items?.length?<p>No unread notifications.</p>:<ul>{inbox.data.items.map(p=><li key={p.Id}><Icon name="calendar" size={17}/><span><Link onClick={()=>setNotices(false)} to={/^\/(plans|ai-summary|rewards|tasks|today|time-log\?date=\d{4}-\d{2}-\d{2}&slot=\d{2})$/.test(p.Details__c)?p.Details__c:'/plans'}>{p.Name}</Link><small>{!p.Details__c||p.Details__c==='/plans'?'Plan · ':''}{formatDate(p.Due_Date__c)}</small></span><button type="button" disabled={read.busy||inbox.loading} aria-label={'Mark '+p.Name+' as read'} onClick={()=>read.run(()=>api.notificationRead(p.Id),'Marked as read.')}>✓</button></li>)}</ul>}
           <Link to="/plans" onClick={()=>setNotices(false)}><Icon name="edit"/>Manage plans</Link>
         </section>
         <button type="button" className="round-control avatar" ref={profile} aria-label="Profile"

@@ -83,3 +83,23 @@
   .glass-app .pad article :is(textarea,.pad-preview) {height:clamp(200px,calc(100dvh - 515px),530px)}
   .glass-app .pad article .pad-line:last-child {scroll-margin-bottom:100px}
 }
+.paper-tabs {display:flex;overflow:auto;gap:5px;margin-bottom:8px}
+.paper-tabs span {display:flex;align-items:center;background:var(--paper);border-radius:12px}
+.paper-tabs span button:first-child {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:155px}
+.pad .paper-tools {justify-content:flex-start;gap:3px}
+.glass-app .pad .paper-tools button {min-width:35px;padding:6px;font-size:16px}
+.pad .paper-tools select {width:auto;color:var(--ink);background:var(--sheet)}
+.glass-app .pad .paper {--ink-black:#172440;--ink-red:#bd2842;--ink-blue:#1657b2;line-height:32px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;min-height:15rem;height:48dvh;color:var(--ink-black);background:linear-gradient(to right,transparent 23px,#ce688375 23px 24px,transparent 24px),repeating-linear-gradient(transparent 0 31px,#7799be45 31px 32px),#fffdf6;border-radius:10px;padding:32px 18px 32px 38px;font:20px/32px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive;user-select:text;-webkit-user-select:text}
+[data-theme=dark] .glass-app .pad .paper {--ink-black:#e6ecff;--ink-blue:#8cbfff;--ink-red:#ff97a5;background-color:#182339}
+.pad .paper * {font-family:inherit;line-height:32px;user-select:text;-webkit-user-select:text}
+.pad .paper :is(p,div,h3,ol,ul,li){margin:0;color:inherit;font-size:inherit}
+.pad .paper :is(ol,ul){padding-left:1.6em;list-style:revert}
+.pad .paper ol[type=a]{list-style:lower-alpha}
+.pad .paper .pad-preview {padding:0;height:auto;min-height:0;border:none;background:none;overflow:visible}
+.paper font[color="#1657b2"],.glass-app .pad .ink-blue {color:var(--ink-blue,#398bff)}
+.paper font[color="#bd2842"],.glass-app .pad .ink-red {color:var(--ink-red,#d53b57)}
+.paper font[color="#172440"] {color:var(--ink-black)}
+.glass-app .pad-wide {position:fixed;inset:0;z-index:1500;background:var(--sheet);padding:16px;overflow:auto}
+.pad-wide .pad-grid {display:block}
+.pad-wide :is(aside,header){display:none}
+.pad-wide .paper {height:65dvh!important}

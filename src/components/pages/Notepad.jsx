@@ -2,11 +2,8 @@ import React,{useEffect,useRef,useState} from 'react'
 import {notes} from '../../services/notepad'
 
 const blank={title:'',text:''}
-const formats=[
-  ['Bold','**','**','bold'],['Italic','_','_','italic'],['Heading','## ','','Heading'],
-  ['List','- ','','Item'],['Checklist','- [ ] ','','Task'],['Code','`','`','code']
-]
-
+import Paper,{prefix} from './Paper'
+import Icon from '../common/Icon'
 // Text nodes only. Never render stored HTML, external images or executable links.
 function inline(text){
   return text.split(/(\*\*[^*]+\*\*|_[^_]+_|`[^`]+`)/g).map((part,i)=>{
@@ -39,14 +36,23 @@ export default function Notepad({scratch}){
   const [rows,setRows]=useState([])
   const [loading,setLoading]=useState(true)
   const [listError,setListError]=useState('')
-  const [draft,setDraft]=useState(()=>scratch.current?.draft||null)
-  const [saved,setSaved]=useState(()=>scratch.current?.saved||blank)
+  const [tabs,setTabs]=useState(()=>scratch.current?.tabs||[])
+  const [active,activate]=useState(()=>scratch.current?.active||'')
+  const [wide,expand]=useState(false)
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const [status,setStatus]=useState('')
-  const [preview,setPreview]=useState(false)
-  const area=useRef(null), titleInput=useRef(null)
-  const dirty=!!draft && (draft.title!==saved.title || draft.text!==saved.text)
+  const tab=tabs.find(t=>t.id===active),draft=tab?.draft
+  const changed=t=>t.draft.title!==t.saved.title||t.draft.text!==t.saved.text
+  const dirty=tabs.some(changed)
+  function change(patch){setTabs(prev=>prev.map(t=>t.id===active?{...t,...patch}:t));setStatus('')}
+  function update(patch){change({draft:{...draft,...patch}})}
+  function switchTo(id){activate(id);setError('');setStatus('');if(!id)expand(false)}
+  function close(t,force=false){
+    if(!force&&changed(t)&&!window.confirm('Discard unsaved changes to this note?'))return
+    const left=tabs.filter(v=>v!==t);setTabs(left)
+    if(t===tab)switchTo(left.at(-1)?.id||'')
+  }
   const refresh=()=>reload(v=>v+1)
   useEffect(()=>{
     const controller=new AbortController()
@@ -77,54 +83,35 @@ export default function Notepad({scratch}){
     window.addEventListener('beforeunload',warn)
     return ()=>window.removeEventListener('beforeunload',warn)
   },[dirty,busy])
-  useEffect(()=>{
-    scratch.current=dirty?{draft,saved}:null
-  },[scratch,draft,saved,dirty])
-
-  function show(note){
-    setSaved(note||blank);setDraft(note);setPreview(false);setError('');setStatus('')
-  }
+  useEffect(()=>{scratch.current={tabs,active}},[tabs,active,scratch])
   async function choose(item){
-    if(busy || (dirty && !window.confirm('Discard unsaved changes?')))return
-    if(!item){
-      show(item===null?null:blank)
-      requestAnimationFrame(()=>titleInput.current?.focus({preventScroll:true}))
-      return
-    }
-    setBusy(true);setError('')
+    if(busy)return
+    const existing=item&&tabs.find(t=>t.draft.key===item.key)
+    if(existing){switchTo(existing.id);return}
+    if(tabs.length>=8){setError('Close an open tab to make room for another note.');return}
+    setBusy(true)
     try{
-      show(await notes.open(item.key))
-      if(window.matchMedia('(max-width:740px)').matches)window.scrollTo(0,0)
+      const note=item?await notes.open(item.key):blank
+      const id=crypto.randomUUID()
+      setTabs(list=>[...list,{id,draft:note,saved:note,editing:!item}]);switchTo(id)
     }catch(e){setError(failure(e))}finally{setBusy(false)}
   }
   async function save(){
-    if(!dirty || !draft.title.trim() || busy)return
+    if(!changed(tab)||!draft.title.trim()||busy||draft.text.length>131072)return
     setBusy(true);setError('')
     try{
-      const item=await notes.save(draft)
-      const next={...item,text:draft.text}
-      if(scratch.current?.draft===draft)scratch.current=null
-      setSaved(next);setDraft(next);setStatus('Saved · backup queued');refresh()
+      const next={...draft,...await notes.save(draft),text:draft.text}
+      change({draft:next,saved:next,editing:false});setStatus('Saved · backup queued');refresh()
     }catch(e){setError(failure(e))}finally{setBusy(false)}
   }
   async function remove(){
-    if(busy || !window.confirm('Delete “'+draft.title+'” and its backup? This cannot be undone.'))return
+    if(busy||!window.confirm('Delete this note, unsaved edits and its backup?'))return
     setBusy(true)
-    try{await notes.remove(draft);if(scratch.current?.draft===draft)scratch.current=null;show(null);setStatus('Removed · archive deletion queued');refresh()}
-    catch(e){setError(failure(e))}finally{setBusy(false)}
+    try{await notes.remove(draft);close(tab,true);refresh()}catch(e){setError(failure(e))}finally{setBusy(false)}
   }
-  function format([,left,right,hint]){
-    const input=area.current
-    const start=input.selectionStart,end=input.selectionEnd
-    const selected=draft.text.slice(start,end)||hint
-    const prefix=(!right && start && draft.text[start-1]!=='\n'?'\n':'')+left
-    const text=draft.text.slice(0,start)+prefix+selected+right+draft.text.slice(end)
-    if(text.length>131072){setError('Formatting would exceed the character limit.');return}
-    setDraft({...draft,text})
-    requestAnimationFrame(()=>{input.focus();input.setSelectionRange(start+prefix.length,start+prefix.length+selected.length)})
-  }
-  return <section className="pad" data-editing={!!draft}>
+  return <section className={wide?"pad pad-wide":"pad"} data-editing={!!draft}>
     <header><h2>Notepad</h2><button className="pad-primary" disabled={busy} onClick={()=>choose()}>＋ New note</button></header>
+    <div className="paper-tabs">{tabs.map(t=><span key={t.id}><button disabled={busy} aria-pressed={t===tab} onClick={()=>switchTo(t.id)}>{changed(t)?'• ':''}{t.draft.title||'Untitled'}</button><button disabled={busy} aria-label={'Close '+t.draft.title} onClick={()=>close(t)}>×</button></span>)}</div>
     {error && <p role="alert">{error}</p>}
     <div className="pad-grid">
       <aside aria-label="Saved notes">
@@ -135,27 +122,22 @@ export default function Notepad({scratch}){
         </button>)}</div>
         {loading?<p role="status">Searching…</p>:listError?<p role="alert">{listError}</p>:!rows.length && <p>{query?'No matches.':'No saved notes yet.'}</p>}
       </aside>
-      {draft?<article onKeyDown={e=>{
-        if(!e.ctrlKey && !e.metaKey)return
-        const key=e.key.toLowerCase()
-        if(key==='s'){e.preventDefault();save()}
-        if(!busy && e.target===area.current && ['b','i'].includes(key)){e.preventDefault();format(formats[key==='b'?0:1])}
+      {draft?<article key={tab.id} onKeyDown={e=>{
+        if(e.key==='Escape')expand(false)
+        if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}
       }}>
-        <div className="pad-line"><button disabled={busy} onClick={()=>choose(null)}>← Notes</button>
-          <small>{draft.title.length}/80</small>
-          {draft.key && <button className="pad-remove" disabled={busy} onClick={remove}>Delete</button>}
+        <div className="pad-line"><button disabled={busy} onClick={()=>switchTo('')}>← Notes</button>
+          <button onClick={()=>expand(!wide)}>{wide?'Exit full screen':'Full screen'}</button>
+          <button disabled={busy} onClick={()=>change({editing:!tab.editing})}>{tab.editing?'Preview':<><Icon name="edit"/> Edit</>}</button>
+          {draft.key&&<button className="pad-remove" disabled={busy} onClick={remove}>Delete</button>}
         </div>
-        <input ref={titleInput} aria-label="Note title" placeholder="Note title" maxLength={80} readOnly={busy} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/>
-        <div className="pad-tools">
-          {!preview && formats.map(f=><button key={f[0]} disabled={busy} onMouseDown={e=>e.preventDefault()} onClick={()=>format(f)}>{f[0]}</button>)}
-          <button aria-pressed={preview} onClick={()=>setPreview(v=>!v)}>{preview?'Edit text':'Preview'}</button>
+        {tab.editing?<label><input aria-label="Note title" placeholder="Note title" maxLength={80} readOnly={busy} value={draft.title} onChange={e=>update({title:e.target.value})}/><small>{draft.title.length}/80</small></label>:<h2>{draft.title}</h2>}
+        {!tab.editing&&!draft.text.startsWith(prefix)?<div className="paper"><Preview text={draft.text}/></div>:
+          <Paper key={String(tab.editing)} text={draft.text} readOnly={!tab.editing} disabled={busy} onChange={text=>update({text})}/>}
+        <div className="pad-line"><small>{draft.text.length.toLocaleString()} / 131,072 stored</small><small role="status">{busy?'Working…':draft.text.length>131072?'Over limit — shorten your note':changed(tab)?'Unsaved':status||draft.source}</small>
+          {changed(tab)&&<button className="pad-primary" disabled={busy||draft.text.length>131072||!draft.title.trim()} onClick={save}>Save</button>}
         </div>
-        {preview?<Preview text={draft.text}/>:<textarea ref={area} placeholder="Start writing…" aria-label="Note text" readOnly={busy} maxLength={131072} value={draft.text} onChange={e=>setDraft({...draft,text:e.target.value})}/>}
-        <div className="pad-line"><small>{draft.text.length.toLocaleString()} / 131,072</small><small role="status">{busy?'Working…':dirty?'Unsaved':status||draft.source}</small>
-          <button className="pad-primary" disabled={busy||!dirty||!draft.title.trim()} onClick={save}>Save</button>
-        </div>
-      </article>:<div className="pad-empty"><h3>Pick a note or start a new one</h3><p>Search includes archived notes. Use Preview to see formatting.</p></div>}
+      </article>:<div className="pad-empty"><h3>Open a note or start writing</h3><p>Search includes archived notes.</p></div>}
     </div>
-    {!draft && status && <p role="status">{status}</p>}
   </section>
 }

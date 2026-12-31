@@ -45,13 +45,13 @@ export function consistency30(days,from,to,start){
 }
 export function categoryTitle(category,value){const band=scoreBand(value);return band.level<0?'Not recorded':category.titles[band.level]}
 
-export function lifetimeRankPath(config, standing, source) {
+export function lifetimeRankPath(config, standing, source, serverTiers) {
   if(!standing?.rank)return []
   const enabled=(config||[]).filter(c=>c.Active__c===true)
   const parse=c=>{try{return JSON.parse(c?.Settings_JSON__c||'null')}catch{return null}}
   const override=enabled.find(c=>c.Type__c==='Rank Threshold' && /(?:^|-)ranks$/.test(c.External_Key__c||c.key||''))
   const engine=enabled.find(c=>/(?:^|-)engine-v2$/.test(c.External_Key__c||c.key||''))
-  const configured=override?parse(override)?.tiers:parse(engine)?.ranks
+  const configured=serverTiers??(override?parse(override)?.tiers:parse(engine)?.ranks)
   const valid=Array.isArray(configured)&&configured.length>0&&configured.every((t,i)=>typeof t.name==='string'&&Number.isInteger(t.minXP)&&t.minXP>=0&&(!i||t.minXP>configured[i-1].minXP))
   let names=valid?configured.map(t=>t.name):[]
   // Packaged-v2 display labels mirror its fixed Apex defaults; no XP thresholds are inferred.

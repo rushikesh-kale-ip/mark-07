@@ -266,6 +266,7 @@ const methods = {
 };
 
 const v2Methods = {
+    studio:['GET','PUT','POST'],
     daily: ['GET','PUT'], history:['GET'], calendar:['GET'], progress:['GET'],
     finance:['GET'], dashboard:['GET'], rewards:['GET'], profile:['GET','PUT'],
     schema:['GET'], backup:['GET'], tasks:['POST']

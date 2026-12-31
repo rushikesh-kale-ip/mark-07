@@ -1,3 +1,4 @@
+import {Review} from '../pages/Studio'
 import React,{useState,useRef,useEffect} from 'react'
 import {formatTime,formatChartHour} from '../common/timeDisplay.js'
 import {formatDate,number} from '../live/Common'
@@ -91,6 +92,7 @@ export default function Trend({rows,definitions,from,to,focus,controls}){
     </aside>
     <section className="v21-trend">
       {selected?<><div className="v21-cursor"><div><small>Inspect recorded date</small><strong>{formatDate(selected.date)}</strong></div><input aria-label="Inspect recorded date" type="range" min="0" max={domain.rows.length-1} disabled={domain.rows.length===1} value={domain.rows.indexOf(selected)} onChange={e=>setDate(domain.rows[Number(e.target.value)].date)}/></div>
+        {selected.aiSummary&&<details><summary>AI summary · {formatDate(selected.date)}</summary><Review text={selected.aiSummary}/></details>}
         {kinds.map(type=><Plot key={type} rows={rows} domain={domain} type={type} defs={active.filter(d=>unit(d[1])===type)} selected={selected} onSelect={setDate}/>)}
         <small>{domain.rows.length} plotted {domain.rows.length===1?'day':'days'} · Selected period {formatDate(from)} – {formatDate(to)} · Missing days are not connected.</small>
         <details><summary>Daily values</summary><div className="day-money"><table><thead><tr><th>Date</th>{active.map(([name,path])=><th key={path}>{name}</th>)}</tr></thead><tbody>{domain.rows.map(r=><tr key={r.date}><td>{formatDate(r.date)}</td>{active.map(([,path])=><td key={path}>{show(r,path)}</td>)}</tr>)}</tbody></table></div></details>

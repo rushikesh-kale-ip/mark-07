@@ -12,6 +12,8 @@ import Tasks from './components/live/Tasks'
 import { Knowledge, Phases, Profile, Skills } from './components/live/Catalog'
 import {Plans,NotificationSettings} from './components/pages/Notifications'
 import Rewards from './components/live/Rewards'
+import Studio,{Summary} from './components/pages/Studio'
+import './styles/studio.css'
 import Backup from './components/live/Backup'
 import Personal,{Goals,Notes,Preferences,ConfigurationBack,readPreferences,preferenceKey} from './components/pages/Personal'
 import { watchMinute } from './components/layout/clock'
@@ -89,6 +91,8 @@ function AuthenticatedApp({onLogout,theme,onThemeChange}) {
         <Route path="/personality" element={<Knowledge type="Personality" onChange={refresh} />} />
         <Route path="/skills" element={<ConfigurationBack><Skills dashboard={dashboard.data} onChange={refresh}/></ConfigurationBack>}/>
         <Route path="/configuration" element={dated(<Personal today={serverDate} profile={dashboard.data?.v2?.profile}/>)} />
+        <Route path="/studio" element={<ConfigurationBack><Studio onChange={refresh}/></ConfigurationBack>} />
+        <Route path="/ai-summary" element={dated(<ConfigurationBack><Summary today={serverDate}/></ConfigurationBack>)} />
         <Route path="/notepad" element={<ConfigurationBack><Notepad scratch={noteDraft}/></ConfigurationBack>} />
         <Route path="/plans" element={dated(<ConfigurationBack><Plans today={serverDate}/></ConfigurationBack>)} />
         <Route path="/notification-settings" element={<ConfigurationBack><NotificationSettings/></ConfigurationBack>} />

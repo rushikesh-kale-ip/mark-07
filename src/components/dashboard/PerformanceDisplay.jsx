@@ -18,8 +18,14 @@ export function XPSegments({standing}){
   const ratio=Math.max(0,Math.min(1,xp/nextXP))
   return <div className="m07-xp-wrap"><div className="m07-xp-orbit" role="progressbar" aria-label="Lifetime XP toward next rank" aria-valuemin={0} aria-valuemax={nextXP} aria-valuenow={Math.min(nextXP,Math.max(0,xp))}>{Array.from({length:24},(_,i)=><span key={i} data-charged={ratio*24>i} style={{'--charge':Math.min(1,Math.max(0,ratio*24-i))*100+'%','--charge-delay':i*18+'ms'}}/>)}</div><small>{remaining!=null?number(remaining,' XP to ')+(nextRank||'next rank'):number(xp,' XP')}</small></div>
 }
-export function LifetimeRankPath({standing,source}){
+export function LifetimeRankPath({standing,source,tiers}){
+  if(!Array.isArray(tiers))return <LegacyPath standing={standing} source={source}/>
+  return <RankPath path={lifetimeRankPath(null,standing,source,tiers)}/>
+}
+function LegacyPath({standing,source}){
   const resource=useRemote(api.config)
-  const path=lifetimeRankPath(resource.data,standing,source)
+  return <RankPath path={lifetimeRankPath(resource.data,standing,source)}/>
+}
+function RankPath({path}){
   return path.length>0&&<div className="m07-lifetime-path" aria-label="Lifetime XP rank journey">{path.map(rank=><div key={rank.name} data-state={rank.state} aria-current={rank.state==='current'?'step':undefined}><Trophy rank={rank.name}/><small>{rank.name}</small></div>)}</div>
 }
