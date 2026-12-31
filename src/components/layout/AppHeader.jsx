@@ -71,6 +71,10 @@ export default function AppHeader({ title, date, displayName, onLogout, theme, o
           {Object.entries(personalPages).map(([to, label]) => (
             <Link key={to} to={to} onClick={() => setExpanded(false)}><Icon name={{'/profile':'people','/phase':'calendar','/backup':'archive','/preferences':'sun'}[to]||'settings'}/><span>{label}</span></Link>
           ))}
+          <a href="https://mark07-dev-ed.develop.lightning.force.com/lightning/n/MARK_07_Storage"
+            target="_blank" rel="noopener noreferrer" aria-label="Control Panel (opens in a new tab)" onClick={()=>setExpanded(false)}>
+            <Icon name="settings"/><span>Control Panel</span>
+          </a>
           <button className="v22-logout" type="button" onClick={()=>{setExpanded(false);onLogout()}}><Icon name="logout"/>Sign out</button>
         </section>
       </div>
