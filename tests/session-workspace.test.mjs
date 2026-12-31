@@ -10,7 +10,8 @@ test('slot selection follows the Salesforce time zone at midnight and 3-hour bou
 })
 
 test('time log updates preserve other blocks, task delete reaches V2, logout revokes and clears access',async t=>{
-  const store=new Map()
+  const store=new Map(),persistent=new Map()
+  globalThis.localStorage={getItem:k=>persistent.get(k),setItem:(k,v)=>persistent.set(k,v),removeItem:k=>persistent.delete(k)}
   globalThis.sessionStorage={getItem:k=>store.get(k),removeItem:k=>store.delete(k),setItem:(k,v)=>store.set(k,v)}
   globalThis.window={location:{pathname:'/',search:'?code=sample&state=check'},history:{replaceState(){}},addEventListener(){}}
   globalThis.document={title:'MARK 07'}
@@ -20,7 +21,7 @@ test('time log updates preserve other blocks, task delete reaches V2, logout rev
     }
   }]})
   t.after(()=>server.close())
-  const {handleCallback,requestMark07,logout}=await server.ssrLoadModule('/src/services/authService.js')
+  const {handleCallback,requestMark07,logout,wantsResume,login}=await server.ssrLoadModule('/src/services/authService.js')
   const client=createV2Client(requestMark07)
   const calls=[]
   let saved, revoked=false
@@ -52,6 +53,8 @@ test('time log updates preserve other blocks, task delete reaches V2, logout rev
   store.set('mark07_oauth_state','check')
   store.set('mark07_code_verifier','mock')
   assert.equal(await handleCallback(),true)
+  assert.equal(wantsResume(),true)
+  assert.deepEqual([...persistent.entries()],[['mark07:resume-preference','1']])
   const date='2026-12-30'
   const notes={'06':'First','09':'Edited','00':'Last'}
   await client.saveSection(sectionPayload(date,'timeLog',{text:encodeLog(notes)},0,'mock-request'))
@@ -62,8 +65,20 @@ test('time log updates preserve other blocks, task delete reaches V2, logout rev
   store.set('mark07:returnPath','/today')
   assert.equal(await logout(),true)
   assert.equal(store.size,0)
+  assert.equal(wantsResume(),false)
+  assert.equal(persistent.size,0)
   assert.ok(calls.includes('/services/apexrest/mark07/v1/logout/'))
   assert.ok(calls.includes('/services/oauth2/revoke'))
   assert.ok(calls.at(-1).startsWith('/services/data/'))
   await assert.rejects(client.daily(date),/SESSION_EXPIRED/)
+  persistent.set('mark07:resume-preference','1')
+  let authUrl
+  window.location.assign=url=>authUrl=new URL(url)
+  await login(true)
+  assert.equal(authUrl.searchParams.get('prompt'),'none')
+  assert.equal(authUrl.searchParams.get('code_challenge_method'),'S256')
+  assert.equal(wantsResume(),false)
+  window.location.search='?error=login_required&state='+store.get('mark07_oauth_state')
+  assert.equal(await handleCallback(),false)
+  assert.equal(wantsResume(),false)
 })

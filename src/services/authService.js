@@ -24,7 +24,16 @@ async function generateCodeChallenge(verifier) {
     return base64UrlEncode(hash);
 }
 
-export async function login() {
+const resumePreference = 'mark07:resume-preference';
+function rememberLogin(yes) {
+    try { if (yes) localStorage.setItem(resumePreference,'1'); else localStorage.removeItem(resumePreference); } catch {}
+}
+export function wantsResume() {
+    try { return localStorage.getItem(resumePreference)==='1'; } catch { return false; }
+}
+export async function login(silent=false) {
+    // Consume the non-secret preference before redirect; only successful auth restores it.
+    if(silent)rememberLogin(false);
 
     const codeVerifier = generateRandomString();
     const codeChallenge = await generateCodeChallenge(codeVerifier);
@@ -43,7 +52,7 @@ export async function login() {
         code_challenge_method: 'S256'
     });
 
-    params.set('prompt','login');
+    params.set('prompt',silent?'none':'login');
     const authorizationUrl =
         `${config.domain}${config.endpoints.authorize}?${params}`;
 
@@ -87,7 +96,8 @@ export async function handleCallback() {
     sessionStorage.removeItem('mark07_code_verifier');
 
     if (error) {
-        throw new Error('Salesforce authorization failed');
+        rememberLogin(false);
+        return false;
     }
 
     const response = await fetch(
@@ -124,6 +134,7 @@ export async function handleCallback() {
 
     accessToken = data.access_token;
     refreshToken = data.refresh_token || null;
+    rememberLogin(true);
 
     return true;
 }
@@ -250,6 +261,7 @@ async function resumeAfterReload() {
     }
 
     accessToken = token;
+    rememberLogin(true);
 
     return true;
 }
@@ -293,7 +305,7 @@ export async function requestMark07(module, { method = 'GET', segments = [], que
     }
     const headers = { Authorization: 'Bearer ' + accessToken, Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
-    const timeout = AbortSignal.timeout(30000);
+    const timeout = AbortSignal.timeout(module==='studio' && query?.op==='generate' ? 120000 : 30000);
     const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
     const response = await fetch(url, {
         method, headers, body: body === undefined ? undefined : JSON.stringify(body),
@@ -318,6 +330,7 @@ export async function getDashboard(signal) {
 
 // Clear the local session synchronously before attempting remote revocation.
 export async function logout() {
+    rememberLogin(false);
     const token = accessToken;
     const refresh = refreshToken;
     accessToken = null;

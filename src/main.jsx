@@ -13,7 +13,6 @@ import { Knowledge, Phases, Profile, Skills } from './components/live/Catalog'
 import {Plans,NotificationSettings} from './components/pages/Notifications'
 import Rewards from './components/live/Rewards'
 import Studio,{Summary} from './components/pages/Studio'
-import './styles/studio.css'
 import Backup from './components/live/Backup'
 import Personal,{Goals,Notes,Preferences,ConfigurationBack,readPreferences,preferenceKey} from './components/pages/Personal'
 import { watchMinute } from './components/layout/clock'
@@ -43,10 +42,11 @@ import './styles/glass-consistency.css'
 import './styles/theme-polish.css'
 import './styles/notifications.css'
 import './styles/notepad.css'
+import './styles/studio.css'
 import {installTouchMotion} from './services/touchMotion.js'
 import {getTheme,applyTheme} from './services/theme.js'
 import { HashRouter, Routes, Route, Navigate } from "react-router"
-import { login, handleCallback, logout, logoutBrowser } from "./services/authService"
+import { login, handleCallback, logout, logoutBrowser, wantsResume } from "./services/authService"
 
 const returnKey = 'mark07:returnPath'
 function knownRoute(route) {
@@ -123,6 +123,8 @@ function App() {
     async function initializeAuth() {
       try {
         sessionStorage.removeItem('mark07_logged_in');
+        const callback = new URLSearchParams(location.search);
+        const returning = callback.has('code') || callback.has('error');
 
         if (await handleCallback()) {
 
@@ -142,6 +144,11 @@ function App() {
           );
 
           setAuthenticated(true);
+        } else if (!returning && wantsResume() && navigator.onLine) {
+          const path=location.hash.slice(1);
+          sessionStorage.setItem(returnKey, knownRoute(path)?path:'/dashboard');
+          await login(true);
+          return;
         }
       } catch (err) {
         setError(err.message);

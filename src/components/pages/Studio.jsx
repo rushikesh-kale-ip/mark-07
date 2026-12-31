@@ -1,38 +1,54 @@
 import React,{useEffect,useState} from 'react'
 import {Link} from 'react-router'
 import GlassCard from '../common/GlassCard'
+import Icon from '../common/Icon'
 import {studio,telegramTest} from '../../services/studio'
 import {v2} from '../../services/mark07Api'
-const labels={summary:'Morning review',plan:'Plans due tomorrow',log:'Missing log blocks',task:'Open P1 tasks',checkin:'Evening reflection',streak:'Streak at risk',reward:'New achievements',rank:'Rank update',near:'Close to a milestone'}
+const labels={plan:'Plans due tomorrow',log:'Missing log blocks',task:'Open P1 tasks',checkin:'Evening reflection',streak:'Streak at risk',reward:'New achievements',rank:'Rank update',near:'Close to a milestone'}
 const channels={off:'Off',inbox:'Inbox',push:'Inbox + PWA',telegram:'Inbox + Telegram',both:'All three'}
 function defaults(data){
   return {enabled:true,coach:false,privateMode:true,firstHour:9,lastHour:21,frequency:3,dailyCap:8,retention:14,
-    channels:{summary:'both',plan:'both',log:'push',reward:'both',rank:'inbox',near:'inbox',task:'inbox',streak:'push',checkin:'inbox'},
+    channels:{plan:'both',log:'push',reward:'both',rank:'inbox',near:'inbox',task:'inbox',streak:'push',checkin:'inbox'},
     goals:[],levelStep:data.step,streakDays:data.streak,ranks:data.ranks.map(t=>t.minXP),mastery:data.mastery.map(t=>t.minXP),badges:[0,40,60,75,90,95,98],
     ...Object.fromEntries(Object.entries(data.settings||{}).filter(([,v])=>v!=null))}
 }
 export function Summary({today}){
   const [day,setDay]=useState(()=>new Date(Date.parse(today)-86400000).toISOString().slice(0,10))
-  const [report,setReport]=useState(null),[message,msg]=useState(''),[busy,setBusy]=useState(false)
+  const [report,setReport]=useState(null),[message,msg]=useState(''),[busy,setBusy]=useState(false),[phase,setPhase]=useState(0),[retry,setRetry]=useState(0)
   useEffect(()=>{
     const abort=new AbortController()
     setReport(null);msg('')
     if(day)v2.dayHistory(day,abort.signal).then(r=>{if(!abort.signal.aborted)setReport(r.aiSummary||'')}).catch(e=>{if(!abort.signal.aborted)msg(e.message)})
     return ()=>abort.abort()
-  },[day])
-  async function email(){
-    setBusy(true)
-    try{await studio('POST','email',{date:day});msg('Salesforce accepted the email request. Delivery is unconfirmed.')}
-    catch(e){msg(e.message)}finally{setBusy(false)}
+  },[day,retry])
+  useEffect(()=>{
+    if(!busy)return
+    setPhase(0)
+    const interval=setInterval(()=>setPhase(v=>(v+1)%3),2800)
+    return ()=>clearInterval(interval)
+  },[busy])
+  async function generate(){
+    if(busy||!day||report!=='' )return
+    setBusy(true);msg('')
+    try{const result=await studio('POST','generate',{date:day});if(typeof result!=='string'||!result)throw new Error('No review saved.');setReport(result)}
+    catch(e){msg(e.message==='CHECK_READ_ACCESS'?'Assign the MARK 07 Coach permission.':e.message)}
+    finally{setBusy(false)}
   }
-  return <GlassCard className="studio"><h2>Daily review</h2><label>Recorded day<input type="date" value={day} max={today} disabled={busy} onChange={e=>setDay(e.target.value)}/></label>
-    {report?<><Review text={report}/><button disabled={busy} onClick={email}>Email me this review</button></>:<p>{report===null&&!message&&day?'Loading…':'No saved review. The 9 AM coach uses yesterday’s completed sections.'}</p>}
-    <small role="status">{message}</small><Link to="/studio">Coach and notification settings</Link></GlassCard>
+  return <section className="studio ai-review-page">
+    <div className="ai-review-top"><div><h2>Daily intelligence</h2><p>Reflect on your recorded day.</p></div><label>Recorded day<input type="date" value={day} max={today} disabled={busy} onChange={e=>setDay(e.target.value)}/></label></div>
+    {busy?<div className="ai-stage" role="status" aria-live="polite"><div className="ai-orb is-working"><Icon name="sparkle" size={42}/></div><h3>Building your review</h3><p>{['Working with your recorded scores…','Agentforce is preparing your reflection…','Waiting for your saved review…'][phase]}</p><div className="ai-progress"><i/></div></div>:
+      report?<Review text={report}/>:<div className="ai-stage"><div className="ai-orb"><Icon name="sparkle" size={42}/></div><h3>{report===null?'Daily review':'See the bigger picture'}</h3><p>{report===null?(message?'Unable to load the saved review.':'Checking for a saved review…'):'Generate a personal reflection based on your finalized scores.'}</p>
+      {report===''&&<button className="ai-generate" onClick={generate}><Icon name="sparkle"/> Generate AI Summary</button>}
+      {report===null&&message&&<button onClick={()=>setRetry(v=>v+1)}>Retry</button>}</div>}
+    {message&&<small role="alert">{message}</small>}
+    <Link to="/studio">Notification settings</Link>
+  </section>
 }
 export function Review({text}){
+  const symbols=['check','brain','target','moon','tasks']
   return <div className="studio-review">{text.split('\n\n').map((line,i)=>{
     const [heading,...body]=line.split('\n')
-    return <section key={i}><strong>{heading}</strong><p>{body.join('\n')}</p></section>
+    return <section key={i}><span className="ai-review-icon"><Icon name={symbols[i]||'journal'}/></span><div><strong>{heading}</strong><p>{body.join('\n')}</p></div></section>
   })}</div>
 }
 export default function Studio({onChange}){
@@ -50,16 +66,15 @@ export default function Studio({onChange}){
     wait(true);msg('')
     try{
       if(test){await telegramTest();msg('Telegram accepted the test.')}
-      else{await studio('PUT',null,s);msg('Settings saved. New reward rules apply on your next save.');onChange?.()}
+      else{const {summary,...delivery}=s.channels;await studio('PUT',null,{...s,coach:false,channels:delivery});msg('Settings saved. New reward rules apply on your next save.');onChange?.()}
     }catch(e){msg(e.message)}finally{wait(false)}
   }
   const goal=(i,values)=>patch({goals:s.goals.map((g,j)=>i===j?{...g,...values}:g)})
   return <form className="studio" onSubmit={e=>{e.preventDefault();run(false)}}>
     <fieldset disabled={busy}>
-      <GlassCard><h2>Daily coach & reminders</h2>
+      <GlassCard><h2>Reminders</h2>
         {data.settings?.enabled==null&&<p>Classic reminders are active until you save these settings.</p>}
-        {toggle('coach','Review yesterday at 9 AM IST with Agentforce')}
-        <small>Uses recorded scores, earlier averages and selected habit values. Skips missing days. No automatic email.</small>
+        <small>AI reviews are generated on demand from the AI Summary page.</small>
         {toggle('enabled','Enable scheduled notifications')}
         {toggle('privateMode','Hide details on mobile and Telegram')}
         <div className="studio-grid">{number('firstHour','Start hour · IST',9,21)}{number('lastHour','End hour · IST',s.firstHour,21)}

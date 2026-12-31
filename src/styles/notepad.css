@@ -103,3 +103,110 @@
 .pad-wide .pad-grid {display:block}
 .pad-wide :is(aside,header){display:none}
 .pad-wide .paper {height:65dvh!important}
+
+/* Focused editor occupies the available viewport, including PWA safe areas. */
+.glass-app .pad[data-editing=true] .pad-grid{display:block;border:0;border-radius:0;background:transparent;overflow:visible;position:relative}
+.glass-app .pad[data-editing=true] article{padding:0;min-height:0;display:flex;flex-direction:column;gap:7px}
+.glass-app .pad.pad-focus{position:fixed;inset:0;z-index:1500;display:flex;flex-direction:column;gap:4px;background:var(--sheet);padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(10px,env(safe-area-inset-left,0px));overflow:hidden}
+.pad-focus .pad-grid{flex:1;min-height:0;display:flex!important;flex-direction:column}
+.pad-focus .pad-grid article{flex:1}
+.glass-app .pad[data-editing=true] .paper{border:0;border-radius:0;min-height:250px;height:60dvh!important;background:var(--sheet);padding:12px 8px;line-height:1.6;font:20px/1.6 'Handlee',cursive;color:var(--ink)}
+.glass-app .pad.pad-focus .paper{height:auto!important;min-height:0;flex:1;overflow:auto}
+.glass-app .pad .paper *{line-height:1.6}
+.glass-app .pad .paper font[face="Cascadia Code"]{font-family:'Cascadia Code',monospace}
+.glass-app .pad .paper font[face="Caveat"]{font-family:Caveat,cursive}
+.glass-app .pad .paper font[face="Handlee"]{font-family:Handlee,cursive}
+.glass-app .pad .paper font[face="Kalam"]{font-family:Kalam,cursive}
+.glass-app .pad .paper font[face="Comic Neue"]{font-family:"Comic Neue",cursive}
+.glass-app .pad .paper font[face="Inter"]{font-family:Inter,sans-serif}
+.glass-app .pad .paper font[face="Roboto"]{font-family:Roboto,sans-serif}
+.glass-app .pad .paper font[face="Georgia"]{font-family:Georgia,serif}
+.glass-app .pad .paper font[face="Arial"]{font-family:Arial,sans-serif}
+.glass-app .pad .paper font[size="1"]{font-size:12px}
+.glass-app .pad .paper font[size="2"]{font-size:14px}
+.glass-app .pad .paper font[size="3"]{font-size:16px}
+.glass-app .pad .paper font[size="4"]{font-size:18px}
+.glass-app .pad .paper font[size="5"]{font-size:24px}
+.glass-app .pad .paper font[size="6"]{font-size:32px}
+.glass-app .pad .paper font[size="7"]{font-size:48px}
+.pad-top,.pad-find{display:flex;gap:5px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--surface-rule);padding:4px 0}
+.pad-top button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.pad-current-title{flex:1;min-width:70px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-weight:700}
+.glass-app .pad .pad-files:not([hidden]){display:block;position:absolute;top:0;left:0;z-index:5;max-width:min(370px,100%);width:100%;background:var(--sheet);border:1px solid var(--surface-edge);border-radius:10px;box-shadow:0 10px 30px #0003;padding:12px}
+.glass-app .pad aside[hidden]{display:none!important}
+.glass-app .pad .pad-find input{width:auto;flex:1;font-size:15px!important;padding:7px;margin:0}
+.glass-app .pad .pad-tools .paper-color input{width:36px;height:36px;padding:2px;border:1px solid var(--surface-edge);border-radius:4px}
+.pad .paper-tools select{height:36px;max-width:132px;font-size:13px}
+.pad-focus .paper-tabs{flex-shrink:0;margin:0}
+.pad-focus .pad-line:last-child{flex-shrink:0;padding:4px 0!important}
+.pad .paper::highlight(m07-find){background:#fff09b;color:#26211e}
+.pad .paper::highlight(m07-current){background:#fbac49;color:#222}
+@media(max-width:550px){.pad-current-title{order:10;flex-basis:100%;font-size:13px;padding-left:8px}.pad-top{gap:1px}.glass-app .pad .pad-top button{padding:5px 8px;min-height:38px}.glass-app .pad .paper-tools button{min-height:34px;min-width:30px;padding:4px}}
+
+/* Notebook refresh: compact toolbar and paper with a natural ruled margin. */
+.glass-app .pad .pad-top{flex-wrap:wrap;gap:3px;padding:4px 2px;border-bottom:1px solid var(--surface-edge)}
+.pad-top-spacer{flex:1}
+.glass-app .pad .pad-top button{min-height:36px;border-radius:7px;padding:5px 9px;gap:4px;font-size:13px}
+.glass-app .pad .paper-tabs{gap:4px;padding:3px 2px 5px;border-bottom:1px solid var(--surface-rule)}
+.glass-app .pad .paper-tabs span{border:1px solid var(--surface-edge);border-radius:8px 8px 3px 3px;background:var(--surface-field)}
+.glass-app .pad .paper-tabs span:has(button[aria-pressed=true]){border-color:var(--accent);background:var(--hover);box-shadow:inset 0 -2px var(--accent)}
+.glass-app .pad .paper-tabs button{min-height:30px;padding:3px 9px;border:none;border-radius:6px;font-size:13px}
+.glass-app .pad .paper-tabs button[aria-pressed=true]{background:transparent}
+.glass-app .pad article>h2,.glass-app .pad article input[aria-label="Note title"]{padding:2px 10px;font-size:19px;line-height:1.4;margin:0}
+.glass-app .pad article>label{display:flex;align-items:center;gap:6px;padding:0 5px}
+.glass-app .pad article>label small{white-space:nowrap;font-size:11px}
+.glass-app .pad .paper-tools-modern{position:relative;z-index:2;display:flex;align-items:center;justify-content:flex-start;gap:5px 7px;padding:5px 6px;border:1px solid var(--surface-edge);border-radius:10px;background:var(--surface-field)}
+.paper-tool-group{display:flex;align-items:center;gap:3px;flex-wrap:nowrap;padding-right:5px;border-right:1px solid var(--surface-edge)}
+.paper-tool-group:last-child{border:0;padding-right:0}
+.glass-app .pad article .paper-tools-modern button{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:3px 7px;min-width:29px;min-height:30px;font-size:14px;color:var(--ink);border-radius:6px;background:transparent;margin:0;font-weight:600;font-style:normal;line-height:1}
+.glass-app .pad article .paper-tools-modern button:is(:hover,[aria-pressed=true]){background:var(--hover);border-color:var(--accent);color:var(--accent)}
+.glass-app .pad article .paper-tools-modern .paper-bold{font-weight:900}
+.glass-app .pad article .paper-tools-modern .paper-italic{font-style:italic;font-family:Georgia,serif}
+.glass-app .pad article .paper-tools-modern .paper-underline{text-decoration:underline}
+.glass-app .pad article .paper-tools-modern .paper-strikeThrough{text-decoration:line-through}
+.glass-app .pad .paper-tools-modern select{height:30px;min-width:0;max-width:135px;padding:3px 5px;font-size:12px;border:1px solid var(--surface-edge);background:var(--sheet);color:var(--ink);border-radius:6px}
+.paper-palette-wrap{position:relative}
+.paper-ink-glyph{border-bottom:3px solid;font-weight:800;line-height:17px}
+.glass-app .pad .paper-palette{position:absolute;z-index:10;top:calc(100% + 5px);right:0;display:grid;grid-template-columns:repeat(5,27px);gap:6px;padding:10px;background:var(--sheet);border:1px solid var(--surface-edge);border-radius:10px;box-shadow:0 9px 26px #0005}
+.glass-app .pad article .paper-palette button{min-width:27px;min-height:27px;width:27px;height:27px;padding:0;border:1px solid #7d889b;border-radius:4px}
+.glass-app .pad article .paper-palette button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}
+.glass-app .pad .paper-canvas{position:relative;display:flex;min-height:250px;flex-direction:column;flex:1;min-width:0}
+.glass-app .pad.pad-focus .paper-canvas{min-height:0;overflow:hidden}
+.glass-app .pad[data-editing=true] .paper{
+  --paper-ground:#fffdf6;--paper-rule:#7799be45;--paper-margin:#ce688375;
+  background-color:var(--paper-ground);background-image:linear-gradient(to right,transparent 23px,var(--paper-margin) 23px 24px,transparent 24px),repeating-linear-gradient(transparent 0 31px,var(--paper-rule) 31px 32px);
+  background-attachment:local;padding:25px 14px 32px 38px;font:20px/32px 'Handlee',cursive;color:var(--ink-black);outline:none;overscroll-behavior:contain
+}
+[data-theme=dark] .glass-app .pad[data-editing=true] .paper{--paper-ground:#182339;--paper-rule:#90b0d22e;--paper-margin:#df82976b}
+.glass-app .pad[data-editing=true] .paper[data-paper-mode=grid]{background-image:repeating-linear-gradient(transparent 0 31px,var(--paper-rule) 31px 32px),repeating-linear-gradient(to right,transparent 0 31px,var(--paper-rule) 31px 32px);padding-left:16px}
+.glass-app .pad[data-editing=true] .paper[data-paper-mode=blank]{background-image:none;padding-left:16px}
+.glass-app .pad[data-editing=true] .paper[data-paper-mode=sticky]{--paper-ground:#fff0a8;--paper-rule:#b4984530;--ink-black:#403716;--ink-blue:#1657b2;--ink-red:#bd2842;background-image:repeating-linear-gradient(transparent 0 31px,var(--paper-rule) 31px 32px);padding-left:16px}
+[data-theme=dark] .glass-app .pad[data-editing=true] .paper[data-paper-mode=sticky]{--paper-ground:#4b4020;--paper-rule:#ffe9a733;--ink-black:#fff1bd;--ink-blue:#a5ceff;--ink-red:#ffb0aa}
+.glass-app .pad[data-editing=true] .paper[data-paper-mode=numbered]{padding-left:45px;background-image:linear-gradient(to right,transparent 32px,var(--paper-margin) 32px 33px,transparent 33px),repeating-linear-gradient(transparent 0 31px,var(--paper-rule) 31px 32px)}
+.paper-number-gutter{position:absolute;z-index:1;top:25px;bottom:0;left:0;width:30px;overflow:hidden;pointer-events:none;text-align:right;padding-right:5px;color:var(--sub);font:11px/32px 'Cascadia Code',monospace}
+.paper-number-gutter span{display:block;height:32px}
+.glass-app .pad .paper *{line-height:max(32px,1.25em)}
+.glass-app .pad .paper li::marker{font-family:var(--marker-family,inherit);font-size:var(--marker-size,inherit);font-weight:var(--marker-weight,inherit);font-style:var(--marker-style,inherit);color:var(--marker-color,inherit)}
+.glass-app .pad .paper li{padding-inline-start:2px}
+.glass-app .pad .paper :is(ol,ul){padding-left:1.7em;margin:0}
+.glass-app .pad .paper h3{font-weight:700;font-size:1.2em}
+.glass-app .pad .paper b,.glass-app .pad .paper strong{font-weight:700}
+.glass-app .pad .paper i,.glass-app .pad .paper em{font-style:italic}
+@media(max-width:550px){
+  .glass-app .pad .pad-top button{padding:4px 5px;min-height:32px;font-size:12px}
+  .glass-app .pad .pad-top button svg{height:17px;width:17px}
+  .glass-app .pad .paper-tools-modern{gap:4px;padding:4px}
+  .paper-tool-group{gap:2px;padding-right:3px}
+  .glass-app .pad article .paper-tools-modern button{min-width:25px;min-height:27px;padding:2px 5px}
+  .glass-app .pad .paper-tools-modern select{height:27px;font-size:11px}
+}
+@media(max-width:550px){
+  .glass-app .pad .pad-top button>span{display:none}
+  .glass-app .pad .pad-top button{min-width:30px;gap:2px}
+  .glass-app .pad .paper-tools-modern select[aria-label="Font"]{max-width:85px}
+  .glass-app .pad .paper-tools-modern .paper-tool-group{padding-right:2px;gap:1px}
+  .glass-app .pad article .paper-tools-modern button{min-width:24px;padding-inline:4px}
+}
+
+.glass-app .pad .paper-tools-modern select[aria-label="Default font"]{max-width:158px}
+@media(max-width:550px){.glass-app .pad .paper-tools-modern select[aria-label="Default font"]{max-width:116px}}
