@@ -85,3 +85,21 @@
 .nova-fields input,.nova-fields select{width:100%;max-width:none!important;min-width:0;border:1px solid var(--j-line);background:var(--sheet);border-radius:8px;padding:8px}
 .nova-workspace .jarvis-footer{background:transparent;padding:8px}
 @media(max-width:600px){.nova-workspace{min-height:calc(100dvh - 158px)}.nova-workspace .jarvis-header{padding:8px 0}.nova-workspace .jarvis-thread{max-height:46dvh;padding:10px 4px}.nova-workspace .jarvis-voice{min-height:300px}.nova-tools{justify-content:flex-start}.nova-tools button{padding:7px 9px}.nova-fields{grid-template-columns:1fr}}
+/* One shared, non-modal assistant overlay. Underlying app remains usable. */
+.aira-launcher{position:fixed;right:clamp(14px,3vw,32px);bottom:calc(24px + env(safe-area-inset-bottom));z-index:1500;display:flex;align-items:center;gap:7px;padding:13px 17px;border-radius:999px;border:1px solid #e4a9cb;background:linear-gradient(135deg,#793b92,#bd4c88);color:#fff;font:700 .85rem inherit;box-shadow:0 6px 24px #a64b9466;cursor:pointer}
+.aira-dock{position:fixed;right:clamp(12px,3vw,32px);bottom:calc(86px + env(safe-area-inset-bottom));width:min(440px,calc(100vw - 24px));max-height:min(78dvh,780px);z-index:1499;overflow:auto;overscroll-behavior:contain;border:1px solid var(--edge);border-radius:22px;background:var(--sheet);box-shadow:0 16px 60px var(--shadow);isolation:isolate}
+.aira-dock[hidden],.aira-workspace[hidden]{display:none}
+.aira-dock .aira-workspace{min-height:0;max-width:100%;padding:10px;overflow:visible;background:var(--sheet)}
+.aira-dock .jarvis-header{position:sticky;top:0;background:var(--sheet);z-index:2}
+.aira-dock .jarvis-intro{min-height:230px}
+.aira-dock .jarvis-thread{max-height:28dvh;min-height:110px;border-bottom:1px solid var(--rule)}
+.aira-dock .jarvis-message{margin:0}
+.aira-dock .jarvis-confirm{margin:8px 0}
+.aira-dock .nova-fields{display:grid;gap:8px}
+.aira-dock .nova-fields input,.aira-dock .jarvis-confirm input{width:100%;min-width:0;border:1px solid var(--edge);border-radius:8px;padding:8px;background:var(--sheet);color:var(--ink)}
+.aira-voice-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 4px}
+.aira-dock .jarvis-footer{font-size:.7rem}
+@media(max-width:600px){.aira-launcher{bottom:calc(76px + env(safe-area-inset-bottom));right:12px}.aira-dock{bottom:calc(136px + env(safe-area-inset-bottom));max-height:calc(100dvh - 155px - env(safe-area-inset-top));right:10px;width:calc(100vw - 20px)}}
+.aira-journal-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:.5rem 0}.aira-journal-controls button{font:inherit;font-size:.8rem;color:var(--ink);background:var(--hover);border:1px solid var(--edge);padding:6px 10px;border-radius:9px;cursor:pointer}.aira-journal-controls small{flex-basis:100%;color:var(--sub)}
+.aira-daily-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:165px;overflow:auto}.aira-daily-values>div{background:var(--sheet);padding:7px;border-radius:8px;display:grid;gap:4px;overflow-wrap:anywhere}.aira-daily-values span{font-size:.85rem}
+.aira-launcher{z-index:1550;font-family:inherit;font-size:.85rem;font-weight:700}.aira-dock{z-index:1549}

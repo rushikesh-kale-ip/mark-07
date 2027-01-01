@@ -7,8 +7,11 @@ export function silenceState(state,level,now){
   const last=loud?now:state.last??first
   return {first,heard,last,done:heard?now-last>=voiceLimits.silenceMs:now-first>=voiceLimits.noSpeechMs}
 }
+let captureInProgress=false
 export async function captureVoice({signal,auto=false,onState=()=>{},onStop=()=>{}}){
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Microphone recording is unavailable.')
+  if(captureInProgress)throw Error('The microphone is already in use. Stop the other recording first.')
+  captureInProgress=true
   let stream,rec,context,frame,timer,stopButton,abort,ended=false
   let result,settle,reject
   try{
@@ -61,7 +64,7 @@ export async function captureVoice({signal,auto=false,onState=()=>{},onStop=()=>
     }
     return await result
   }finally{
-    ended=true;clearTimeout(timer);if(frame!=null)cancelAnimationFrame(frame);signal.removeEventListener('abort',abort||(()=>{}))
+    captureInProgress=false;ended=true;clearTimeout(timer);if(frame!=null)cancelAnimationFrame(frame);signal.removeEventListener('abort',abort||(()=>{}))
     if(rec?.state==='recording')rec.stop()
     stream?.getTracks().forEach(t=>t.stop());context?.close().catch(()=>{});onStop(null)
   }

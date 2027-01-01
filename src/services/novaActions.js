@@ -66,35 +66,47 @@ export async function saveCatalog(api,payload){
 export function prepareDaily(intent,row,context){
   validateIntent(intent)
   if(intent.action==='time_log')return {kind:'time_log',data:prepareAction({action:'update_current_time_block',text:intent.text},row,context)}
-  if(intent.action!=='daily'||row?.date!==context.today||!editable(context.today,context.today,context.profile)||!Number.isInteger(row.revision)||row.revision<0)throw Error('Daily record unavailable or not editable.')
+  if(intent.action!=='daily'||row?.date!==(intent.date||context.recordDate||context.today)||!editable(row.date,context.today,context.profile)||!Number.isInteger(row.revision)||row.revision<0)throw Error('Daily record unavailable or not editable.')
   const section=sections.find(s=>s.id===intent.section),field=fieldsFor(section).find(f=>f.key===intent.field)
   if(!field||!dailyFieldOptions[section.id].includes(field.key))throw Error('Unsupported field.')
   const timeZone=context.timeZone||row.timeZone||context.profile?.timeZone
   targetSlot(context.today,timeZone,context.now)
   const value=intent.value
-  if(field.type==='rating'&&!field.choices.some(([v])=>v===value)||field.type==='select'&&!field.options.includes(value)||field.type==='time'&&!(typeof value==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value))||field.type==='money'&&!(typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=100000000&&Math.abs(value*100-Math.round(value*100))<0.00001)||field.type==='textarea'&&!text(value,8192)||!['rating','select','time','money','textarea'].includes(field.type))throw Error('Invalid value for '+field.label+'. Choose a supported input.')
+  if(field.type==='rating'&&!field.choices.some(([v])=>v===value)||field.type==='select'&&!field.options.includes(value)||field.type==='time'&&!(typeof value==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value))||field.type==='money'&&!(typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=100000000&&Math.abs(value*100-Math.round(value*100))<0.00001)||field.type==='textarea'&&!text(value,4000)||field.type==='multi'&&(!Array.isArray(value)||value.length>(field.limit||30)||new Set(value).size!==value.length||value.some(v=>!field.options.includes(v)))||!['rating','select','time','money','textarea','multi'].includes(field.type))throw Error('Invalid value for '+field.label+'. Choose a supported input.')
   const previous=row.inputs?.[section.id]||{},values=editField(section,previous,field.key,value)
-  if(Object.is(previous[field.key],value))throw Error('That value is already saved.')
-  return {kind:'daily',date:row.date,timeZone,section:section.id,field:field.key,label:field.label,previous:previous[field.key]??null,value,values,revision:row.revision}
+  if(JSON.stringify(previous[field.key])===JSON.stringify(value))throw Error('That value is already saved.')
+  return {kind:'daily',date:row.date,preparedOn:context.today,timeZone,section:section.id,field:field.key,label:field.label,previous:previous[field.key]??null,value,values,revision:row.revision}
 }
 export function dailyPayload(proposal,context){
   if(proposal.kind==='time_log')return actionPayload(proposal.data,proposal.data.text,context)
-  if(proposal.kind!=='daily'||proposal.date!==context.today||!editable(context.today,context.today,context.profile))throw Error('Date changed; prepare the update again.')
+  if(proposal.kind!=='daily'||proposal.preparedOn!==context.today||!editable(proposal.date,context.today,context.profile))throw Error('Date changed; prepare the update again.')
   targetSlot(context.today,proposal.timeZone,context.now)
   return sectionPayload(proposal.date,proposal.section,proposal.values,proposal.revision,context.requestId)
 }
 export function verifyDaily(proposal,payload,result){
   if(proposal.kind==='time_log')return confirmSaved(payload,result)
-  if(result?.date!==payload.date||!Number.isInteger(result.revision)||result.revision<=payload.expectedRevision||!Object.is(result.inputs?.[proposal.section]?.[proposal.field],proposal.value))throw Error('Save not confirmed. Check Daily Record before retrying.')
+  if(result?.date!==payload.date||!Number.isInteger(result.revision)||result.revision<=payload.expectedRevision||JSON.stringify(result.inputs?.[proposal.section]?.[proposal.field])!==JSON.stringify(proposal.value))throw Error('Save not confirmed. Check Daily Record before retrying.')
   return true
 }
-export function analysisData(row,scope){
-  if(!analysisScopes.includes(scope)||!row?.exists)throw Error('No saved scores are available for today.')
-  const keys=scope==='all'?Object.values(sectionScores).flat():sectionScores[scope]
-  const metrics=keys.filter(k=>Number.isFinite(row.scores?.[k])).map(k=>({key:k,label:scoreLabel(k,row.scoreUnits?.[k]),value:row.scores[k],unit:row.scoreUnits?.[k]||'unknown'}))
-  if(!metrics.length)throw Error('No scores are available for that category yet.')
-  const data={date:row.date,scope,metrics,finalized:scope==='all'?row.finalized||{}:{[scope]:row.finalized?.[scope]??null}}
-  if(scope==='health'||scope==='all')data.sleep=Object.fromEntries(['bedtime','wakeTime','sleepQuality','morningEnergy'].filter(k=>row.inputs?.health?.[k]!=null).map(k=>[k,row.inputs.health[k]]))
+export function analysisData(row,scope,focus){
+  if(!analysisScopes.includes(scope)||!row?.exists)throw Error('No saved daily record for this date.')
+  const ids=scope==='all'?['health','career','mental','wellness','finance']: [scope]
+  const data={date:row.date,scope,...(focus?{focus}:{}),inputs:{}}
+  const focusFields={sleep:['bedtime','wakeTime','sleepQuality','morningEnergy'],nutrition:['badFood','goodFood','water'],activity:['gym','pranayama','yoga','surya','cardio','meditation','outdoor'],personal_care:['skin','hair','body','oral']}
+  for(const id of ids){
+    const section=sections.find(s=>s.id===id)
+    const values=row.inputs?.[id]||{}
+    const selected={}
+    for(const field of fieldsFor(section)){
+      if(focus&&id==='health'&&!focusFields[focus]?.includes(field.key)||field.type==='skill'||values[field.key]==null||field.type==='textarea'&&scope!=='mental')continue
+      const v=values[field.key]
+      selected[field.key]=field.type==='rating'?field.choices.find(([n])=>n===v)?.[1]??v:field.type==='textarea'?String(v).slice(0,1500):v
+      if(field.type==='rating')selected[field.key+'Rating']=v
+    }
+    if(id==='health'&&(!focus||focus==='sleep')&&/^\d{2}:\d{2}$/.test(values.bedtime)&&/^\d{2}:\d{2}$/.test(values.wakeTime)){const minutes=s=>Number(s.slice(0,2))*60+Number(s.slice(3));const diff=(minutes(values.wakeTime)-minutes(values.bedtime)+1440)%1440;if(diff>0)selected.estimatedTimeInBedHours=Math.round(diff/60*100)/100}
+    if(Object.keys(selected).length)data.inputs[id]=selected
+  }
+  if(!Object.keys(data.inputs).length)throw Error('No relevant inputs are saved for that category.')
   return data
 }
 export function yesNo(input){

@@ -1,3 +1,4 @@
+import VoiceJournal from '../common/VoiceJournal.jsx'
 import React,{useCallback,useRef,useState} from 'react'
 import {useSearchParams,Link} from 'react-router'
 import {v2} from '../../services/mark07Api'
@@ -75,7 +76,7 @@ function Editor({row,resource,onChange,canEdit,timeZone,initialSlot}){
         <textarea rows={5} maxLength={blockLimit} value={value} readOnly={!canEdit||!!conflict} disabled={busy}
           onChange={e=>update(e.target.value)} placeholder="Activities, thoughts or experiences"/>
       </label>
-      <small className="m07-char-count">{value.length} / 1,000</small>
+      <VoiceJournal value={value} onChange={update} limit={blockLimit} contextKey={saved.date+slot} disabled={!canEdit||!!conflict||busy||resource.loading}/><small className="m07-char-count">{value.length} / 1,000</small>
       {conflict&&<div role="alert">This slot changed elsewhere. Saved text:
         <p className="m07-time-existing">{original||'Empty'}</p>
         <button type="button" onClick={()=>update(value)}>Keep my draft</button>

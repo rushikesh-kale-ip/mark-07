@@ -6,6 +6,7 @@ export function useRemote(loader, key = '') {
   const [state, setState] = useState({ loading: true })
   const [revision, setRevision] = useState(0)
   const reload = useCallback(() => setRevision(n => n + 1), [])
+  useEffect(()=>{window.addEventListener("mark07:aira-saved",reload);return()=>window.removeEventListener("mark07:aira-saved",reload)},[reload])
   useEffect(() => {
     const controller = new AbortController()
     setState(s => ({ data: s.key === key ? s.data : undefined, loading: true, key }))

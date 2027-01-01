@@ -1,3 +1,4 @@
+import VoiceJournal from '../common/VoiceJournal.jsx'
 import React,{useState,useCallback,useEffect,useRef} from 'react'
 import TimePicker from '../common/TimePicker.jsx'
 import {Link,useSearchParams} from 'react-router'
@@ -59,7 +60,7 @@ function Input({field:f,value,change,skills=[],savedSkillLabel}){
       {f.type==='skill'?<>{value&&!skills.some(s=>s.key===value)&&<option value={value}>{savedSkillLabel||value} · Previously recorded</option>}{skills.map(s=><option key={s.key} value={s.key}>{s.label}</option>)}</>:f.options.map(o=><option key={o} value={o}>{optionText(o)}</option>)}
     </select>:f.type==='textarea'?<>
       <textarea id={'field-'+f.key} aria-describedby={id} rows={4} maxLength={4000} value={value??''} onChange={e=>change(e.target.value)}/>
-      <small className="day-count">{value?.length||0} / 4,000</small>
+      <VoiceJournal value={value??''} onChange={change} limit={4000} contextKey={f.key}/><small className="day-count">{value?.length||0} / 4,000</small>
     </>:f.type==='time'?<TimePicker id={'field-'+f.key} description={id} label={f.label} value={value} onChange={change}/>:<input id={'field-'+f.key} aria-describedby={id} type="number" inputMode="decimal"
       placeholder="0.00" step="0.01" min={0} value={value??''}
       onChange={e=>change(e.target.value===''?null:e.target.valueAsNumber)}/>}

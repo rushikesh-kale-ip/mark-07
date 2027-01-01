@@ -57,7 +57,7 @@ test('App Mode proposes only validated text, and owner personality stays on the 
   const config={...env,JARVIS_OWNER_NAME:'Rushi'}
   let r=await worker.fetch(request('/chat',body),config)
   assert.equal(r.status,200);assert.deepEqual(await r.json(),{action:{action:'update_current_time_block',text:'Worked on MARK 07'}})
-  assert.match(payload.messages[0].content,/NOVA.*Rushi/)
+  assert.match(payload.messages[0].content,/Tricky.*Rushi/)
   for(const invalid of ['not JSON','{"action":"delete_record","text":"x"}','{"action":"update_current_time_block","text":"x","date":"2027-01-01"}','{"action":"update_current_time_block","text":""}']){
     result=invalid;r=await worker.fetch(request('/chat',body),config);assert.equal(r.status,422)
   }
@@ -99,10 +99,61 @@ test('NOVA intent mode selects only approved models and rejects invalid action s
   const b={mode:'nova',text:'Create a note',language:'en',voiceMode:true,modelKey:'fast'}
   let r=await worker.fetch(request('/chat',b),{...env,JARVIS_OWNER_NAME:'Rushi'})
   assert.equal(r.status,200);assert.equal(payload.model,'openai/gpt-oss-20b')
-  assert.match(payload.messages[0].content,/NOVA.*Rushi/);assert.match(payload.messages[0].content,/VOICE RESPONSE/)
+  assert.match(payload.messages[0].content,/Tricky.*Rushi/);assert.match(payload.messages[0].content,/VOICE RESPONSE/)
   assert.deepEqual((await r.json()).intent,{action:'draft',kind:'note',fields:{}})
   r=await worker.fetch(request('/chat',{...b,modelKey:'unapproved-model'}),env);assert.equal(r.status,400)
   result='{"action":"delete","id":"a"}';r=await worker.fetch(request('/chat',b),env);assert.equal(r.status,422)
   result='{"action":"daily","section":"health","field":"healthScore","value":100}';r=await worker.fetch(request('/chat',b),env);assert.equal(r.status,422)
   result='{"action":"daily","section":"health","field":"sleepQuality","value":4}';r=await worker.fetch(request('/chat',b),env);assert.equal(r.status,200)
+})
+
+test('Tricky sends shared context with JSON mode and repairs one malformed intent',async t=>{
+  t.after(()=>globalThis.fetch=fetchOriginal)
+  let calls=0
+  globalThis.fetch=async(url,init)=>{
+    if(url.includes('salesforce'))return Response.json({user_id:env.OWNER_USER_ID,organization_id:env.OWNER_ORG_ID})
+    const p=JSON.parse(init.body);calls++
+    assert.equal(p.response_format.type,'json_object')
+    assert.match(p.messages[0].content,/Tricky/)
+    assert.match(p.messages[0].content,/Rushikesh/)
+    assert.equal(p.messages[1].content,'Hey Cutie, my day was bad')
+    return Response.json({choices:[{message:{content:calls===1?'invalid':JSON.stringify({action:'reply',text:'What happened at work?',speech:'Tell me what happened.',emotion:'caring',mode:'companion'})}}]})
+  }
+  const r=await worker.fetch(request('/chat',{mode:'nova',language:'en',text:'My manager shouted',history:[{role:'user',content:'Hey Cutie, my day was bad'},{role:'assistant',content:'What happened?'}]}),env)
+  assert.equal(r.status,200);assert.equal((await r.json()).intent.emotion,'caring');assert.equal(calls,2)
+})
+test('owner-only Gemini synthesis uses server secret, Sola and bounded audio',async t=>{
+  t.after(()=>globalThis.fetch=fetchOriginal)
+  let calls=0,providerStatus=200
+  const config={...env,GEMINI_API_KEY:'private-gemini-secret',GEMINI_TTS_MODEL:'gemini-3.8-flash-tts',GEMINI_TTS_VOICE:'Sola'}
+  globalThis.fetch=async(url,init)=>{
+    if(url.includes('salesforce'))return Response.json({user_id:env.OWNER_USER_ID,organization_id:env.OWNER_ORG_ID})
+    calls++
+    assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent')
+    assert.equal(init.headers['x-goog-api-key'],'private-gemini-secret')
+    assert.equal(JSON.parse(init.body).generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName,'Sola')
+    return Response.json({candidates:[{content:{parts:[{inlineData:{data:'AQIDBA==',mimeType:'audio/L16;rate=24000'}}]}}]},{status:providerStatus})
+  }
+  const body={text:'Hello Rushikesh!',voice:'sola',emotion:'romantic'}
+  let r=await worker.fetch(request('/speak',body),config)
+  assert.equal(r.status,200);assert.deepEqual(await r.json(),{audio:'AQIDBA==',mimeType:'audio/pcm',sampleRate:24000,voice:'Sola'})
+  r=await worker.fetch(request('/speak',{...body,voice:'unapproved'}),config);assert.equal(r.status,400)
+  r=await worker.fetch(request('/speak',body),env);assert.equal(r.status,503);assert.equal(calls,1)
+  r=await worker.fetch(request('/speak',body,{Authorization:''}),config);assert.equal(r.status,401);assert.equal(calls,1)
+  providerStatus=429;r=await worker.fetch(request('/speak',body),config);assert.equal(r.status,429)
+  assert.doesNotMatch(JSON.stringify(await r.json()),/private-gemini-secret/)
+})
+test('active behavior is validated and passed to Groq independently of conversation history',async t=>{
+  t.after(()=>globalThis.fetch=fetchOriginal)
+  let calls=0
+  globalThis.fetch=async(url,init)=>{
+    if(url.includes('salesforce'))return Response.json({user_id:env.OWNER_USER_ID,organization_id:env.OWNER_ORG_ID})
+    calls++
+    const p=JSON.parse(init.body)
+    assert.match(p.messages[0].content,/Active app-selected behavior: romantic/)
+    return Response.json({choices:[{message:{content:JSON.stringify({action:'reply',text:'Hey handsome!',emotion:'romantic',mode:'romantic'})}}]})
+  }
+  const body={mode:'nova',language:'en',text:'Hello',behavior:'romantic'}
+  let r=await worker.fetch(request('/chat',body),env);assert.equal(r.status,200);assert.equal((await r.json()).intent.emotion,'romantic')
+  r=await worker.fetch(request('/chat',{...body,behavior:'arbitrary'}),env);assert.equal(r.status,400);assert.equal(calls,1)
 })

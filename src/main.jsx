@@ -1,4 +1,4 @@
-import Superintelligence from './components/pages/Superintelligence'
+import {AiraDock} from './components/pages/Superintelligence'
 import {rememberJarvis} from './services/jarvisActions'
 import Notepad from './components/pages/Notepad'
 import EclipseLogin from './EclipseLogin'
@@ -93,7 +93,7 @@ function AuthenticatedApp({onLogout,theme,onThemeChange}) {
         <Route path="/personality" element={<Knowledge type="Personality" onChange={refresh} />} />
         <Route path="/skills" element={<ConfigurationBack><Skills dashboard={dashboard.data} onChange={refresh}/></ConfigurationBack>}/>
         <Route path="/configuration" element={dated(<Personal today={serverDate} profile={dashboard.data?.v2?.profile}/>)} />
-        <Route path="/superintelligence" element={<ConfigurationBack><Superintelligence today={serverDate} profile={dashboard.data?.v2?.profile} onChange={refresh}/></ConfigurationBack>} />
+        <Route path="/superintelligence" element={<Navigate to="/dashboard" replace state={{aira:true}}/>} />
         <Route path="/studio" element={<ConfigurationBack><Studio onChange={refresh}/></ConfigurationBack>} />
         <Route path="/ai-summary" element={dated(<ConfigurationBack><Summary today={serverDate}/></ConfigurationBack>)} />
         <Route path="/notepad" element={<ConfigurationBack><Notepad scratch={noteDraft}/></ConfigurationBack>} />
@@ -109,6 +109,7 @@ function AuthenticatedApp({onLogout,theme,onThemeChange}) {
       </Routes>
       </DayStateProvider>
     </div>
+    <AiraDock today={serverDate} profile={dashboard.data?.v2?.profile} onChange={refresh}/>
   </AppShell>
 }
 
