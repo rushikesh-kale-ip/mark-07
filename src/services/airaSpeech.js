@@ -10,7 +10,7 @@ export function pcmWave(bytes,sampleRate=24000){
   view.setUint32(40,bytes.length,true);wav.set(bytes,44)
   return wav
 }
-export async function playGemini(text,{signal,emotion='neutral',rate=1,onAudio}={}){
+export async function playGemini(text,{signal,emotion='neutral',rate=1,onAudio,onReady,onPlaying}={}){
   const spoken=speechText(text).slice(0,1200)
   if(!spoken)return
   const {audio,mimeType,sampleRate}=await aiRequest('/speak',{text:spoken,voice:'sola',emotion},signal)
@@ -18,12 +18,22 @@ export async function playGemini(text,{signal,emotion='neutral',rate=1,onAudio}=
   if(signal?.aborted)throw new DOMException('Cancelled','AbortError')
   const bytes=Uint8Array.from(atob(audio),c=>c.charCodeAt(0))
   const url=URL.createObjectURL(new Blob([mimeType==='audio/pcm'?pcmWave(bytes,sampleRate):bytes],{type:'audio/wav'}))
-  const player=new Audio(url);player.playbackRate=rate;onAudio?.(player)
-  try{await new Promise((resolve,reject)=>{
-    const finish=(err)=>{signal?.removeEventListener('abort',abort);player.onended=null;player.onerror=null;err?reject(err):resolve()}
-    const abort=()=>{player.pause();finish(new DOMException('Cancelled','AbortError'))}
-    signal?.addEventListener('abort',abort,{once:true})
-    player.onended=()=>finish();player.onerror=()=>finish(Error('Gemini audio could not play.'))
-    player.play().catch(finish)
-  })}finally{player.pause();URL.revokeObjectURL(url);onAudio?.(null)}
+  let player
+  try{
+    player=new Audio(url);player.playbackRate=rate;onAudio?.(player);onReady?.()
+    await new Promise((resolve,reject)=>{
+      let finished=false
+      const finish=(err)=>{
+        if(finished)return;finished=true
+        signal?.removeEventListener('abort',abort);player.onended=null;player.onerror=null;player.onplaying=null
+        err?reject(err):resolve()
+      }
+      const abort=()=>{player.pause();finish(new DOMException('Cancelled','AbortError'))}
+      signal?.addEventListener('abort',abort,{once:true})
+      if(signal?.aborted)return abort()
+      player.onplaying=()=>onPlaying?.()
+      player.onended=()=>finish();player.onerror=()=>finish(Error('Gemini audio could not play.'))
+      Promise.resolve(player.play()).catch(finish)
+    })
+  }finally{player?.pause();URL.revokeObjectURL(url);onAudio?.(null)}
 }

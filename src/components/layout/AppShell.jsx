@@ -6,7 +6,7 @@ import BackgroundScene from './BackgroundScene'
 import Sidebar from './Sidebar'
 import {playTouchRouteMotion} from '../../services/touchMotion.js'
 
-export default function AppShell({ children, phase, displayName, date, motion, onLogout, theme, onThemeChange }) {
+export default function AppShell({ children, overlay, phase, displayName, date, motion, onLogout, theme, onThemeChange }) {
   const { pathname } = useLocation()
   const previousPath = useRef(pathname)
   const title = pathname === '/dashboard' ? 'Overview' : pages[pathname]
@@ -45,6 +45,7 @@ export default function AppShell({ children, phase, displayName, date, motion, o
           {children}
         </main>
       </div>
+      {overlay}
     </div>
   )
 }

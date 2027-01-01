@@ -8,8 +8,9 @@ import {resumeJarvis,rememberJarvis} from '../../services/jarvisActions.js'
 import {analysisScopes,modelChoices,draftKinds,draftFields,dailyFieldOptions,validateIntent} from '../../services/novaProtocol.js'
 import {analysisData,prepareDaily,dailyPayload,verifyDaily,readPrefs,writePrefs} from '../../services/novaActions.js'
 import {assistantName,modeCommand,nextMode,replyMode,recentHistory} from '../../services/airaPersonality.js'
-import {catalogLabels,makeDraft,missing,optionsFor,findRows,selectRow,commitCatalog,valuesFor} from '../../services/airaCatalog.js'
+import {catalogLabels,makeDraft,missing,reviewEntries,optionsFor,findRows,selectRow,commitCatalog,valuesFor} from '../../services/airaCatalog.js'
 import {geminiVoices,playGemini} from '../../services/airaSpeech.js'
+import {voiceStatus,speakWithFallback} from '../../services/airaVoiceFlow.js'
 import {sections,fieldsFor} from '../day/fields.js'
 import {dateKey,localDay,shift} from '../dashboard/dates.js'
 import {editable,earliestEdit} from '../day/window.js'
@@ -24,8 +25,8 @@ const exactCancel=/^(?:cancel(?: (?:it|this|the draft))?|discard(?: (?:it|this|t
 function RichText({text}){
   return <div className="jarvis-rich">{String(text).split('\n').map((line,i)=><p key={i}>{line.replace(/^#{1,5}\s+/,'').split(/(\*\*[^*]+\*\*)/g).map((s,j)=>s.startsWith('**')&&s.endsWith('**')?<strong key={j}>{s.slice(2,-2)}</strong>:s)}</p>)}</div>
 }
-function DraftFields({draft,change,disabled,today}){
-  return <div className="nova-fields">{draftFields[draft.kind].map(k=>{
+function DraftFields({draft,change,disabled,today,only}){
+  return <div className="nova-fields">{draftFields[draft.kind].filter(k=>!only||only===k).map(k=>{
     const opts=optionsFor(draft.kind,k),val=draft.fields[k]||''
     const label=textLabels[k]||k
     const input=opts?<select value={val} disabled={disabled} onChange={e=>change(k,e.target.value)}><option value="">Select</option>{opts.map(o=><option key={o}>{o}</option>)}</select>
@@ -34,18 +35,35 @@ function DraftFields({draft,change,disabled,today}){
     return <label key={k}>{label}{input}</label>
   })}</div>
 }
+export function DraftReview({draft,today,busy,saving,change,cancel,save}){
+  const [editing,setEditing]=useState(false)
+  const required=draft.operation==='delete'?null:missing(draft),entries=reviewEntries(draft)
+  return <div className="jarvis-confirm aira-review" aria-label="Record review">
+    <h3>{draft.operation==='delete'?'Delete':draft.operation==='update'?'Review changes to':'New'} {catalogLabels[draft.kind]}</h3>
+    {draft.fields.title&&<strong className="aira-review-title">{draft.fields.title}</strong>}
+    {draft.operation==='delete'?<small>This removes the selected record.</small>:<>
+      {editing?<DraftFields draft={draft} today={today} disabled={busy} change={change}/>:<>
+        {!!entries.length&&<dl className="aira-review-values">{entries.map(e=><React.Fragment key={e.key}><dt>{textLabels[e.key]||e.key}</dt><dd>{e.previous!==undefined&&<span className="aira-before">{e.previous||'Empty'} → </span>}{e.value||'Clear value'}</dd></React.Fragment>)}</dl>}
+        {required&&<DraftFields draft={draft} today={today} disabled={busy} change={change} only={required}/>}
+        {!required&&draft.operation==='update'&&!entries.length&&draft.fields.title===(draft.row?.Name||draft.row?.title)&&<small>No changes yet. Say what to change or choose Edit.</small>}
+      </>}
+      <button className="aira-review-edit" disabled={busy} onClick={()=>setEditing(v=>!v)}>{editing?'Review':'Edit'}</button>
+    </>}
+    <div className="jarvis-row"><button disabled={busy} onClick={cancel}>Cancel</button><button className={draft.operation==='delete'?'jarvis-danger':'jarvis-primary'} disabled={busy||!!required} onClick={save}>{saving?'Saving…':draft.operation==='delete'?'Confirm delete':'Confirm & save'}</button></div>
+  </div>
+}
 function loadVoice(){try{const v=localStorage.getItem('mark07:aira-voice');return Object.hasOwn(geminiVoices,v)?v:defaultVoice}catch{return defaultVoice}}
-function localSpeak(text,{signal,language,rate,pitch}){
+function localSpeak(text,{signal,language,rate,pitch,onPlaying}){
   return new Promise((resolve,reject)=>{
     const synth=window.speechSynthesis,voices=synth?.getVoices()||[],voice=language==='en'?voices.find(v=>v.localService&&v.lang.toLowerCase()==='en-in')||matchingVoice(voices,language):matchingVoice(voices,language)
-    if(!synth||!voice||!window.SpeechSynthesisUtterance)return reject(Error('No matching device voice.'))
+    if(!synth||!window.SpeechSynthesisUtterance||(!voice&&voices.length))return reject(Error('No matching device voice.'))
     if(signal.aborted)return reject(new DOMException('Cancelled','AbortError'))
-    const utterance=new SpeechSynthesisUtterance(speechText(text));utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=rate;utterance.pitch=pitch
+    const utterance=new SpeechSynthesisUtterance(speechText(text));if(voice)utterance.voice=voice;utterance.lang=voice?.lang||({en:'en-IN',hi:'hi-IN',mr:'mr-IN'}[language]);utterance.rate=rate;utterance.pitch=pitch
     let done=false,timer
     const end=e=>{if(done)return;done=true;clearTimeout(timer);signal.removeEventListener('abort',abort);e?reject(e):resolve()}
     const abort=()=>{synth.cancel();end(new DOMException('Cancelled','AbortError'))}
     signal.addEventListener('abort',abort,{once:true});utterance.onend=()=>end();utterance.onerror=()=>end(Error('Device speech interrupted.'));timer=setTimeout(()=>{synth.cancel();end(Error('Speech timed out.'))},90000)
-    synth.cancel();synth.speak(utterance)
+    utterance.onstart=()=>onPlaying?.();synth.cancel();synth.speak(utterance)
   })
 }
 // Mounted once inside the authenticated app, not inside individual routes.
@@ -59,8 +77,9 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
   const setDailySelection=d=>{dailySelectionRef.current=d;setDailySelectionState(d)}
   const [draft,setDraftState]=useState(null),[proposal,setProposalState]=useState(null),[picker,setPickerState]=useState(null),[kindChoice,setKindChoiceState]=useState(null),[analysisChoice,setAnalysisChoice]=useState(false)
   const [image,setImage]=useState(null),imageInput=useRef(null)
-  const [original,setOriginal]=useState(''),[paused,setPaused]=useState(false),[analysisDate,setAnalysisDate]=useState('')
+  const [original,setOriginal]=useState(''),[paused,setPaused]=useState(false),[analysisDate,setAnalysisDate]=useState(''),[canSkip,setCanSkip]=useState(false),[showActions,setShowActions]=useState(false)
   const history=useRef([]),modeRef=useRef('companion'),summary=useRef(''),lastSummarized=useRef(0),turns=useRef(0)
+  const memoryOperation=useRef(null),skipSpeech=useRef(null)
   const alive=useRef(true),operation=useRef(null),stopRecording=useRef(null),audio=useRef(null),thread=useRef(null),sequence=useRef(0),voiceLoop=useRef(false),saveLock=useRef(false),latest=useRef({today,profile,screen}),draftRef=useRef(null),proposalRef=useRef(null),pickerRef=useRef(null),kindRef=useRef(null),inputRef=useRef(''),analysisRef=useRef(false)
   latest.current={today,profile,screen}
   const busy=phase!=='idle'||saving
@@ -71,7 +90,7 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
   const setAnalysis=b=>{analysisRef.current=b;setAnalysisChoice(b)}
   const changeInput=value=>{inputRef.current=value;setInput(value)}
   const changeBehavior=v=>{modeRef.current=v;setBehavior(v)}
-  const clearPending=()=>{setDraft(null);setProposal(null);setPicker(null);setKindChoice(null);setAnalysis(false);setDailySelection(null)}
+  const clearPending=()=>{setShowActions(false);setDraft(null);setProposal(null);setPicker(null);setKindChoice(null);setAnalysis(false);setDailySelection(null)}
   const live=signal=>alive.current&&!signal.aborted
   function append(prompt,answer,speech=answer,emotion='neutral'){
     const record={id:++sequence.current,prompt,answer,speech,emotion}
@@ -80,7 +99,7 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
     return record
   }
   function stop(){
-    voiceLoop.current=false;operation.current?.abort();audio.current?.pause();window.speechSynthesis?.cancel();setPaused(false)
+    voiceLoop.current=false;operation.current?.abort();memoryOperation.current?.abort();audio.current?.pause();window.speechSynthesis?.cancel();if(alive.current){setPaused(false);setCanSkip(false)}
   }
   useEffect(()=>{
     alive.current=true
@@ -90,15 +109,17 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
   },[])
   useEffect(()=>{writePrefs(prefs)},[prefs])
   useEffect(()=>{try{localStorage.setItem('mark07:aira-voice',voice)}catch{}},[voice])
-  useEffect(()=>{if(visible)thread.current?.scrollTo?.({top:thread.current.scrollHeight,behavior:'smooth'})},[messages,phase,visible,draft,proposal])
+  // One scroll region: keep new replies and review cards reachable without moving the controls.
+  useEffect(()=>{if(visible&&!settings&&thread.current)thread.current.scrollTop=thread.current.scrollHeight},[messages,visible,draft,proposal,picker,kindChoice,analysisChoice,dailySelection,settings,notice,error,showActions])
+  useEffect(()=>{if(settings&&visible&&thread.current)thread.current.scrollTop=0},[settings,visible])
   useEffect(()=>{if(!visible)stop()},[visible])
   useEffect(()=>{if(visible&&resumeJarvis()&&status==='offline'&&!operation.current)connect(false)},[visible])
   async function run(fn){
     if(operation.current||saveLock.current)return
-    const controller=new AbortController();operation.current=controller;setError('');setNotice('')
+    const controller=new AbortController();operation.current=controller;setPhase('working');setError('');setNotice('')
     try{await fn(controller.signal)}
-    catch(e){if(live(controller.signal))setError(e.status===429?'AI or speech quota reached. Wait and try again.':e.message||'Request failed.')}
-    finally{if(operation.current===controller){operation.current=null;voiceLoop.current=false;if(alive.current)setPhase('idle')}}
+    catch(e){if(live(controller.signal)){if(e.code==='NO_SPEECH')setNotice('No speech detected. Tap the microphone to try again.');else setError(e.status===429?'AI or speech quota reached. Wait and try again.':e.message||'Request failed.')}}
+    finally{if(operation.current===controller){operation.current=null;voiceLoop.current=false;if(alive.current){setPhase('idle');setPaused(false);setCanSkip(false)}}}
   }
   function request(mode,text,signal,extras={}){
     return aiRequest('/chat',{mode,text,language,modelKey,...extras},signal)
@@ -117,25 +138,29 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
   }
   function disconnect(){stop();rememberJarvis(false);setStatus('offline');setModel('');clearPending();history.current=[];summary.current='';turns.current=0;lastSummarized.current=0;setMessages([]);changeInput('');setImage(null);setOriginal('');changeBehavior('companion')}
   async function speak(record,signal){
-    const content=record.speech||record.answer
-    if(!content)return
-    setPhase('speaking');setPaused(false)
-    try{
-      if(voice==='device'||language!=='en')await localSpeak(content,{signal,language,rate,pitch})
-      else {
-        try{await playGemini(content,{signal,emotion:record.emotion,rate,onAudio:p=>audio.current=p})}
-        catch(e){if(!live(signal))return;setNotice('Gemini voice unavailable. Using device speech.');await localSpeak(content,{signal,language,rate,pitch})}
-      }
-    }catch(e){if(live(signal))setNotice('Reply is ready. Voice unavailable: '+e.message)}
+    const content=speechText(record.speech||record.answer)
+    if(!content||!live(signal))return
+    setPaused(false)
+    const setSkip=fn=>{skipSpeech.current=fn;if(live(signal))setCanSkip(!!fn)}
+    const device=()=>{if(!live(signal))return;setPhase('buffering');return localSpeak(content,{signal,language,rate,pitch,onPlaying:()=>{if(live(signal))setPhase('speaking')}})}
+    const gemini=voice==='device'||language!=='en'?null:(child,started)=>{
+      setPhase('synthesizing')
+      return playGemini(content,{signal:child,emotion:record.emotion,rate,onAudio:p=>audio.current=p,onReady:()=>{if(live(signal))setPhase('buffering')},onPlaying:()=>{started();if(live(signal))setPhase('speaking')}})
+    }
+    try{await speakWithFallback({signal,gemini,device,onSkip:setSkip,onFallback:reason=>{if(live(signal))setNotice(reason==='requested'?'Using device voice for this reply.':reason==='timeout'?'Gemini took too long. Using device voice.':'Gemini voice unavailable. Using device voice.')}})}
+    catch(e){if(live(signal)){setNotice('Reply is ready. Voice unavailable: '+e.message);voiceLoop.current=false}}
   }
-  async function maybeSummarize(signal){
-    if(turns.current-lastSummarized.current<12)return
+  async function maybeSummarize(){
+    if(memoryOperation.current||turns.current-lastSummarized.current<12)return
     const snapshot=recentHistory(history.current.slice(-24,-6))
     if(!snapshot.length)return
+    const controller=new AbortController(),turn=turns.current
+    memoryOperation.current=controller
     try{
-      const data=await request('memory',JSON.stringify({previous:summary.current,conversation:snapshot}),signal)
-      if(live(signal)&&typeof data.text==='string'){summary.current=data.text.slice(0,1800);lastSummarized.current=turns.current}
+      const data=await request('memory',JSON.stringify({previous:summary.current,conversation:snapshot}),controller.signal)
+      if(live(controller.signal)&&typeof data.text==='string'){summary.current=data.text.slice(0,1800);lastSummarized.current=turn}
     }catch{/* Recent history remains usable even if summary is unavailable. */}
+    finally{if(memoryOperation.current===controller)memoryOperation.current=null}
   }
   function response(input,intent,fallback,spoken=fallback){
     return intent.action==='reply'?append(input,intent.message||fallback,intent.speech||spoken,intent.emotion||'neutral'):append(input,fallback,spoken,'professional')
@@ -195,7 +220,7 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
       // Exact owner command, not a confirmation generated by the AI.
       return savePending()
     }
-    const mode=nextMode(text,modeRef.current);changeBehavior(mode)
+    setShowActions(false);const mode=nextMode(text,modeRef.current);changeBehavior(mode)
     if(attachment){setPhase('thinking');const res=await request('chat',text,signal,{history:recentHistory(history.current),image:attachment.data,behavior:mode});if(live(signal)&&res.text?.trim())return append(text,res.text,speechText(res.text).slice(0,800),'neutral');return}
     if(analysisRef.current){
       const value=text.toLowerCase().replace(/[.!?]+$/,'')
@@ -218,7 +243,7 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
     changeBehavior(replyMode(text,mode,intent))
     if(intent.emotion==='romantic'&&modeRef.current!=='romantic')intent.emotion=modeRef.current==='professional'?'professional':'playful'
     turns.current++
-    if(intent.action==='reply'){const r=response(text,intent,intent.text);await maybeSummarize(signal);return r}
+    if(intent.action==='reply'){const r=response(text,intent,intent.text);void maybeSummarize();return r}
     if(intent.action==='choose_analysis'){if(active||pending)return response(text,{},'Finish or cancel the current draft first.');setAnalysis(true);setAnalysisDate('');return response(text,intent,intent.text)}
     if(intent.action==='analysis')return analyse(intent.scope,text,signal,analysisRef.current?analysisDate:undefined,intent.focus,intent.days||1)
     if(intent.action==='choose_kind'){
@@ -280,7 +305,7 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
   function submit(e){
     e.preventDefault();if(busy||!input.trim()||status!=='online')return
     const value=input.trim(),attachment=image;changeInput('')
-    run(async signal=>{try{const r=await ask(value,signal,attachment);if(r&&live(signal))setImage(null);if(r&&autoSpeak&&live(signal))await speak(r,signal)}catch(e){if(live(signal))changeInput(value);throw e}})
+    run(async signal=>{try{const r=await ask(value,signal,attachment);if(r&&live(signal))setImage(null);if(!r&&signal.aborted&&alive.current&&!inputRef.current)changeInput(value);if(r&&autoSpeak&&live(signal))await speak(r,signal)}catch(e){if(alive.current&&!inputRef.current)changeInput(value);throw e}})
   }
   function startVoice(){
     if(busy||status!=='online')return
@@ -322,9 +347,27 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
     if(operation==='create'){setDraft(makeDraft(kind));setKindChoice(null);setPicker(null);append('','Tell me what to record, or fill in the fields.')}
     else run(signal=>openPicker(kind,operation,'',{},signal))
   }
-  function togglePause(){if(audio.current){if(paused)audio.current.play().catch(()=>setNotice('Could not resume audio.'));else audio.current.pause()}else if(paused)window.speechSynthesis?.resume();else window.speechSynthesis?.pause();setPaused(!paused)}
+  async function togglePause(){
+    if(phase!=='speaking')return
+    try{if(audio.current){if(paused)await audio.current.play();else audio.current.pause()}else if(paused)window.speechSynthesis?.resume();else window.speechSynthesis?.pause();if(alive.current)setPaused(!paused)}
+    catch{setNotice('Could not resume audio. Tap Stop and try again.')}
+  }
+  const voiceView=voiceStatus(phase,{elapsed,paused,saving})
+
   return <section className="jarvis-workspace nova-workspace aira-workspace" hidden={!visible} aria-label={assistantName+" assistant"}>
     <header className="jarvis-header"><div className="jarvis-brand"><div className="jarvis-logo"><Icon name="sparkle" size={26}/></div><div><h2>{assistantName}<span> / 07</span></h2><small>{({companion:'Companion',romantic:'Romantic',professional:'Professional'}[behavior])} · {status==='online'?'Connected':status==='connecting'?'Connecting':'Offline'}</small></div></div><div className="jarvis-head-actions"><button aria-label="Voice and model settings" onClick={()=>setSettings(!settings)}><Icon name="settings"/></button>{onClose&&<button aria-label="Close assistant" onClick={()=>{stop();onClose()}}><Icon name="close"/></button>}</div></header>
+    {status==='online'&&<div className="aira-voice-row" data-phase={phase}>
+      <div className={'aira-mic-orb '+voiceView.motion} aria-hidden="true"><div className="jarvis-wave">{Array.from({length:9},(_,i)=><i key={i} style={{'--i':i}}/>)}</div></div>
+      <div className="aira-voice-info"><strong role="status">{voiceView.label}</strong><small>{phase==='synthesizing'?'Gemini is generating the audio.':phase==='idle'?'Voice & chat share one conversation.':phase==='listening'?'Speak naturally.':' '}</small></div>
+      <div className="aira-voice-controls">
+        {!busy&&<button className="jarvis-primary" onClick={startVoice}>🎙 Talk to {assistantName}</button>}
+        {phase==='listening'&&<button className="jarvis-primary" onClick={()=>stopRecording.current?.()}>Done speaking</button>}
+        {canSkip&&<button onClick={()=>skipSpeech.current?.()}>Device voice now</button>}
+        {phase==='speaking'&&<button onClick={togglePause}>{paused?'Resume':'Pause'}</button>}
+        {busy&&!saving&&<button className="aira-stop" onClick={stop}>Stop</button>}
+      </div>
+    </div>}
+    <div className="aira-scroll" ref={thread}>
     {settings&&<div className="jarvis-options nova-settings">
       <label>Language<select disabled={busy} value={language} onChange={e=>setPrefs({...prefs,language:e.target.value})}>{Object.entries(languages).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
       <label>Voice<select disabled={busy} value={voice} onChange={e=>setVoice(e.target.value)}>{Object.entries(geminiVoices).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
@@ -336,26 +379,35 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
       <small>Groq processes messages and microphone audio. Gemini speaks English using Sola; Hindi and Marathi use installed device voices. If Gemini fails, English falls back to a device voice. Conversation context is held in this signed-in app session.</small>
     </div>}
     {status!=='online'?<div className="jarvis-intro"><div className={'jarvis-orb '+(status==='connecting'?'active':'')}><span>07</span></div><h2>{status==='connecting'?'Connecting…':'Hey, Rushikesh.'}</h2><p>{status==='connecting'?'Verifying your owner session.':'Talk naturally, review record changes, or ask for analysis.'}</p>{status==='connecting'?<button onClick={()=>{stop();setStatus('offline');rememberJarvis(false)}}>Cancel</button>:<button className="jarvis-primary" disabled={busy} onClick={()=>connect()}>Connect Superintelligence</button>}</div>:<>
-      <div className="aira-voice-row"><button className="jarvis-primary" disabled={busy} onClick={startVoice}>🎙 Talk to {assistantName}</button>{phase==='listening'&&<button onClick={()=>stopRecording.current?.()}>Done speaking · {elapsed}s</button>}{busy&&!saving&&<button onClick={stop}>Stop</button>}<small role="status">{phase==='idle'?'Ready':phase==='listening'?'Listening…':phase+'…'}</small></div>
-      <div className="jarvis-thread" ref={thread} aria-live="polite">{!messages.length?<div className="jarvis-empty"><Icon name="sparkle" size={28}/><h3>What's on your mind?</h3></div>:messages.map(m=><article className="jarvis-message" key={m.id}>{m.prompt&&<div className="jarvis-user">{m.prompt}</div>}<div className="jarvis-answer"><div className="jarvis-answer-title"><Icon name="sparkle" size={15}/><strong>{assistantName}</strong></div><RichText text={m.answer}/><div className="jarvis-message-actions"><button disabled={busy} onClick={()=>run(signal=>speak(m,signal))}>▷ Speak</button><button onClick={()=>navigator.clipboard?.writeText(m.answer).catch(()=>setNotice('Copy unavailable.'))}>Copy</button></div></div></article>)}</div>
-      {phase==='speaking'&&<div className="jarvis-playbar"><span>{paused?'Paused':'Speaking'}</span><button onClick={togglePause}>{paused?'Resume':'Pause'}</button><button onClick={stop}>Stop</button></div>}
+      <div className="jarvis-thread" role="log" aria-label="Conversation" aria-live="polite">{!messages.length?<div className="jarvis-empty"><Icon name="sparkle" size={28}/><h3>What's on your mind?</h3></div>:messages.map(m=><article className="jarvis-message" key={m.id}>{m.prompt&&<div className="jarvis-user">{m.prompt}</div>}<div className="jarvis-answer"><div className="jarvis-answer-title"><Icon name="sparkle" size={15}/><strong>{assistantName}</strong></div><RichText text={m.answer}/><div className="jarvis-message-actions"><button disabled={busy} onClick={()=>run(signal=>speak(m,signal))}>▷ Speak</button><button onClick={()=>navigator.clipboard?.writeText(m.answer).catch(()=>setNotice('Copy unavailable.'))}>Copy</button></div></div></article>)}</div>
       {kindChoice&&<div className="jarvis-confirm"><h3>{kindChoice==='create'?'Create record':'Choose record type'}</h3><div className="nova-tools">{draftKinds.filter(k=>kindChoice!=='delete'||k!=='skill').map(k=><button disabled={busy} key={k} onClick={()=>startKind(k,kindChoice)}>{catalogLabels[k]}</button>)}</div><button onClick={clearPending} disabled={busy}>Cancel</button></div>}
       {analysisChoice&&<div className="jarvis-confirm"><h3>Analyze daily inputs</h3><label>Date<input type="date" value={analysisDate||today||''} max={today||undefined} onChange={e=>setAnalysisDate(e.target.value)} disabled={busy}/></label><div className="nova-tools">{analysisScopes.map(k=><button disabled={busy} key={k} onClick={()=>run(async signal=>{const r=await analyse(k,'',signal,analysisDate);if(r&&autoSpeak)await speak(r,signal)})}>{categories[k]}</button>)}</div><button onClick={clearPending} disabled={busy}>Cancel</button></div>}
       {picker&&<div className="jarvis-confirm"><h3>{picker.operation==='find'?'Find':picker.operation==='delete'?'Select to delete':'Select to edit'} {catalogLabels[picker.kind]}</h3><form onSubmit={e=>{e.preventDefault();const q=new FormData(e.currentTarget).get('query');run(signal=>openPicker(picker.kind,picker.operation,q,picker.fields,signal))}}><label>Search<input name="query" defaultValue={picker.query} disabled={busy}/></label><button disabled={busy}>Search</button></form>{picker.rows.length?picker.rows.map((r,i)=><button key={r.key||r.External_Key__c||i} disabled={busy} onClick={()=>run(signal=>chooseRow(r,signal))}>{r.displayTitle}</button>):<small>No matches.</small>}<button disabled={busy} onClick={clearPending}>Cancel</button></div>}
-      {draft&&<div className="jarvis-confirm"><h3>{draft.operation==='delete'?'Delete':draft.operation==='update'?'Edit':'New'} {catalogLabels[draft.kind]}</h3>{draft.operation==='delete'?<><strong>{draft.fields.title}</strong><small>This removes the selected record. Confirm only if this is correct.</small></>:<>{draft.row&&<small>Editing {draft.row.Name||draft.row.title}</small>}<DraftFields draft={draft} today={today} disabled={busy} change={(k,v)=>setDraft({...draftRef.current,fields:{...draftRef.current.fields,[k]:v}})}/></>}<div className="jarvis-row"><button disabled={busy} onClick={clearPending}>Cancel</button><button className={draft.operation==='delete'?'jarvis-danger':'jarvis-primary'} disabled={busy||draft.operation!=='delete'&&!!missing(draft)} onClick={savePending}>{saving?'Saving…':draft.operation==='delete'?'Confirm delete':'Confirm & save'}</button></div></div>}
+      {draft&&<DraftReview key={draft.kind+'-'+draft.operation+'-'+(draft.row?.key||draft.row?.External_Key__c||'new')} draft={draft} today={today} busy={busy} saving={saving} change={(k,v)=>setDraft({...draftRef.current,fields:{...draftRef.current.fields,[k]:v}})} cancel={clearPending} save={savePending}/>}
       {dailySelection&&<div className="jarvis-confirm"><h3>Existing daily record · {sections.find(s=>s.id===dailySelection.section)?.label}</h3><label>Date<input type="date" value={dailySelection.date} min={today?earliestEdit(today,profile):undefined} max={today||undefined} disabled={busy} onChange={e=>run(signal=>loadDailySelection(dailySelection.section,e.target.value,signal))}/></label><small>Tell {assistantName} the changed value, for example, “I slept at ten fifty AM.”</small><div className="aira-daily-values">{fieldsFor(sections.find(s=>s.id===dailySelection.section)).filter(f=>dailyFieldOptions[dailySelection.section].includes(f.key)).map(f=><div key={f.key}><small>{f.label}</small><span>{String(dailySelection.row.inputs?.[dailySelection.section]?.[f.key]??'Not recorded')}</span></div>)}</div><button disabled={busy} onClick={clearPending}>Cancel</button></div>}
       {proposal&&<div className="jarvis-confirm"><h3>Confirm daily update</h3><small>{proposal.kind==='time_log'?proposal.data.date+' · '+proposal.data.label:proposal.date+' · '+proposal.label}</small><label>Existing<div className="jarvis-existing">{String(proposal.kind==='time_log'?proposal.data.previous||'(Empty)':proposal.previous??'(Empty)')}</div></label><label>Proposed{proposal.kind==='time_log'?<textarea maxLength={1000} disabled={busy} value={proposal.data.text} onChange={e=>setProposal({...proposal,data:{...proposal.data,text:e.target.value}})}/>:<div className="jarvis-existing">{String(proposal.value)}</div>}</label><small>Speak a correction or confirm the displayed update.</small><div className="jarvis-row"><button onClick={clearPending} disabled={busy}>Cancel</button><button className="jarvis-primary" disabled={busy} onClick={savePending}>Confirm & save</button></div></div>}
-      {!draft&&!proposal&&!picker&&!kindChoice&&!analysisChoice&&!dailySelection&&<div className="nova-tools"><button disabled={busy} onClick={()=>setKindChoice('create')}>＋ Create</button><button disabled={busy} onClick={()=>setKindChoice('update')}>Edit record</button><button disabled={busy||!today} onClick={()=>run(signal=>loadDailySelection('health',today,signal))}>Daily record</button><button disabled={busy} onClick={()=>setKindChoice('find')}>Find record</button><button disabled={busy} onClick={()=>setKindChoice('delete')}>Delete</button><button disabled={busy} onClick={()=>{setAnalysisDate('');setAnalysis(true)}}>Analyze</button></div>}
-      <form className="jarvis-composer" onSubmit={submit}><label htmlFor="aira-input">Message or correction</label><textarea id="aira-input" rows={2} maxLength={16000} value={input} onChange={e=>changeInput(e.target.value)} placeholder="Speak naturally or type…" disabled={saving}/>{image&&<div className="jarvis-attachment"><img alt="Selected image" src={image.data}/><span>{image.name}</span><button type="button" disabled={busy} onClick={()=>setImage(null)}>Remove</button></div>}<div className="jarvis-compose-actions"><input ref={imageInput} type="file" accept="image/jpeg,image/png,image/webp" className="jarvis-file-input" onChange={attachImage}/><button type="button" disabled={busy} onClick={()=>imageInput.current?.click()}>Image</button><button type="button" disabled={busy} onClick={dictate}>🎙 Dictate</button><button type="button" disabled={busy||!input.trim()} onClick={enhance}>✨ Enhance</button>{original&&<button type="button" disabled={busy} onClick={()=>{changeInput(original);setOriginal('')}}>Original</button>}<button className="jarvis-primary" disabled={busy||!input.trim()}>Send ↑</button></div></form>
-      <footer className="jarvis-footer"><small>{modelKey==='default'?model:modelChoices[modelKey]} · {language==='en'?geminiVoices[voice]:'Device voice'}</small><small>Shared session context</small></footer>
+      {showActions&&!draft&&!proposal&&!picker&&!kindChoice&&!analysisChoice&&!dailySelection&&<div className="nova-tools"><button disabled={busy} onClick={()=>{setShowActions(false);setKindChoice('create')}}>＋ Create</button><button disabled={busy} onClick={()=>{setShowActions(false);setKindChoice('update')}}>Edit record</button><button disabled={busy||!today} onClick={()=>{setShowActions(false);run(signal=>loadDailySelection('health',today,signal))}}>Daily record</button><button disabled={busy} onClick={()=>{setShowActions(false);setKindChoice('find')}}>Find record</button><button disabled={busy} onClick={()=>{setShowActions(false);setKindChoice('delete')}}>Delete</button><button disabled={busy} onClick={()=>{setShowActions(false);setAnalysisDate('');setAnalysis(true)}}>Analyze</button></div>}
     </>}
     {notice&&<p className="jarvis-notice" role="status">{notice}</p>}{error&&<p className="jarvis-error" role="alert">{error}</p>}
+    </div>
+    {status==='online'&&<>
+      <form className="jarvis-composer" onSubmit={submit}><label htmlFor="aira-input">Message or correction</label><textarea id="aira-input" rows={2} maxLength={16000} value={input} onChange={e=>changeInput(e.target.value)} placeholder="Speak naturally or type…" disabled={saving}/>{image&&<div className="jarvis-attachment"><img alt="Selected image" src={image.data}/><span>{image.name}</span><button type="button" disabled={busy} onClick={()=>setImage(null)}>Remove</button></div>}<div className="jarvis-compose-actions"><input ref={imageInput} type="file" accept="image/jpeg,image/png,image/webp" className="jarvis-file-input" onChange={attachImage}/>{!draft&&!proposal&&!picker&&!kindChoice&&!analysisChoice&&!dailySelection&&<button type="button" disabled={busy} aria-expanded={showActions} onClick={()=>setShowActions(v=>!v)}>Actions</button>}<button type="button" disabled={busy} onClick={()=>imageInput.current?.click()}>Image</button><button type="button" disabled={busy} onClick={dictate}>🎙 Dictate</button><button type="button" disabled={busy||!input.trim()} onClick={enhance}>✨ Enhance</button>{original&&<button type="button" disabled={busy} onClick={()=>{changeInput(original);setOriginal('')}}>Original</button>}<button className="jarvis-primary" disabled={busy||!input.trim()}>Send ↑</button></div></form>
+      <footer className="jarvis-footer"><small>{modelKey==='default'?model:modelChoices[modelKey]} · {language==='en'?geminiVoices[voice]:'Device voice'}</small><small>Shared session context</small></footer>
+    </>}
   </section>
 }
 export function AiraDock(props){
   const location=useLocation(),navigate=useNavigate(),[open,setOpen]=useState(false)
   useEffect(()=>{if(location.state?.aira)setOpen(true)},[location.key])
   const dedicated=location.pathname==='/superintelligence',visible=open||dedicated
-  return <><button className="aira-launcher" aria-label={visible?'Close '+assistantName:'Open '+assistantName+' microphone'} aria-expanded={visible} onClick={()=>{if(dedicated){navigate('/dashboard');setOpen(false)}else setOpen(o=>!o)}}>{visible?<Icon name="close" size={23}/>:<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>}<span>{visible?'Close':assistantName}</span></button>
-    <aside className="aira-dock" hidden={!visible}><Superintelligence {...props} visible={visible} screen={location.pathname} onClose={()=>{setOpen(false);if(dedicated)navigate('/dashboard')}}/></aside></>
+  const dockRef=useRef(null)
+  useEffect(()=>{
+    const viewport=window.visualViewport
+    if(!viewport||!visible)return
+    const update=()=>dockRef.current?.style.setProperty('--aira-keyboard',Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop)+'px')
+    update();viewport.addEventListener('resize',update);viewport.addEventListener('scroll',update)
+    return()=>{viewport.removeEventListener('resize',update);viewport.removeEventListener('scroll',update)}
+  },[visible])
+  return <><button className="aira-launcher" data-open={visible} aria-label={visible?'Close '+assistantName:'Open '+assistantName+' microphone'} aria-expanded={visible} onClick={()=>{if(dedicated){navigate('/dashboard');setOpen(false)}else setOpen(o=>!o)}}>{visible?<Icon name="close" size={23}/>:<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>}<span>{visible?'Close':assistantName}</span></button>
+    <aside ref={dockRef} className="aira-dock" hidden={!visible}><Superintelligence {...props} visible={visible} screen={location.pathname} onClose={()=>{setOpen(false);if(dedicated)navigate('/dashboard')}}/></aside></>
 }

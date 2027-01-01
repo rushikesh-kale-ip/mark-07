@@ -103,3 +103,89 @@
 .aira-journal-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:.5rem 0}.aira-journal-controls button{font:inherit;font-size:.8rem;color:var(--ink);background:var(--hover);border:1px solid var(--edge);padding:6px 10px;border-radius:9px;cursor:pointer}.aira-journal-controls small{flex-basis:100%;color:var(--sub)}
 .aira-daily-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:165px;overflow:auto}.aira-daily-values>div{background:var(--sheet);padding:7px;border-radius:8px;display:grid;gap:4px;overflow-wrap:anywhere}.aira-daily-values span{font-size:.85rem}
 .aira-launcher{z-index:1550;font-family:inherit;font-size:.85rem;font-weight:700}.aira-dock{z-index:1549}
+
+/* Tricky's single-scroll workspace: independent of the surrounding app's scroll. */
+.aira-dock{
+  width:min(480px,calc(100vw - 24px));height:min(760px,calc(100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-height:none;overflow:hidden;display:flex;flex-direction:column;
+}
+.aira-dock .aira-workspace{
+  display:flex;flex:1;min-height:0;width:100%;height:100%;padding:0;overflow:hidden;border-radius:inherit;gap:0;
+}
+.aira-dock[hidden],.aira-dock .aira-workspace[hidden]{display:none}
+.aira-dock .jarvis-header{position:relative;top:auto;flex:none;padding:12px 14px;min-height:58px}
+.aira-dock .jarvis-brand{flex-wrap:nowrap;min-width:0}
+.aira-dock .jarvis-head-actions{flex-wrap:nowrap;flex:none}
+.aira-dock .jarvis-header button{width:40px;height:40px;padding:0}
+.aira-scroll{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 12px 10px;overflow-anchor:none}
+.aira-scroll>*{flex-shrink:0}
+.aira-dock .jarvis-thread{min-height:90px;max-height:none;flex:0 0 auto;overflow:visible;padding:14px 0;background:transparent;border:0;gap:18px}
+.aira-dock .jarvis-message{margin:0;min-width:0}
+.aira-dock .jarvis-intro{min-height:240px;flex:1;padding:24px 12px}
+.aira-dock .nova-settings{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 0}
+.aira-dock .nova-settings label{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.aira-dock .nova-settings label:has(input[type=checkbox]){flex-direction:row;align-items:center}
+.aira-dock .nova-settings label select{width:100%;max-width:none}
+.aira-dock .nova-settings small,.aira-dock .nova-settings>button{grid-column:1/-1}
+.aira-dock .jarvis-composer{flex:none;padding:10px 12px;border-radius:0;gap:6px}
+.aira-dock .jarvis-composer textarea{resize:none;min-height:50px;max-height:90px;font-size:16px}
+.aira-dock .jarvis-composer>label{font-size:.75rem;color:var(--sub)}
+.aira-dock .jarvis-compose-actions{gap:5px}
+.aira-dock .jarvis-compose-actions button{font-size:.75rem;min-height:36px;padding:6px 8px}
+.aira-dock .jarvis-compose-actions .jarvis-primary{min-width:72px}
+.aira-dock .jarvis-footer{flex:none;border-top:1px solid var(--rule);gap:6px;padding:6px 12px}
+.aira-dock .jarvis-footer small{overflow-wrap:anywhere;font-size:.68rem}
+.aira-dock .jarvis-notice,.aira-dock .jarvis-error{margin:8px 0 0!important}
+.aira-dock .jarvis-confirm{overflow-wrap:anywhere}
+.aira-dock .nova-fields{grid-template-columns:1fr}
+.aira-voice-row{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto auto;gap:7px 12px;padding:12px 14px;border-bottom:1px solid var(--rule);flex:none;background:color-mix(in srgb,var(--j-accent) 5%,var(--sheet))}
+.aira-mic-orb{position:relative;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:var(--j-accent);border:1px solid color-mix(in srgb,var(--j-accent) 65%,var(--edge));background:radial-gradient(circle,color-mix(in srgb,var(--j-accent) 16%,var(--sheet)),var(--sheet) 70%);box-shadow:inset 0 0 15px var(--j-soft),0 0 0 4px var(--j-soft);grid-row:1/3;align-self:center}
+.aira-mic-orb .jarvis-wave{gap:3px;height:34px}
+.aira-mic-orb .jarvis-wave i{width:3px;height:8px;transform:scaleY(.85);border-radius:4px}
+.aira-mic-orb .jarvis-wave i:nth-child(3n){height:12px}
+.aira-mic-orb.listening .jarvis-wave i,.aira-mic-orb.speaking .jarvis-wave i{animation:aira-sound-wave .72s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.11s)}
+.aira-mic-orb.speaking .jarvis-wave i{animation-duration:.48s}
+.aira-mic-orb.waiting:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:var(--j-accent);border-right-color:var(--j-accent);animation:aira-voice-spin 1.25s linear infinite}
+.aira-mic-orb.listening:after,.aira-mic-orb.speaking:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--j-accent);animation:aira-voice-ring 1.7s ease-out infinite}
+.aira-voice-info{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.aira-voice-info strong{font-size:.92rem;line-height:1.3}
+.aira-voice-info small{min-height:1em;font-size:.72rem}
+.aira-voice-controls{min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.aira-voice-controls button{min-height:36px;padding:6px 9px;font-size:.77rem}
+.aira-voice-controls .aira-stop{color:var(--ink);border-color:#d86b79}
+@keyframes aira-sound-wave{to{transform:scaleY(2.3)}}
+@keyframes aira-voice-spin{to{transform:rotate(360deg)}}
+@keyframes aira-voice-ring{to{transform:scale(1.15);opacity:0}}
+@media(max-width:600px){
+  .aira-launcher[data-open=true]{display:none}
+  .aira-dock{
+    top:max(8px,env(safe-area-inset-top));bottom:calc(max(8px,env(safe-area-inset-bottom)) + var(--aira-keyboard,0px));
+    left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));height:auto;width:auto;max-height:none;border-radius:18px;
+  }
+  .aira-dock .jarvis-header{padding:8px 10px}
+  .aira-dock .jarvis-footer{display:none}
+  .aira-dock .jarvis-composer{padding:8px 10px}
+  .aira-scroll{padding:0 10px 8px}
+  .aira-voice-row{padding:10px;grid-template-columns:54px minmax(0,1fr);gap:6px 10px}
+  .aira-mic-orb{width:52px;height:52px}
+  .aira-voice-controls button{min-height:38px}
+}
+@media(max-height:490px) and (max-width:600px){
+  .aira-voice-row{padding:6px 10px;grid-template-columns:44px minmax(0,1fr)}
+  .aira-mic-orb{width:42px;height:42px}
+  .aira-voice-info small{display:none}
+  .aira-dock .jarvis-composer>label{display:none}
+}
+.glass-app[data-motion=reduce] .aira-mic-orb *,.glass-app[data-motion=reduce] .aira-mic-orb:after{animation:none!important}
+/* App-wide button resets must not override the assistant's controls. */
+.glass-app .aira-launcher{padding:13px 17px;border:1px solid #e4a9cb;background:linear-gradient(135deg,#793b92,#bd4c88);color:#fff}
+.glass-app .aira-workspace button:not(.jarvis-primary):not(.jarvis-danger){border:1px solid var(--j-line);background:var(--hover);padding:6px 9px}
+.glass-app .aira-workspace .jarvis-primary{background:linear-gradient(120deg,#71398f,#b44488);color:#fff;border:1px solid var(--j-line);padding:7px 10px}
+.glass-app .aira-workspace .jarvis-head-actions button{padding:0}
+.glass-app .aira-workspace .jarvis-message-actions button{border-color:transparent;background:transparent}
+.aira-review-title{font-size:1.03rem;overflow-wrap:anywhere}
+.aira-review-values{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr);gap:6px 12px;margin:2px 0;font-size:.83rem}
+.aira-review-values dt{color:var(--sub);font-weight:500}
+.aira-review-values dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.aira-before{color:var(--sub)}
+.aira-review-edit{justify-self:start}

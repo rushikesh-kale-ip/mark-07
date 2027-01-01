@@ -74,7 +74,7 @@ function AuthenticatedApp({onLogout,theme,onThemeChange}) {
   // Salesforce day is authoritative. Do not write to a guessed device-local date.
   const dated = component => serverDate ? component : <LiveDashboard {...dashboard} now={now} options={options} today />
 
-  return <AppShell displayName={dashboard.data?.profile?.displayName} date={serverDate||today} motion={options.reduce ? "reduce" : "system"} phase={dashboard.data?.phase} onLogout={onLogout} theme={theme} onThemeChange={onThemeChange}>
+  return <AppShell displayName={dashboard.data?.profile?.displayName} date={serverDate||today} motion={options.reduce ? "reduce" : "system"} phase={dashboard.data?.phase} onLogout={onLogout} theme={theme} onThemeChange={onThemeChange} overlay={<AiraDock today={serverDate} profile={dashboard.data?.v2?.profile} onChange={refresh}/>}>
     <div className="reflection-page">
       {dateMismatch && <p className="m07-error" role="status">Device date {today} differs from Salesforce date {serverDate}. Records use the Salesforce date.</p>}
       <DayStateProvider>
@@ -109,7 +109,6 @@ function AuthenticatedApp({onLogout,theme,onThemeChange}) {
       </Routes>
       </DayStateProvider>
     </div>
-    <AiraDock today={serverDate} profile={dashboard.data?.v2?.profile} onChange={refresh}/>
   </AppShell>
 }
 

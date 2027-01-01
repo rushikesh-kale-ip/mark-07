@@ -32,6 +32,11 @@ function fieldsFrom(kind,row){
   if(kind==='skill')f.priority=String(json(row.Settings_JSON__c,{}).priority??1)
   return f
 }
+// Show exactly the proposed create values or changed update values, including explicit clears.
+export function reviewEntries(d){
+  const original=d.row&&d.operation==='update'?fieldsFrom(d.kind,d.row):null
+  return draftFields[d.kind].filter(k=>k!=='title'&&(original?(d.fields[k]??'')!==(original[k]??''):String(d.fields[k]??'').trim())).map(k=>({key:k,value:String(d.fields[k]??''),...(original?{previous:String(original[k]??'')}:{})}))
+}
 export function missing(d){
   if(!d.fields.title?.trim())return 'title'
   if(d.kind==='skill'&&(!d.fields.category||!d.fields.status||!d.fields.priority))return !d.fields.category?'category':!d.fields.status?'status':'priority'
