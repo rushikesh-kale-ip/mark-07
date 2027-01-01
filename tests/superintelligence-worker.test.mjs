@@ -122,27 +122,6 @@ test('Tricky sends shared context with JSON mode and repairs one malformed inten
   const r=await worker.fetch(request('/chat',{mode:'nova',language:'en',text:'My manager shouted',history:[{role:'user',content:'Hey Cutie, my day was bad'},{role:'assistant',content:'What happened?'}]}),env)
   assert.equal(r.status,200);assert.equal((await r.json()).intent.emotion,'caring');assert.equal(calls,2)
 })
-test('owner-only Gemini synthesis uses server secret, Sola and bounded audio',async t=>{
-  t.after(()=>globalThis.fetch=fetchOriginal)
-  let calls=0,providerStatus=200
-  const config={...env,GEMINI_API_KEY:'private-gemini-secret',GEMINI_TTS_MODEL:'gemini-3.8-flash-tts',GEMINI_TTS_VOICE:'Sola'}
-  globalThis.fetch=async(url,init)=>{
-    if(url.includes('salesforce'))return Response.json({user_id:env.OWNER_USER_ID,organization_id:env.OWNER_ORG_ID})
-    calls++
-    assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent')
-    assert.equal(init.headers['x-goog-api-key'],'private-gemini-secret')
-    assert.equal(JSON.parse(init.body).generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName,'Sola')
-    return Response.json({candidates:[{content:{parts:[{inlineData:{data:'AQIDBA==',mimeType:'audio/L16;rate=24000'}}]}}]},{status:providerStatus})
-  }
-  const body={text:'Hello Rushikesh!',voice:'sola',emotion:'romantic'}
-  let r=await worker.fetch(request('/speak',body),config)
-  assert.equal(r.status,200);assert.deepEqual(await r.json(),{audio:'AQIDBA==',mimeType:'audio/pcm',sampleRate:24000,voice:'Sola'})
-  r=await worker.fetch(request('/speak',{...body,voice:'unapproved'}),config);assert.equal(r.status,400)
-  r=await worker.fetch(request('/speak',body),env);assert.equal(r.status,503);assert.equal(calls,1)
-  r=await worker.fetch(request('/speak',body,{Authorization:''}),config);assert.equal(r.status,401);assert.equal(calls,1)
-  providerStatus=429;r=await worker.fetch(request('/speak',body),config);assert.equal(r.status,429)
-  assert.doesNotMatch(JSON.stringify(await r.json()),/private-gemini-secret/)
-})
 test('active behavior is validated and passed to Groq independently of conversation history',async t=>{
   t.after(()=>globalThis.fetch=fetchOriginal)
   let calls=0
@@ -215,4 +194,15 @@ test('discreet work-only overrides romantic history and greeting; mode is owner-
   let r=await worker.fetch(request('/chat',{mode:'nova',language:'en',text:JSON.stringify({request:'Hey cutie'}),behavior:'romantic',workOnly:true,summary:'Prior work decisions'}),env)
   assert.equal(r.status,200);const result=await r.json();assert.equal(result.intent.mode,'professional');assert.equal(result.intent.emotion,'professional')
   r=await worker.fetch(request('/chat',{mode:'nova',language:'en',text:'Hello',workOnly:'yes'}),env);assert.equal(r.status,400)
+})
+test('private recreation rejects record intents even when the model attempts one',async t=>{
+  t.after(()=>globalThis.fetch=fetchOriginal)
+  let calls=0
+  globalThis.fetch=async(url,init)=>{
+    if(url.includes('salesforce'))return Response.json({user_id:env.OWNER_USER_ID,organization_id:env.OWNER_ORG_ID})
+    calls++;const p=JSON.parse(init.body);assert.match(p.messages[0].content,/PRIVATE RECREATION/);assert.doesNotMatch(p.messages[0].content,/Allowed draft fields:/)
+    return Response.json({choices:[{message:{content:JSON.stringify({action:'draft',kind:'plan',fields:{title:'Not allowed',due:'2027-01-05'}})}}]})
+  }
+  const r=await worker.fetch(request('/chat',{mode:'nova',language:'en',text:JSON.stringify({request:'create a plan'}),behavior:'romantic',tone:'assertive'}),env)
+  assert.equal(r.status,200);assert.equal((await r.json()).intent.action,'reply');assert.equal(calls,2)
 })

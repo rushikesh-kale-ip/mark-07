@@ -3,6 +3,7 @@ import fs from 'node:fs'
 
 export default defineConfig(({ command }) => ({
   base: './',
+  worker: { format: 'es' },
 
   build: {
     cssMinify: false,

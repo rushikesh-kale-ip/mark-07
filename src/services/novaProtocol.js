@@ -38,7 +38,7 @@ export function validateIntent(x){
     case 'daily':
       if(!intentKeys(x,['action','section','field','value','date'])||x.date!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||!Object.hasOwn(dailyFieldOptions,x.section)||!dailyFieldOptions[x.section].includes(x.field)||!(typeof x.value==='number'&&Number.isFinite(x.value)||str(x.value,8192)||Array.isArray(x.value)&&x.value.length<=30&&x.value.every(v=>str(v,100))))fail();break
     case 'time_log':
-      if(!intentKeys(x,['action','text'])||!str(x.text,1000))fail();break
+      if(!intentKeys(x,['action','text','slot'])||!str(x.text,1000)||x.slot!==undefined&&!['00','03','06','09','12','15','18','21'].includes(x.slot))fail();break
     default:fail()
   }
   return x

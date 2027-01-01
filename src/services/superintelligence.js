@@ -15,7 +15,7 @@ export async function aiRequest(path,body,signal,lang){
     url.pathname=path
     if(lang)url.searchParams.set('lang',lang)
     const audio=body instanceof Blob
-    const timeoutMs=path==='/speak'?135000:50000
+    const timeoutMs=50000
     const send=async token=>fetch(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':audio?body.type:'application/json'},body:audio?body:JSON.stringify(body||{}),cache:'no-store',credentials:'omit',redirect:'error',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(timeoutMs)]):AbortSignal.timeout(timeoutMs)})
     const token=await getSessionToken()
     let r=await send(token)

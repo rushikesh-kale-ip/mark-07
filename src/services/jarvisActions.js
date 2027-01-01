@@ -14,13 +14,17 @@ export function targetSlot(today,timeZone,now=new Date()){
 export function prepareAction(action,row,{today,timeZone,profile,now=new Date()}){
   if(action?.action!=='update_current_time_block'||typeof action.text!=='string'||!action.text.trim()||action.text.length>blockLimit)throw Error('Only a non-empty current time block update is supported.')
   if(row?.date!==today||!editable(today,today,profile)||!Number.isInteger(row.revision)||row.revision<0)throw Error('Current day is not editable.')
-  const slot=targetSlot(today,timeZone,now),notes=decodeLog(row.inputs?.timeLog?.text||'')
+  const current=targetSlot(today,timeZone,now)
+  const slot=action.slot??current
+  if(!logBlocks.some(b=>b.start===slot))throw Error('Choose a valid three-hour block.')
+  const notes=decodeLog(row.inputs?.timeLog?.text||'')
   // Validate new content and preserve the original snapshot for compare-and-save.
   encodeLog({...notes,[slot]:action.text})
-  return {date:today,timeZone,slot,label:logBlocks.find(b=>b.start===slot).label,previous:notes[slot]||'',text:action.text,revision:row.revision,notes}
+  return {date:today,timeZone,slot,...(action.slot!==undefined?{explicitSlot:true}:{}),label:logBlocks.find(b=>b.start===slot).label,previous:notes[slot]||'',text:action.text,revision:row.revision,notes}
 }
 export function actionPayload(proposal,text,{today,profile,now=new Date(),requestId}){
-  if(!proposal||proposal.date!==today||!editable(today,today,profile)||targetSlot(today,proposal.timeZone,now)!==proposal.slot)throw Error('The current time block changed. Prepare a new action.')
+  if(!proposal||proposal.date!==today||!editable(today,today,profile)||(!proposal.explicitSlot&&targetSlot(today,proposal.timeZone,now)!==proposal.slot)||!logBlocks.some(b=>b.start===proposal.slot))throw Error('The current time block changed. Prepare a new action.')
+  targetSlot(today,proposal.timeZone,now)
   if(typeof text!=='string'||!text.trim()||text===proposal.previous||text.length>blockLimit)throw Error('Enter a changed, non-empty entry (up to 1,000 characters).')
   return sectionPayload(proposal.date,'timeLog',{text:encodeLog({...proposal.notes,[proposal.slot]:text})},proposal.revision,requestId)
 }

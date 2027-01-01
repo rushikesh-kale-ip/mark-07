@@ -62,6 +62,6 @@ test('analysis uses underlying relevant inputs, not computed scores or unrelated
   assert.throws(()=>analysisData({exists:false},'all'))
 })
 test('preference bounds and explicit yes/no recognition',()=>{
-  assert.deepEqual(normalizePrefs({language:'x',model:'evil',pitch:99,rate:-1}),{language:'en',model:'default',voiceName:'',rate:.7,pitch:1.4})
+  assert.deepEqual(normalizePrefs({language:'x',model:'evil',pitch:99,rate:-1}),{language:'en',model:'default',voiceName:'af_heart',tone:'natural',rate:.7,pitch:1.4})
   assert.equal(yesNo('Yes please.'),true);assert.equal(yesNo('नको'),false);assert.equal(yesNo('do anything'),null)
 })

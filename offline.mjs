@@ -8,6 +8,9 @@ const files=readdirSync('dist',{recursive:true,withFileTypes:true})
  .map(f=>('./'+f.parentPath.slice(4).replace(/^[/\\]/,'')+'/'+f.name).replaceAll('\\','/').replace('.//','./'))
  .filter(file=>!legacyArt.has(file))
  .sort()
+// Large local speech assets must not delay app installation or authentication.
+const voiceAssets=files.filter(f=>/kokoroVoice\.worker-|\.wasm$/i.test(f))
+const startupFiles=files.filter(f=>!voiceAssets.includes(f))
 const hash=createHash('sha256')
 // Include the manifest itself so renames also invalidate the release cache.
 hash.update(JSON.stringify(files))
@@ -17,8 +20,9 @@ importScripts('./session-bridge.js','./push-events.js')
 const root=self.registration.scope
 const prefix='mark07:'+root+':'
 const current=prefix+'${hash.digest('hex').slice(0,16)}'
-const assets=${JSON.stringify(files)}.map(f=>new URL(f,root).href)
+const assets=${JSON.stringify(startupFiles)}.map(f=>new URL(f,root).href)
 const assetURLs=new Set(assets)
+const voiceURLs=new Set(${JSON.stringify(voiceAssets)}.map(f=>new URL(f,root).href))
 const scope=new URL(root)
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(current)
@@ -65,6 +69,7 @@ self.addEventListener('fetch',e=>{
  if(r.mode==='navigate'&&(url.pathname===scope.pathname||url.pathname===scope.pathname+'index.html')){
   e.respondWith(navigation(r));return
  }
+ if(voiceURLs.has(r.url)){e.respondWith((async()=>{const c=await caches.open(current);const cached=await c.match(r);if(cached)return cached;const response=await fetch(r);if(response.ok)try{await c.put(r,response.clone())}catch{}return response})());return}
  if(assetURLs.has(r.url)){e.respondWith(asset(r));return}
  if(url.pathname.startsWith(scope.pathname+'assets/'))e.respondWith(previousAsset(r))
 })

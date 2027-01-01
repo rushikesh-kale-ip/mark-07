@@ -1,6 +1,7 @@
 import React from 'react'
 
 const paths = {
+  mic: 'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M8 22h8',
   back: 'M19 12H5M12 5l-7 7 7 7',
   folder: 'M3 5H10L12 8H21V20H3Z',
   search: 'M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6',

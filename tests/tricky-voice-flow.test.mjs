@@ -1,28 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {voiceStatus,googleOnly} from '../src/services/airaVoiceFlow.js'
+import {voiceStatus} from '../src/services/airaVoiceFlow.js'
 import {silenceState,voiceLimits} from '../src/services/jarvisVoice.js'
-test('voice indicators distinguish idle, listening, transcription, Gemini generation, buffering, speaking and pause',()=>{
+test('voice indicators distinguish idle, listening, transcription, local generation, buffering, speaking and pause',()=>{
   assert.equal(voiceStatus('idle').motion,'idle')
   assert.match(voiceStatus('listening',{elapsed:3}).label,/3s/)
   for(const phase of ['transcribing','thinking','synthesizing','buffering'])assert.equal(voiceStatus(phase).motion,'waiting')
-  assert.match(voiceStatus('synthesizing').label,/Gemini/)
+  assert.match(voiceStatus('synthesizing').label,/local voice/)
   assert.equal(voiceStatus('speaking').motion,'speaking')
   assert.equal(voiceStatus('speaking',{paused:true}).motion,'idle')
   assert.match(voiceStatus('idle',{saving:true}).label,/Saving/)
-})
-test('Google-only audio allows a slow generation and never substitutes a device voice',async()=>{
-  const controller=new AbortController()
-  let calls=0
-  const result=await googleOnly(controller.signal,async signal=>{calls++;await new Promise(r=>setTimeout(r,15));assert.equal(signal.aborted,false);return 'Sola'})
-  assert.equal(result,'Sola');assert.equal(calls,1)
-  await assert.rejects(googleOnly(controller.signal,async()=>{throw Error('Google unavailable')}),/Google unavailable/)
-})
-test('Google-only audio respects Stop and propagates playback cancellation',async()=>{
-  const controller=new AbortController()
-  const task=googleOnly(controller.signal,signal=>new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(new DOMException('Cancelled','AbortError')))))
-  controller.abort();await assert.rejects(task,{name:'AbortError'})
-  await assert.rejects(googleOnly(controller.signal,()=>assert.fail('must not play')),{name:'AbortError'})
 })
 test('adaptive cutoff detects quiet speech and cuts off after silence despite steady background noise',()=>{
   let s={}

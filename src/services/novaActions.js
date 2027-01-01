@@ -1,3 +1,4 @@
+import {voicePacks} from './kokoroVoices.js'
 import {sections,fieldsFor,editField} from '../components/day/fields.js'
 import {sectionScores,scoreLabel} from '../components/day/presentation.js'
 import {localDay} from '../components/dashboard/dates.js'
@@ -9,7 +10,7 @@ export const labels={goal:'Goal',problem:'Problem',plan:'Plan',note:'Note',daily
 export const statuses=['Open','In Progress','Blocked','Completed']
 export const prefsKey='mark07:nova-settings'
 export function normalizePrefs(p={}){
-  return {language:['en','hi','mr'].includes(p.language)?p.language:'en',model:Object.hasOwn(modelChoices,p.model)?p.model:'default',voiceName:typeof p.voiceName==='string'?p.voiceName.slice(0,200):'',rate:Number.isFinite(p.rate)?Math.max(.7,Math.min(1.3,p.rate)):1,pitch:Number.isFinite(p.pitch)?Math.max(.7,Math.min(1.4,p.pitch)):1.05}
+  return {language:['en','hi','mr'].includes(p.language)?p.language:'en',model:Object.hasOwn(modelChoices,p.model)?p.model:'default',voiceName:voicePacks.includes(p.voiceName)?p.voiceName:'af_heart',tone:['gentle','natural','assertive'].includes(p.tone)?p.tone:'natural',rate:Number.isFinite(p.rate)?Math.max(.7,Math.min(1.3,p.rate)):1,pitch:Number.isFinite(p.pitch)?Math.max(.7,Math.min(1.4,p.pitch)):1.05}
 }
 export function readPrefs(){try{return normalizePrefs(JSON.parse(localStorage.getItem(prefsKey))||{})}catch{return normalizePrefs()}}
 export function writePrefs(p){try{localStorage.setItem(prefsKey,JSON.stringify(normalizePrefs(p)))}catch{}}
@@ -65,7 +66,7 @@ export async function saveCatalog(api,payload){
 }
 export function prepareDaily(intent,row,context){
   validateIntent(intent)
-  if(intent.action==='time_log')return {kind:'time_log',data:prepareAction({action:'update_current_time_block',text:intent.text},row,context)}
+  if(intent.action==='time_log')return {kind:'time_log',data:prepareAction({action:'update_current_time_block',text:intent.text,slot:intent.slot},row,context)}
   if(intent.action!=='daily'||row?.date!==(intent.date||context.recordDate||context.today)||!editable(row.date,context.today,context.profile)||!Number.isInteger(row.revision)||row.revision<0)throw Error('Daily record unavailable or not editable.')
   const section=sections.find(s=>s.id===intent.section),field=fieldsFor(section).find(f=>f.key===intent.field)
   if(!field||!dailyFieldOptions[section.id].includes(field.key))throw Error('Unsupported field.')

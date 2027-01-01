@@ -8,8 +8,6 @@ SALESFORCE_ORIGIN = "https://mark07-dev-ed.develop.my.salesforce.com"
 CHAT_MODEL = "qwen/qwen3.8-27b"
 VISION_MODEL = "qwen/qwen3.8-27b"
 STT_MODEL = "whisper-large-v3"
-GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
-GEMINI_TTS_VOICE = "Sola"
 [[ratelimits]]
 name = "AI_LIMIT"
 namespace_id = "707"

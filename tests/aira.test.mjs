@@ -4,7 +4,6 @@ import {assistantName,ownerName,modeCommand,nextMode,replyMode,recentHistory,per
 import {validateIntent} from '../src/services/novaProtocol.js'
 import {makeDraft,missing,valuesFor,commitCatalog,findRows} from '../src/services/airaCatalog.js'
 import {prepareDaily,dailyPayload,verifyDaily} from '../src/services/novaActions.js'
-import {speechConfig,speechAudio} from '../worker/gemini.mjs'
 
 test('one personality, mode switching and bounded shared context',()=>{
   assert.equal(assistantName,'Tricky');assert.equal(ownerName,'Rushikesh')
@@ -70,24 +69,6 @@ test('romantic mode requires explicit consent and persists through natural follo
   assert.equal(replyMode('Stop flirting','companion',{action:'reply',mode:'romantic'}),'companion')
   assert.equal(replyMode('Make a plan','romantic',{action:'draft',mode:'romantic'}),'professional')
   assert.equal(validateIntent({action:'reply',text:'Hello, handsome.',emotion:'romantic',mode:'romantic'}).mode,'romantic')
-})
-test('Gemini speech uses configured model and Sola; preserves transcript and validates returned audio',()=>{
-  const body={text:'Hey & <Rushikesh>!',voice:'sola',emotion:'romantic'}
-  const a=speechConfig(body,{})
-  assert.equal(a.model,'gemini-3.8-flash-tts');assert.equal(a.voice,'Sola')
-  assert.equal(a.payload.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName,'Sola')
-  assert.deepEqual(a.payload.generationConfig.responseModalities,['AUDIO'])
-  assert.match(a.payload.contents[0].parts[0].text,/soft and alluring, affectionate/)
-  assert.match(a.payload.contents[0].parts[0].text,/## Transcript:\nHey & <Rushikesh>!/)
-  assert.throws(()=>speechConfig({...body,voice:'unapproved'},{}))
-  assert.throws(()=>speechConfig({...body,text:'a'.repeat(1201)},{}))
-  assert.throws(()=>speechConfig(body,{GEMINI_TTS_MODEL:'../invalid'}))
-  const result=mimeType=>({candidates:[{content:{parts:[{inlineData:{data:'AQIDBA==',mimeType}}]}}]})
-  assert.deepEqual(speechAudio(result('audio/L16;rate=24000')),{audio:'AQIDBA==',mimeType:'audio/pcm',sampleRate:24000})
-  assert.deepEqual(speechAudio(result('audio/wav')),{audio:'AQIDBA==',mimeType:'audio/wav'})
-  assert.throws(()=>speechAudio(result('text/html')))
-  assert.throws(()=>speechAudio(result('audio/L16;rate=999999')))
-  assert.throws(()=>speechAudio({}))
 })
 test('AIRA affection triggers survive punctuation and speech spelling; intentional work overrides only when relevant',async()=>{
   const {greetingCue,conversationCue,replyEmotion}=await import('../src/services/airaPersonality.js')

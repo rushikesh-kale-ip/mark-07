@@ -64,3 +64,13 @@ test('speech copy removes emoji and common decoration without changing numbers o
   assert.equal(speechText('## Hello, Sir! 🫡\n- **Sleep:** 7.5 hours\n2. नमस्कार 🇮🇳'),'Hello, Sir!\nSleep: 7.5 hours\nनमस्कार')
   assert.equal(speechText('I worked 2 hours. 👍🏽'), 'I worked 2 hours.')
 })
+test('explicit 09–12 slot works independently of current slot, keeps other entries and revision',()=>{
+  const p=prepareAction({action:'update_current_time_block',text:'Enhanced entry',slot:'09'},row,context)
+  assert.equal(p.slot,'09');assert.equal(p.explicitSlot,true)
+  const payload=actionPayload(p,'Enhanced entry',context)
+  assert.equal(payload.expectedRevision,9)
+  assert.equal(decodeLog(payload.values.text)['09'],'Enhanced entry')
+  assert.equal(decodeLog(payload.values.text)['15'],'Old work')
+  assert.throws(()=>prepareAction({action:'update_current_time_block',text:'Entry',slot:'10'},row,context))
+  assert.throws(()=>actionPayload(p,'Entry',{...context,today:'2027-01-02'}))
+})

@@ -93,15 +93,15 @@
 .aira-review-edit{justify-self:start}
 
 /* Dedicated assistant page. No fixed positioning or floating mic. */
-.tricky-page{--j-accent:#ce6fb6;--j-soft:color-mix(in srgb,#ce6fb6 12%,var(--sheet));display:flex;flex-direction:column;width:100%;min-height:520px;min-width:0;max-width:100%;background:var(--panel);border:1px solid var(--edge);border-radius:20px;overflow:hidden;box-shadow:0 14px 42px var(--shadow);margin:0;height:calc(100dvh - 154px)}
+.tricky-page{--j-accent:#60d8f7;--j-soft:color-mix(in srgb,#60d8f7 12%,var(--sheet));display:flex;flex-direction:column;width:100%;min-height:520px;min-width:0;max-width:100%;background:var(--panel);border:1px solid var(--edge);border-radius:20px;overflow:hidden;box-shadow:0 14px 42px var(--shadow);margin:0;height:calc(100dvh - 154px)}
 .tricky-page[hidden]{display:none!important}
 .tricky-page .jarvis-header{padding:12px 18px;flex:none;border-bottom:1px solid var(--rule)}
 .tricky-page .jarvis-head-actions{align-items:center;gap:8px}
 .tricky-page .jarvis-head-actions .tricky-work-toggle{font-size:.72rem;min-height:36px;padding:7px 10px}
-.tricky-work-toggle[aria-pressed=true]{background:var(--j-soft)!important;color:var(--ink);border-color:#ce6fb6!important}
+.tricky-work-toggle[aria-pressed=true]{background:var(--j-soft)!important;color:var(--ink);border-color:#60d8f7!important}
 .tricky-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:12px 16px;padding:4px;background:var(--hover);border:1px solid var(--edge);border-radius:13px;flex:none}
 .tricky-tabs button{border:0!important;background:transparent!important;color:var(--sub);font-weight:600}
-.tricky-tabs button[aria-pressed=true]{background:linear-gradient(120deg,#884a9d,#bc4e90)!important;color:#fff;box-shadow:0 3px 12px #b44a8f30}
+.tricky-tabs button[aria-pressed=true]{background:linear-gradient(120deg,#174c63,#216e86)!important;color:#fff;box-shadow:0 3px 12px #36c9f030}
 .tricky-chat{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0}
 .tricky-chat .aira-scroll{display:flex;flex:1 1 0;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:0 16px}
 .tricky-chat .jarvis-thread{max-height:none;min-height:0;height:auto;overflow:visible;flex:0 0 auto;border:0;gap:20px;padding:14px 0}
@@ -110,7 +110,7 @@
 .tricky-page .jarvis-composer textarea{min-height:48px;max-height:110px;resize:vertical;font-size:16px}
 .tricky-page .jarvis-compose-actions{flex-wrap:wrap;gap:6px}
 .tricky-page .jarvis-compose-actions button{min-height:40px;font-size:.8rem}
-.tricky-page .tricky-mic{background:var(--j-soft);border-color:#ce6fb6;color:var(--ink)}
+.tricky-page .tricky-mic{background:var(--j-soft);border-color:#60d8f7;color:var(--ink)}
 .tricky-page .jarvis-footer{flex:none;padding:8px 16px;border-top:1px solid var(--rule)}
 .tricky-page .jarvis-notice,.tricky-page .jarvis-error{margin:5px 12px!important;overflow-wrap:anywhere}
 .tricky-page .nova-settings{display:flex;flex-wrap:wrap;flex:none;padding:12px 16px;max-height:35dvh;overflow:auto}
@@ -118,7 +118,7 @@
 .tricky-app{flex:1 1 0;min-height:0;overflow:auto;padding:8px 16px 18px}
 .tricky-action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 18px}
 .tricky-action-grid button{display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:105px;border-radius:15px!important;background:var(--hover);font-size:.87rem}
-.tricky-action-grid button span{font-size:1.75rem;line-height:1;color:#ce6fb6}
+.tricky-action-grid button span{font-size:1.75rem;line-height:1;color:#60d8f7}
 .tricky-app .jarvis-confirm{margin:0 0 14px;overflow-wrap:anywhere}
 .tricky-app select,.tricky-app input:not([type=checkbox]){max-width:100%;width:100%;min-width:0;background:var(--sheet);border:1px solid var(--j-line);border-radius:8px;padding:8px}
 .tricky-app .jarvis-confirm label{display:flex;flex-direction:column;gap:5px}
@@ -128,7 +128,7 @@
 .tricky-voice-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-height:0;overflow:auto;padding:15px 18px;gap:16px}
 .tricky-back{align-self:flex-start}
 .tricky-globe-view{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
-.tricky-globe{position:relative;isolation:isolate;display:grid;place-items:center;width:clamp(142px,31vw,250px);aspect-ratio:1;border-radius:50%;margin:16px 0;background:radial-gradient(circle at 33% 23%,#fff1ff 0%,#ffbce5 14%,#ea7bc3 36%,#a94baf 66%,#592869 95%);box-shadow:inset 0 -14px 36px #51227099,0 0 36px #d44c9c55,0 0 0 10px #d44c9c12;overflow:visible}
+.tricky-globe{position:relative;isolation:isolate;display:grid;place-items:center;width:clamp(142px,31vw,250px);aspect-ratio:1;border-radius:50%;margin:16px 0;background:radial-gradient(circle at 33% 23%,#b6f7ff 0%,#4ba5be 14%,#173f57 36%,#0c2435 66%,#07131d 95%);box-shadow:inset 0 -14px 36px #173f5799,0 0 36px #36c9f055,0 0 0 10px #36c9f012;overflow:visible}
 .tricky-globe i{position:absolute;inset:10%;border:1px solid #fff8;border-radius:50%;transform:rotate(-30deg) scaleX(.7);box-shadow:0 0 11px #fff6}
 .tricky-globe i:nth-child(2){transform:rotate(35deg) scaleX(.7)}
 .tricky-globe i:nth-child(3){inset:20% 8%;transform:rotate(8deg) scaleY(.55)}
@@ -139,9 +139,44 @@
 .tricky-globe-view strong{color:var(--ink);font-size:.95rem}
 .tricky-voice-buttons{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .tricky-voice-caption{max-width:480px;text-align:center;overflow-wrap:anywhere;overflow:auto;max-height:25dvh;color:var(--sub);font-size:.88rem}
-@keyframes tricky-pulse{50%{transform:scale(1.06);box-shadow:inset 0 -14px 36px #51227099,0 0 55px #d44c9c88,0 0 0 16px #d44c9c16}}
+@keyframes tricky-pulse{50%{transform:scale(1.06);box-shadow:inset 0 -14px 36px #173f5799,0 0 55px #36c9f088,0 0 0 16px #36c9f016}}
 @keyframes tricky-orbit{to{transform:rotate(330deg) scaleX(.7)}}
 @media(max-width:600px){.tricky-page{height:calc(100dvh - 132px);min-height:450px;border-radius:14px}.tricky-page .jarvis-header{padding:10px}.tricky-tabs{margin:8px 10px}.tricky-chat .aira-scroll{padding:0 10px}.tricky-action-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tricky-action-grid button{min-height:90px}.tricky-app{padding:6px 10px}.tricky-page .jarvis-composer{padding:8px 10px}.tricky-page .jarvis-footer{padding:6px 10px}.tricky-page .jarvis-compose-actions button{min-height:38px;padding:6px 8px}.tricky-voice-stage{padding:8px;gap:10px}}
 @media(max-height:520px){.tricky-page{height:auto;min-height:420px}.tricky-chat .aira-scroll{max-height:220px}.tricky-voice-stage{min-height:330px}.tricky-globe{width:120px}}
 @media(prefers-reduced-motion:reduce){.tricky-globe,.tricky-globe i{animation:none!important}}
 .glass-app[data-motion=reduce] .tricky-globe,.glass-app[data-motion=reduce] .tricky-globe i{animation:none!important}
+
+/* TRICKY voice console: one central surface, no conversation transcript. */
+.tricky-revamp{--j-accent:#60d8f7;--j-soft:#163040;--j-line:#263947;--ink:#e6f2f7;--sub:#a9c1cf;--sheet:#14212e;--hover:#162634;--panel:#09131f;--rule:#263947;--edge:#263947;--action-fill:#14617b;--action-ink:#f2fbff;--action-edge:#72d5ed;--action-shadow:none;background:radial-gradient(ellipse at 50% 55%,#112737,#09131f 65%);max-width:none;height:calc(100dvh - 110px);min-height:580px;border-radius:16px;color-scheme:dark;overflow:auto}
+.tricky-revamp .jarvis-header{padding:10px 16px}
+.tricky-revamp .jarvis-logo{width:40px;height:40px}
+.tricky-control-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:10px 16px;border-bottom:1px solid var(--rule);align-items:end}
+.tricky-control-grid label,.tricky-text-stage label{display:flex;flex-direction:column;gap:5px;min-width:0;color:var(--sub);font-size:.76rem}
+.tricky-control-grid select{width:100%;max-width:none;min-width:0;min-height:38px}
+.tricky-control-grid input[type=range]{width:100%;accent-color:var(--j-accent)}
+.tricky-control-grid button{min-width:0;font-size:.76rem}
+.tricky-memory-controls{display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
+.tricky-central{flex:1;min-height:240px;overflow:auto;display:flex;flex-direction:column}
+.tricky-central .tricky-app{width:min(100%,650px);align-self:center;flex:1;overflow:visible}
+.tricky-revamp .tricky-voice-stage{min-height:225px;flex:1;padding:18px;overflow:visible}
+.tricky-revamp .tricky-globe{width:clamp(125px,22vw,220px);background:radial-gradient(circle at 42% 35%,#b6f7ff 0%,#4ba5be 9%,#173f57 32%,#0c2435 55%,#07131d 86%);border:1px solid #51c4e7;box-shadow:inset 0 0 35px #49cbe555,0 0 38px #36c9f044,0 0 0 10px #36c9f012;overflow:visible}
+.tricky-revamp .tricky-globe::before,.tricky-revamp .tricky-globe::after{content:"";position:absolute;inset:-9%;border-radius:50%;border:1px dashed #67e8f994;pointer-events:none}
+.tricky-revamp .tricky-globe::after{inset:-16%;border:1px solid #2d6e8e88}
+.tricky-revamp .tricky-globe i{border-color:#8fefff89;box-shadow:0 0 9px #6bd6f144}
+.tricky-revamp .tricky-globe-view h2{letter-spacing:.18em;text-transform:uppercase;font-size:1.1rem}
+.tricky-revamp .tricky-voice-buttons{display:flex;justify-content:center;flex-wrap:wrap;padding:12px;gap:10px;flex:none;border-top:1px solid var(--rule)}
+.tricky-revamp .tricky-voice-buttons .jarvis-primary{min-width:128px;min-height:44px}
+.tricky-text-stage{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.tricky-text-stage textarea{width:100%;resize:vertical;border:1px solid var(--j-line);background:var(--sheet);border-radius:10px;padding:10px;font-size:16px}
+.tricky-text-stage .jarvis-row{justify-content:flex-end}
+.tricky-revamp .jarvis-confirm{background:var(--sheet);border-color:var(--j-line);max-width:100%}
+.tricky-revamp .jarvis-confirm textarea,.tricky-revamp .jarvis-confirm input{background:var(--panel);color:var(--ink)}
+@media(max-width:720px){.tricky-revamp{height:auto;min-height:calc(100dvh - 100px);overflow:visible}.tricky-control-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}.tricky-revamp .jarvis-header{padding:10px}.tricky-revamp .jarvis-head-actions{gap:4px}.tricky-revamp .jarvis-head-actions button{font-size:.72rem;padding:6px 8px}.tricky-central{min-height:260px;overflow:visible}.tricky-text-stage{overflow:visible}.tricky-revamp .tricky-voice-stage{min-height:250px}}
+@media(prefers-reduced-motion:reduce){.tricky-revamp .tricky-globe,.tricky-revamp .tricky-globe i{animation:none!important}}
+/* Keep controls and review content in document flow even on short viewports. */
+.tricky-revamp{height:auto;min-height:calc(100dvh - 110px);overflow:visible}
+.tricky-revamp .tricky-central{flex:1 0 auto;overflow:visible}
+.tricky-revamp .tricky-voice-stage{flex:1 0 auto;min-height:300px}
+.tricky-revamp .tricky-app{flex:1 0 auto}
+.tricky-revamp .tricky-text-stage{flex:1 0 auto;overflow:visible}
+@media(max-width:720px){.tricky-revamp .tricky-voice-stage{min-height:240px}}
