@@ -1,4 +1,5 @@
 import Superintelligence from './components/pages/Superintelligence'
+import {rememberJarvis} from './services/jarvisActions'
 import Notepad from './components/pages/Notepad'
 import EclipseLogin from './EclipseLogin'
 import Launch from './components/layout/Launch'
@@ -92,7 +93,7 @@ function AuthenticatedApp({onLogout,theme,onThemeChange}) {
         <Route path="/personality" element={<Knowledge type="Personality" onChange={refresh} />} />
         <Route path="/skills" element={<ConfigurationBack><Skills dashboard={dashboard.data} onChange={refresh}/></ConfigurationBack>}/>
         <Route path="/configuration" element={dated(<Personal today={serverDate} profile={dashboard.data?.v2?.profile}/>)} />
-        <Route path="/superintelligence" element={<ConfigurationBack><Superintelligence today={serverDate}/></ConfigurationBack>} />
+        <Route path="/superintelligence" element={<ConfigurationBack><Superintelligence today={serverDate} profile={dashboard.data?.v2?.profile} onChange={refresh}/></ConfigurationBack>} />
         <Route path="/studio" element={<ConfigurationBack><Studio onChange={refresh}/></ConfigurationBack>} />
         <Route path="/ai-summary" element={dated(<ConfigurationBack><Summary today={serverDate}/></ConfigurationBack>)} />
         <Route path="/notepad" element={<ConfigurationBack><Notepad scratch={noteDraft}/></ConfigurationBack>} />
@@ -162,11 +163,12 @@ function App() {
   }, [])
 
   useEffect(()=>{
-    const end=()=>{setAuthenticated(false);setLoading(false)}
+    const end=()=>{rememberJarvis(false);setAuthenticated(false);setLoading(false)}
     window.addEventListener("mark07:session-ended",end);return()=>window.removeEventListener("mark07:session-ended",end)
   },[])
 
   async function signOut(){
+    rememberJarvis(false)
     setAuthenticated(false)
     setNeedsBrowserLogout(false)
     setError('')

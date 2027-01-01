@@ -20,7 +20,7 @@ export async function aiRequest(path,body,signal,lang){
     let r=await send(token)
     if(r.status===401)r=await send(await getSessionToken(token))
     const data=await r.json().catch(()=>null)
-    if(!r.ok)throw Error(data?.error||'AI gateway unavailable.')
+    if(!r.ok){const error=Error(data?.error||'AI gateway unavailable.');error.status=r.status;throw error}
     return data
 }
 export function matchingVoice(voices,lang){

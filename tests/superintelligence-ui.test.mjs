@@ -17,6 +17,7 @@ test('testing workspace renders manual connect; validates community URL and loca
   assert.equal(matchingVoice(voices,'mr'),voices[1])
   const {default:Page}=await server.ssrLoadModule('/src/components/pages/Superintelligence.jsx')
   const html=renderToString(React.createElement(Page,{today:'2027-01-01'}))
+  assert.match(html,/NOVA/)
   assert.match(html,/Connect Superintelligence/)
   assert.match(html,/Offline/)
   assert.doesNotMatch(html,/Connected<\/span>/)
