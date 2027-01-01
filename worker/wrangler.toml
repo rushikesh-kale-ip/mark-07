@@ -1,0 +1,16 @@
+name = "mark07-superintelligence"
+main = "index.mjs"
+compatibility_date = "2026-09-01"
+compatibility_flags = ["fetch_redirect_error"]
+[vars]
+ALLOWED_ORIGINS = "https://rushikesh-kale-ip.github.io,https://localhost:5173"
+SALESFORCE_ORIGIN = "https://mark07-dev-ed.develop.my.salesforce.com"
+CHAT_MODEL = "qwen/qwen3.8-27b"
+VISION_MODEL = "qwen/qwen3.8-27b"
+STT_MODEL = "whisper-large-v3"
+[[ratelimits]]
+name = "AI_LIMIT"
+namespace_id = "707"
+simple = { limit = 12, period = 60 }
+[observability]
+enabled = false

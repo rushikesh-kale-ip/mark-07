@@ -1,4 +1,5 @@
 import config from '../config/salesforce.config.js';
+import {sessionLock,readRefresh,saveRefresh,clearRefresh,vaultSupported} from './sessionVault.js';
 
 // Convert binary data into URL-safe Base64
 function base64UrlEncode(buffer) {
@@ -62,6 +63,53 @@ export async function login(silent=false) {
 
 let accessToken = null;
 let refreshToken = null;
+let renewal;
+let generation=0;
+const binding=config.domain+'|'+config.clientId;
+window.addEventListener('storage',event=>{
+    if(event.key===resumePreference && event.newValue===null){
+        generation++; accessToken=null; refreshToken=null;
+        window.dispatchEvent(new Event('mark07:session-ended'));
+    }
+});
+async function renew(rejectedToken){
+    if(rejectedToken && accessToken && accessToken!==rejectedToken)return true;
+    if(renewal)return renewal;
+    const epoch=generation;
+    renewal=sessionLock(async()=>{
+        if(epoch!==generation || !wantsResume())return false;
+        const stored=await readRefresh(binding);
+        const token=stored||refreshToken;
+        if(!token)return false;
+        const response=await fetch(config.domain+config.endpoints.token,{
+            method:'POST',redirect:'error',credentials:'omit',cache:'no-store',
+            signal:AbortSignal.timeout(20000),
+            headers:{'Content-Type':'application/x-www-form-urlencoded'},
+            body:new URLSearchParams({grant_type:'refresh_token',client_id:config.clientId,refresh_token:token})
+        });
+        const data=await response.json().catch(()=>null);
+        if(response.status===400 && data?.error==='invalid_grant'){
+            accessToken=null;refreshToken=null;rememberLogin(false);
+            sessionStorage.removeItem(handoffKey);
+            await clearRefresh();
+            return false;
+        }
+        if(!response.ok||!data?.access_token)throw new Error('Session renewal unavailable. Retry when connected.');
+        const next=data.refresh_token||token;
+        if(epoch!==generation||!wantsResume()){
+            await revokeOAuth(next);await revokeOAuth(data.access_token);return false;
+        }
+        refreshToken=next;accessToken=data.access_token;
+        if(vaultSupported())await saveRefresh(binding,next);
+        return true;
+    }).finally(()=>{renewal=null});
+    return renewal;
+}
+// Only for the configured, owner-verified AI gateway; callers must not persist it.
+export async function getSessionToken(rejectedToken){
+    if(rejectedToken||!accessToken){if(!await renew(rejectedToken))throw new Error('SESSION_EXPIRED');}
+    return accessToken;
+}
 
 export async function handleCallback() {
 
@@ -71,7 +119,11 @@ export async function handleCallback() {
     const state = params.get('state');
     const error = params.get('error');
 
-    if (!code && !error) return resumeAfterReload();
+    if (!code && !error) {
+        if(!wantsResume())return false;
+        if(await renew())return true;
+        return wantsResume()?resumeAfterReload():false;
+    }
 
     const savedState =
         sessionStorage.getItem('mark07_oauth_state');
@@ -134,7 +186,13 @@ export async function handleCallback() {
 
     accessToken = data.access_token;
     refreshToken = data.refresh_token || null;
-    rememberLogin(true);
+    await sessionLock(async()=>{
+        if(vaultSupported()){
+            await clearRefresh();
+            if(refreshToken)await saveRefresh(binding,refreshToken);
+        }
+        rememberLogin(true);
+    });
 
     return true;
 }
@@ -162,7 +220,7 @@ if ('serviceWorker' in navigator) {
 // Temporarily transfer token before page reload
 window.addEventListener('pagehide', event => {
 
-    if (!accessToken || event.persisted || !worker) return;
+    if (!accessToken || (refreshToken && vaultSupported()) || event.persisted || !worker) return;
 
     try {
         const key = generateRandomString();
@@ -290,7 +348,7 @@ export async function requestMark07(module, { method = 'GET', segments = [], que
         || segments.length > 2 || segments.some(s => !s || !/^[a-zA-Z0-9_-]+$/.test(s))) {
         throw new Error('Invalid MARK 07 request');
     }
-    if (!accessToken) throw new Error('SESSION_EXPIRED');
+    await getSessionToken();
     // Salesforce requires / before the wildcard. Dashboard is the only exact mapping.
     if (version === 2 && !(
         module === 'backup' ? segments.length === 1 && segments[0] === 'history' :
@@ -307,11 +365,21 @@ export async function requestMark07(module, { method = 'GET', segments = [], que
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     const timeout = AbortSignal.timeout(module==='studio' && query?.op==='generate' ? 120000 : 30000);
     const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
-    const response = await fetch(url, {
+    const send = () => fetch(url, {
         method, headers, body: body === undefined ? undefined : JSON.stringify(body),
         cache: 'no-store', credentials: 'omit', redirect: 'error', signal: requestSignal
     });
-    if (response.status === 401) throw new Error('SESSION_EXPIRED');
+    let response=await send();
+    if(response.status===401){
+        const unauthorized=await response.clone().json().catch(()=>null);
+        if(method!=='GET' && !(Array.isArray(unauthorized)&&unauthorized.some(e=>e.errorCode==='INVALID_SESSION_ID')))
+            throw new Error('SESSION_EXPIRED');
+        const rejected=headers.Authorization.slice(7);
+        if(!await renew(rejected))throw new Error('SESSION_EXPIRED');
+        headers.Authorization='Bearer '+accessToken;
+        response=await send();
+        if(response.status===401)throw new Error('SESSION_EXPIRED');
+    }
     const result = await response.json().catch(() => null);
     if (!response.ok || result?.ok !== true || !Object.hasOwn(result, 'data')) {
         const code = typeof result?.error === 'string' ? result.error : 'HTTP ' + response.status;
@@ -330,9 +398,10 @@ export async function getDashboard(signal) {
 
 // Clear the local session synchronously before attempting remote revocation.
 export async function logout() {
+    generation++;
     rememberLogin(false);
     const token = accessToken;
-    const refresh = refreshToken;
+    let refresh = refreshToken;
     accessToken = null;
     refreshToken = null;
     try {
@@ -343,7 +412,9 @@ export async function logout() {
         }
     } catch { /* In-memory access is already cleared. */ }
     window.history.replaceState(null,'',window.location.pathname);
-    if (!token && !refresh) return true;
+    let cleared=true;
+    try{await sessionLock(async()=>{try{refresh=await readRefresh(binding)||refresh;}finally{await clearRefresh();}});}catch{cleared=false;}
+    if (!token && !refresh) return cleared;
     // Revoke refresh authorization first if issued. Then terminate this access session.
     let refreshRevoked = !refresh;
     if (refresh) {
@@ -365,10 +436,10 @@ export async function logout() {
                 headers:{Authorization:'Bearer '+token},credentials:'omit',redirect:'error',
                 cache:'no-store',signal:AbortSignal.timeout(8000)
             });
-            return refreshRevoked && response.status===401;
+            return cleared && refreshRevoked && response.status===401;
         } catch {return false;}
     }
-    return refreshRevoked;
+    return cleared && refreshRevoked;
 }
 
 async function revokeOAuth(token) {

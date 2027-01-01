@@ -15,3 +15,7 @@ secrets/
 /PROGRESS.md
 /MARK07_CONTEXT.txt
 design-reference/
+# Local Worker secrets and tooling
+.dev.vars
+.dev.vars.*
+.wrangler/

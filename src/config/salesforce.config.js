@@ -7,7 +7,7 @@ const salesforceConfig = {
         : 'https://rushikesh-kale-ip.github.io/mark-07/',
 
     apiVersion: 'v64.0',
-    scope: 'api',
+    scope: 'api refresh_token openid',
 
     endpoints: {
         dashboard: '/services/apexrest/mark07/v1/dashboard',

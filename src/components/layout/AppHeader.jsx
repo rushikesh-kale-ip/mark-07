@@ -6,6 +6,7 @@ import {formatDate,Status} from '../live/Common'
 import ThemeToggle from '../common/ThemeToggle'
 
 import { Link } from 'react-router'
+import {controlPanelUrl} from '../../services/superintelligence'
 import { personalPages } from '../../config/navigation'
 
 export default function AppHeader({ title, date, displayName, onLogout, theme, onThemeChange }) {
@@ -24,6 +25,7 @@ export default function AppHeader({ title, date, displayName, onLogout, theme, o
     const timer=setInterval(refresh,300000)
     return()=>{clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);navigator.serviceWorker?.removeEventListener('message',pushed)}
   },[inbox.reload])
+  const panel=controlPanelUrl()
   const name = displayName?.trim() || 'Profile'
   const controls = useRef(null)
   const profile = useRef(null)
@@ -71,10 +73,10 @@ export default function AppHeader({ title, date, displayName, onLogout, theme, o
           {Object.entries(personalPages).map(([to, label]) => (
             <Link key={to} to={to} onClick={() => setExpanded(false)}><Icon name={{'/profile':'people','/phase':'calendar','/backup':'archive','/preferences':'sun'}[to]||'settings'}/><span>{label}</span></Link>
           ))}
-          <a href="https://mark07-dev-ed.develop.lightning.force.com/lightning/n/MARK_07_Storage"
-            target="_blank" rel="noopener noreferrer" aria-label="Control Panel (opens in a new tab)" onClick={()=>setExpanded(false)}>
+          {panel?<a href={panel}
+            rel="noopener noreferrer" aria-label="Control Panel (opens in a new tab)" onClick={()=>setExpanded(false)}>
             <Icon name="settings"/><span>Control Panel</span>
-          </a>
+          </a>:<button type="button" disabled title="Configure the published private Experience Cloud URL"><Icon name="settings"/><span>Control Panel · not configured</span></button>}
           <button className="v22-logout" type="button" onClick={()=>{setExpanded(false);onLogout()}}><Icon name="logout"/>Sign out</button>
         </section>
       </div>

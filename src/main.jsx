@@ -1,3 +1,4 @@
+import Superintelligence from './components/pages/Superintelligence'
 import Notepad from './components/pages/Notepad'
 import EclipseLogin from './EclipseLogin'
 import Launch from './components/layout/Launch'
@@ -91,6 +92,7 @@ function AuthenticatedApp({onLogout,theme,onThemeChange}) {
         <Route path="/personality" element={<Knowledge type="Personality" onChange={refresh} />} />
         <Route path="/skills" element={<ConfigurationBack><Skills dashboard={dashboard.data} onChange={refresh}/></ConfigurationBack>}/>
         <Route path="/configuration" element={dated(<Personal today={serverDate} profile={dashboard.data?.v2?.profile}/>)} />
+        <Route path="/superintelligence" element={<ConfigurationBack><Superintelligence today={serverDate}/></ConfigurationBack>} />
         <Route path="/studio" element={<ConfigurationBack><Studio onChange={refresh}/></ConfigurationBack>} />
         <Route path="/ai-summary" element={dated(<ConfigurationBack><Summary today={serverDate}/></ConfigurationBack>)} />
         <Route path="/notepad" element={<ConfigurationBack><Notepad scratch={noteDraft}/></ConfigurationBack>} />
@@ -159,6 +161,11 @@ function App() {
     initializeAuth()
   }, [])
 
+  useEffect(()=>{
+    const end=()=>{setAuthenticated(false);setLoading(false)}
+    window.addEventListener("mark07:session-ended",end);return()=>window.removeEventListener("mark07:session-ended",end)
+  },[])
+
   async function signOut(){
     setAuthenticated(false)
     setNeedsBrowserLogout(false)
@@ -178,6 +185,10 @@ function App() {
     try {
       setError('')
       const path = window.location.hash.slice(1)
+      if(wantsResume() && await handleCallback()){
+        window.history.replaceState(null,'',location.pathname+'#'+(knownRoute(path)?path:'/dashboard'))
+        setAuthenticated(true);return
+      }
       sessionStorage.setItem(returnKey, knownRoute(path) ? path : '/dashboard')
       await login()
     } catch (err) {
