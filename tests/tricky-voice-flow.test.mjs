@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {voiceStatus,speakWithFallback} from '../src/services/airaVoiceFlow.js'
+import {voiceStatus,googleOnly} from '../src/services/airaVoiceFlow.js'
 import {silenceState,voiceLimits} from '../src/services/jarvisVoice.js'
 test('voice indicators distinguish idle, listening, transcription, Gemini generation, buffering, speaking and pause',()=>{
   assert.equal(voiceStatus('idle').motion,'idle')
@@ -11,27 +11,18 @@ test('voice indicators distinguish idle, listening, transcription, Gemini genera
   assert.equal(voiceStatus('speaking',{paused:true}).motion,'idle')
   assert.match(voiceStatus('idle',{saving:true}).label,/Saving/)
 })
-test('slow Gemini is cancelled and replaced by just one device reply',async()=>{
-  let reason,device=0,child
-  await speakWithFallback({signal:new AbortController().signal,timeoutMs:10,gemini:s=>{child=s;return new Promise(()=>{})},device:async()=>{device++},onSkip:()=>{},onFallback:v=>reason=v})
-  assert.equal(reason,'timeout');assert.equal(device,1);assert.equal(child.aborted,true)
+test('Google-only audio allows a slow generation and never substitutes a device voice',async()=>{
+  const controller=new AbortController()
+  let calls=0
+  const result=await googleOnly(controller.signal,async signal=>{calls++;await new Promise(r=>setTimeout(r,15));assert.equal(signal.aborted,false);return 'Sola'})
+  assert.equal(result,'Sola');assert.equal(calls,1)
+  await assert.rejects(googleOnly(controller.signal,async()=>{throw Error('Google unavailable')}),/Google unavailable/)
 })
-test('Device voice now bypasses Gemini without cancelling the conversation',async()=>{
-  const parent=new AbortController();let reason,device=0,child,skip
-  const task=speakWithFallback({signal:parent.signal,gemini:s=>{child=s;return new Promise(()=>{})},device:async()=>{device++},onSkip:f=>skip=f,onFallback:v=>reason=v})
-  skip();await task;assert.equal(reason,'requested');assert.equal(device,1);assert.equal(child.aborted,true);assert.equal(parent.signal.aborted,false);assert.equal(skip,null)
-})
-test('Stop prevents both Gemini and fallback from playing',async()=>{
-  const parent=new AbortController();let device=0,child
-  const task=speakWithFallback({signal:parent.signal,gemini:s=>{child=s;return new Promise(()=>{})},device:async()=>device++,onSkip:()=>{},onFallback:()=>assert.fail()})
-  parent.abort();await task;assert.equal(device,0);assert.equal(child.aborted,true)
-})
-test('successful playback cancels generation deadline; mid-playback failure does not replay',async()=>{
-  let device=0
-  await speakWithFallback({signal:new AbortController().signal,timeoutMs:5,gemini:async(s,started)=>{started();await new Promise(r=>setTimeout(r,15));assert.equal(s.aborted,false)},device:async()=>device++,onSkip:()=>{},onFallback:()=>assert.fail()})
-  assert.equal(device,0)
-  await assert.rejects(speakWithFallback({signal:new AbortController().signal,gemini:async(s,started)=>{started();throw Error('Playback error')},device:async()=>device++,onSkip:()=>{},onFallback:()=>assert.fail()}),/Playback error/)
-  assert.equal(device,0)
+test('Google-only audio respects Stop and propagates playback cancellation',async()=>{
+  const controller=new AbortController()
+  const task=googleOnly(controller.signal,signal=>new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(new DOMException('Cancelled','AbortError')))))
+  controller.abort();await assert.rejects(task,{name:'AbortError'})
+  await assert.rejects(googleOnly(controller.signal,()=>assert.fail('must not play')),{name:'AbortError'})
 })
 test('adaptive cutoff detects quiet speech and cuts off after silence despite steady background noise',()=>{
   let s={}

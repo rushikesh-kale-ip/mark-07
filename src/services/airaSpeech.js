@@ -1,6 +1,6 @@
 import {aiRequest} from './superintelligence.js'
 import {speechText} from './jarvisVoice.js'
-export const geminiVoices={sola:'Sola · Gemini English',device:'Device voice'}
+
 export function pcmWave(bytes,sampleRate=24000){
   if(!bytes.length||bytes.length%2||!Number.isInteger(sampleRate)||sampleRate<8000||sampleRate>48000)throw Error('Invalid PCM audio')
   const wav=new Uint8Array(44+bytes.length),view=new DataView(wav.buffer)
@@ -36,4 +36,15 @@ export async function playGemini(text,{signal,emotion='neutral',rate=1,onAudio,o
       Promise.resolve(player.play()).catch(finish)
     })
   }finally{player?.pause();URL.revokeObjectURL(url);onAudio?.(null)}
+}
+
+// Keep the actual gateway error visible rather than labelling every request
+// failure as a browser playback failure.
+export function speechErrorMessage(error){
+  if(error?.name==='NotAllowedError')return 'Browser blocked automatic audio playback. Use Speak again and check browser audio permissions.'
+  if(error?.name==='NotSupportedError')return 'Browser does not support the returned Google audio format.'
+  if(error?.name==='TimeoutError')return 'Google voice request timed out. Try a short reply or Test Google voice.'
+  if(error?.name==='TypeError')return 'Google voice network request failed. Check HTTPS and Worker configuration.'
+  if(Number.isInteger(error?.status)&&error.status>0)return 'Voice gateway HTTP '+error.status+': '+String(error.message||'Request failed').slice(0,240)
+  return String(error?.message||'Google voice could not play.').slice(0,240)
 }

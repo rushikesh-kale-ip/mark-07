@@ -18,7 +18,7 @@ export const pages = {
   '/library': 'Notes & mindset',
   '/configuration': 'Configuration',
   '/studio': 'Reminders & rewards',
-  '/superintelligence': 'Tricky assistant',
+  '/superintelligence': 'AI Intelligence',
   '/ai-summary': 'AI summary',
   '/notepad': 'Notepad',
   '/plans': 'Plans',

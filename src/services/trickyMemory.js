@@ -1,0 +1,17 @@
+// Single-owner gateway: restore only after the worker has verified the Salesforce owner.
+// Device-local, bounded conversational memory. Never store auth tokens, attachments or drafts.
+import {modes,emotions} from './airaPersonality.js'
+export const memoryKey='mark07:tricky-memory:v1'
+export const recentPairs=10
+const bounded=(v,n)=>typeof v==='string'?v.slice(0,n):''
+function clean(entries,max){
+  if(!Array.isArray(entries))return []
+  return entries.filter(m=>m&&Number.isSafeInteger(m.id)&&m.id>0&&typeof m.prompt==='string'&&m.prompt.trim()&&typeof m.answer==='string'&&m.answer.trim()).slice(-max).map(m=>({id:m.id,prompt:bounded(m.prompt,3000),answer:bounded(m.answer,3000),speech:bounded(m.speech,1200),emotion:emotions.includes(m.emotion)?m.emotion:'neutral',channel:['app','work'].includes(m.channel)?m.channel:'chat'}))
+}
+export function normalizeMemory(value={}){
+  const messages=clean(value?.messages,recentPairs),queue=clean(value?.queue,60)
+  return {messages,queue,summary:bounded(value?.summary,1800),mode:modes.includes(value?.mode)?value.mode:'companion',sequence:Math.max(0,...messages.map(m=>m.id),...queue.map(m=>m.id))}
+}
+export function readMemory(storage=globalThis.localStorage){try{return normalizeMemory(JSON.parse(storage.getItem(memoryKey)||'{}'))}catch{return normalizeMemory()}}
+export function writeMemory(value,storage=globalThis.localStorage){try{storage.setItem(memoryKey,JSON.stringify(normalizeMemory(value)));return true}catch{return false}}
+export function clearMemory(storage=globalThis.localStorage){try{storage.removeItem(memoryKey)}catch{}}

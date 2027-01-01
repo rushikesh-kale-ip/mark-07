@@ -27,7 +27,7 @@ export function Preferences({options,setOptions,theme,onThemeChange}){
   </GlassCard>
 }
 export const configurationLinks=[
-  ['/superintelligence','Tricky assistant','bolt','career'],
+  ['/superintelligence','AI Intelligence','bolt','career'],
   ['/time-log','Daily Log','clock','life'],
   ['/ai-summary','AI summary','journal','career'],
   ['/studio','Reminders & rewards','target','purple'],

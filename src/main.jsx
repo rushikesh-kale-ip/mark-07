@@ -74,7 +74,7 @@ function AuthenticatedApp({onLogout,theme,onThemeChange}) {
   // Salesforce day is authoritative. Do not write to a guessed device-local date.
   const dated = component => serverDate ? component : <LiveDashboard {...dashboard} now={now} options={options} today />
 
-  return <AppShell displayName={dashboard.data?.profile?.displayName} date={serverDate||today} motion={options.reduce ? "reduce" : "system"} phase={dashboard.data?.phase} onLogout={onLogout} theme={theme} onThemeChange={onThemeChange} overlay={<AiraDock today={serverDate} profile={dashboard.data?.v2?.profile} onChange={refresh}/>}>
+  return <AppShell displayName={dashboard.data?.profile?.displayName} date={serverDate||today} motion={options.reduce ? "reduce" : "system"} phase={dashboard.data?.phase} onLogout={onLogout} theme={theme} onThemeChange={onThemeChange}>
     <div className="reflection-page">
       {dateMismatch && <p className="m07-error" role="status">Device date {today} differs from Salesforce date {serverDate}. Records use the Salesforce date.</p>}
       <DayStateProvider>
@@ -93,7 +93,7 @@ function AuthenticatedApp({onLogout,theme,onThemeChange}) {
         <Route path="/personality" element={<Knowledge type="Personality" onChange={refresh} />} />
         <Route path="/skills" element={<ConfigurationBack><Skills dashboard={dashboard.data} onChange={refresh}/></ConfigurationBack>}/>
         <Route path="/configuration" element={dated(<Personal today={serverDate} profile={dashboard.data?.v2?.profile}/>)} />
-        <Route path="/superintelligence" element={<Navigate to="/dashboard" replace state={{aira:true}}/>} />
+        <Route path="/superintelligence" element={null} />
         <Route path="/studio" element={<ConfigurationBack><Studio onChange={refresh}/></ConfigurationBack>} />
         <Route path="/ai-summary" element={dated(<ConfigurationBack><Summary today={serverDate}/></ConfigurationBack>)} />
         <Route path="/notepad" element={<ConfigurationBack><Notepad scratch={noteDraft}/></ConfigurationBack>} />
@@ -108,6 +108,7 @@ function AuthenticatedApp({onLogout,theme,onThemeChange}) {
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
       </DayStateProvider>
+      <AiraDock today={serverDate} profile={dashboard.data?.v2?.profile} onChange={refresh}/>
     </div>
   </AppShell>
 }

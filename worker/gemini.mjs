@@ -1,7 +1,7 @@
 import {emotions} from '../src/services/airaPersonality.js'
 const styles={
   neutral:'natural, clear and conversational',playful:'bright, mischievous and playful',
-  flirty:'warm, lightly teasing and charming',romantic:'soft, affectionate, confident and gently teasing, with natural pauses',
+  flirty:'warm, lightly teasing and charming',romantic:'expressive feminine warmth, soft and alluring, affectionate, confidently flirtatious and gently teasing, with natural pauses',
   dramatic:'expressive and animated, with playful dramatic timing',caring:'gentle, attentive and reassuring',
   excited:'energetic, delighted and upbeat',soft:'calm, mellow and warm',professional:'clear, focused and composed'
 }
@@ -23,9 +23,21 @@ export function speechAudio(data){
   const {data:audio,mimeType,mime_type}=audioParts[0]
   const mime=mimeType||mime_type||''
   if(typeof audio!=='string'||!audio.length||audio.length>6*1024*1024||audio.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(audio))throw Error('Invalid Gemini audio')
-  if(/^audio\/(?:wav|x-wav)(?:;|$)/i.test(mime))return {audio,mimeType:'audio/wav'}
+  if(/^audio\/(?:wav|x-wav|wave|vnd\.wave)(?:;|$)/i.test(mime))return {audio,mimeType:'audio/wav'}
   const pcm=/^audio\/(?:L16|pcm)(?:\s*;\s*[^;]+)*$/i.test(mime)
   const rate=Number(mime.match(/(?:^|;)\s*rate\s*=\s*(\d+)/i)?.[1]||24000)
   if(!pcm||rate<8000||rate>48000)throw Error('Unsupported Gemini audio format')
   return {audio,mimeType:'audio/pcm',sampleRate:rate}
+}
+
+// Only expose safe, actionable provider status. Never return raw Google error
+// bodies (which can include private prompt text or request identifiers).
+export function geminiFailure(status){
+  if(status===400)return 'Google HTTP 400: request rejected. Verify the configured Gemini TTS model and Sola voice in AI Studio.'
+  if(status===401)return 'Google HTTP 401: Gemini API key rejected. Verify the Worker GEMINI_API_KEY secret.'
+  if(status===403)return 'Google HTTP 403: API key, project or model access denied. Check the Google project and billing/access settings.'
+  if(status===404)return 'Google HTTP 404: configured TTS model or voice not found. Verify the exact AI Studio model and voice.'
+  if(status===429)return 'Google HTTP 429: Gemini speech quota or rate limit reached. Wait before retrying or check AI Studio quota.'
+  if(status>=500)return 'Google HTTP '+status+': Gemini temporarily unavailable. Try again later.'
+  return 'Google HTTP '+status+': Gemini speech request failed.'
 }

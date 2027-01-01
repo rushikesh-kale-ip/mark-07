@@ -157,3 +157,62 @@ test('active behavior is validated and passed to Groq independently of conversat
   let r=await worker.fetch(request('/chat',body),env);assert.equal(r.status,200);assert.equal((await r.json()).intent.emotion,'romantic')
   r=await worker.fetch(request('/chat',{...body,behavior:'arbitrary'}),env);assert.equal(r.status,400);assert.equal(calls,1)
 })
+test('punctuated Hey Cutie gets the light conversation prompt, real mode and caring mood; next turn retains context',async t=>{
+  t.after(()=>globalThis.fetch=fetchOriginal)
+  let calls=0
+  globalThis.fetch=async(url,init)=>{
+    if(url.includes('salesforce'))return Response.json({user_id:env.OWNER_USER_ID,organization_id:env.OWNER_ORG_ID})
+    calls++
+    const p=JSON.parse(init.body)
+    assert.match(p.messages[0].content,/Active app-selected behavior: companion/)
+    if(calls===1){assert.match(p.messages[0].content,/This is a conversational turn, not a record request/);assert.doesNotMatch(p.messages[0].content,/Allowed draft fields:/);assert.match(p.messages[0].content,/VOICE RESPONSE/)}
+    else {assert.match(p.messages[0].content,/Allowed draft fields:/);assert.equal(p.messages[1].content,'Hey, Cutie, today was bad.');assert.equal(p.messages[2].content,'Oh, Rushikesh, what happened today?')}
+    return Response.json({choices:[{message:{content:JSON.stringify({action:'reply',text:calls===1?'Oh, Rushikesh, what happened today?':'That sounds rough. What did your manager say?',speech:'Tell me more.',mode:'professional',emotion:'neutral'})}}]})
+  }
+  let r=await worker.fetch(request('/chat',{mode:'nova',language:'en',text:JSON.stringify({request:'Hey, Cutie, today was bad.'}),behavior:'professional',voiceMode:true}),env)
+  assert.equal(r.status,200);let result=await r.json();assert.equal(result.intent.mode,'companion');assert.equal(result.intent.emotion,'caring')
+  r=await worker.fetch(request('/chat',{mode:'nova',language:'en',text:JSON.stringify({request:'My manager shouted at me'}),behavior:'companion',history:[{role:'user',content:'Hey, Cutie, today was bad.'},{role:'assistant',content:result.intent.text}]}),env)
+  assert.equal(r.status,200);result=await r.json();assert.equal(result.intent.mode,'companion');assert.equal(result.intent.emotion,'caring')
+})
+test('a greeting plus actual record request still uses full schema; conversational cue cannot produce record action',async t=>{
+  t.after(()=>globalThis.fetch=fetchOriginal)
+  let calls=0
+  globalThis.fetch=async(url,init)=>{
+    if(url.includes('salesforce'))return Response.json({user_id:env.OWNER_USER_ID,organization_id:env.OWNER_ORG_ID})
+    calls++;const p=JSON.parse(init.body)
+    if(calls===1)assert.match(p.messages[0].content,/Allowed draft fields:/)
+    else assert.match(p.messages[0].content,/This is a conversational turn, not a record request/)
+    return Response.json({choices:[{message:{content:JSON.stringify({action:'draft',kind:'plan',fields:{title:'Doctor appointment',due:'2027-01-05'}})}}]})
+  }
+  let r=await worker.fetch(request('/chat',{mode:'nova',language:'en',text:JSON.stringify({request:'Hey Cutie, create a plan for my appointment'}),behavior:'companion'}),env)
+  assert.equal(r.status,200);assert.equal((await r.json()).intent.action,'draft')
+  r=await worker.fetch(request('/chat',{mode:'nova',language:'en',text:JSON.stringify({request:'Hey Cutie'}),behavior:'companion'}),env)
+  assert.equal(r.status,200);assert.equal((await r.json()).intent.action,'reply');assert.equal(calls,3)
+})
+test('extended 24-message context and configured owner background are sent without changes to credentials',async t=>{
+  t.after(()=>globalThis.fetch=fetchOriginal)
+  const history=Array.from({length:24},(_,i)=>({role:i%2?'assistant':'user',content:'Turn '+i}))
+  globalThis.fetch=async(url,init)=>{
+    if(url.includes('salesforce'))return Response.json({user_id:env.OWNER_USER_ID,organization_id:env.OWNER_ORG_ID})
+    const p=JSON.parse(init.body)
+    assert.equal(p.messages.length,26);assert.equal(p.messages[1].content,'Turn 0');assert.equal(p.messages[24].content,'Turn 23')
+    assert.match(p.messages[0].content,/owner-background-tail/)
+    return Response.json({choices:[{message:{content:JSON.stringify({action:'reply',text:'Understood.',mode:'companion'})}}]})
+  }
+  const r=await worker.fetch(request('/chat',{mode:'nova',language:'en',text:'Tell me more',history}),{...env,JARVIS_OWNER_CONTEXT:'context '.repeat(160)+'owner-background-tail'})
+  assert.equal(r.status,200)
+})
+test('discreet work-only overrides romantic history and greeting; mode is owner-selected',async t=>{
+  t.after(()=>globalThis.fetch=fetchOriginal)
+  globalThis.fetch=async(url,init)=>{
+    if(url.includes('salesforce'))return Response.json({user_id:env.OWNER_USER_ID,organization_id:env.OWNER_ORG_ID})
+    const p=JSON.parse(init.body)
+    assert.match(p.messages[0].content,/WORK ONLY IS ON/)
+    assert.match(p.messages[0].content,/Active app-selected behavior: professional/)
+    assert.match(p.messages[0].content,/Earlier conversation summary/)
+    return Response.json({choices:[{message:{content:JSON.stringify({action:'reply',text:'How can I help?',emotion:'romantic',mode:'romantic'})}}]})
+  }
+  let r=await worker.fetch(request('/chat',{mode:'nova',language:'en',text:JSON.stringify({request:'Hey cutie'}),behavior:'romantic',workOnly:true,summary:'Prior work decisions'}),env)
+  assert.equal(r.status,200);const result=await r.json();assert.equal(result.intent.mode,'professional');assert.equal(result.intent.emotion,'professional')
+  r=await worker.fetch(request('/chat',{mode:'nova',language:'en',text:'Hello',workOnly:'yes'}),env);assert.equal(r.status,400)
+})

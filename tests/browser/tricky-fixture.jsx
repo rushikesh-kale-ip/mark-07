@@ -26,4 +26,4 @@ import '../../src/styles/theme-polish.css'
 import '../../src/styles/notifications.css'
 import '../../src/styles/notepad.css'
 import '../../src/styles/studio.css'
-createRoot(document.getElementById('root')).render(<MemoryRouter><div className="glass-app"><div className="glass-surface app-frame"><main className="app-main"><h1>Mock MARK 07 screen</h1><Link to="/today">Other screen</Link><div style={{height:1600}}/></main></div><AiraDock today="2027-01-01" /></div></MemoryRouter>)
+createRoot(document.getElementById('root')).render(<MemoryRouter><div className="glass-app"><div className="glass-surface app-frame"><main className="app-main"><Link to="/superintelligence">AI Intelligence</Link> <Link to="/today">Other screen</Link><AiraDock today="2027-01-01" /></main></div></div></MemoryRouter>)
