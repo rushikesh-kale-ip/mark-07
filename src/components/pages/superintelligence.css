@@ -228,8 +228,8 @@
 .tricky-revamp .tricky-control-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;gap:12px;background:var(--sheet);border:1px solid var(--rule);border-radius:16px}
 .tricky-revamp .tricky-control-grid label{font-size:.82rem;color:var(--sub)}
 .tricky-revamp .tricky-control-grid select{background:var(--panel);border:1px solid var(--j-line);border-radius:10px;color:var(--ink);min-height:42px}
-.tricky-quota{display:grid;gap:7px;background:var(--sheet);padding:12px;border:1px solid var(--rule);border-radius:12px;color:var(--sub)}
-.tricky-quota label{display:grid;gap:4px;font-size:.75rem}.tricky-quota progress{width:100%;height:7px;accent-color:var(--j-accent)}
+
+
 @keyframes tricky-ring{to{transform:rotate(360deg)}}
 @keyframes tricky-pulse{50%{transform:scale(1.06);box-shadow:inset 0 0 32px #dfb4ffac,0 0 50px #ba7df286,0 0 0 12px #ba7df233}}
 @media(max-width:480px){.tricky-revamp .jarvis-header{padding-left:10px;padding-right:10px}.tricky-revamp .jarvis-head-actions button{font-size:.72rem;padding:7px;min-height:36px}.tricky-revamp .jarvis-logo{width:34px;height:34px}.tricky-revamp .tricky-control-grid{grid-template-columns:1fr}.tricky-revamp .tricky-voice-stage{gap:8px}.tricky-revamp .tricky-text-stage{padding:10px}.tricky-revamp .jarvis-footer{font-size:.7rem}}

@@ -11,9 +11,9 @@ import {analysisData,prepareDaily,dailyPayload,verifyDaily,readPrefs,writePrefs}
 import {assistantName,nextMode,modeCommand,conversationCue,replyEmotion,recentHistory,memoryBatch} from '../../services/airaPersonality.js'
 import {catalogLabels,makeDraft,missing,reviewEntries,optionsFor,findRows,selectRow,commitCatalog,valuesFor} from '../../services/airaCatalog.js'
 import {playLocal,speechErrorMessage,browserVoices} from '../../services/airaSpeech.js'
-import {engines,families,voicePacks,modeVoice,familyForVoice,defaultVoice} from '../../services/ttsConfig.js'
+import {engines,voicePacks,modeVoice} from '../../services/ttsConfig.js'
 import {voiceStatus} from '../../services/airaVoiceFlow.js'
-import {readMemory,writeMemory,clearMemory,recentPairs} from '../../services/trickyMemory.js'
+import {readMemory,writeMemory,clearMemory,recentPairs,redactMemoryText} from '../../services/trickyMemory.js'
 import {sections,fieldsFor} from '../day/fields.js'
 import {dateKey,localDay,shift} from '../dashboard/dates.js'
 import {editable,earliestEdit} from '../day/window.js'
@@ -58,7 +58,7 @@ export function DraftReview({draft,today,busy,saving,change,cancel,save}){
 export default function Superintelligence({today,profile,onChange,visible=true,onClose,screen='/'}){
   const [prefs,setPrefs]=useState(readPrefs),{language,model:modelKey,rate,tone}=prefs
   const [settings,setSettings]=useState(false),[workOnly,setWorkOnly]=useState(()=>{try{return localStorage.getItem('mark07:tricky-work-only')==='1'}catch{return false}}),[tab,setTab]=useState('chat'),tabRef=useRef('chat'),[voiceOpen,setVoiceOpen]=useState(false),[appResult,setAppResult]=useState(null),[dailyMenu,setDailyMenu]=useState(false)
-  const [deviceVoices,setDeviceVoices]=useState(browserVoices),[googleVoices,setGoogleVoices]=useState([]),[usage,setUsage]=useState(null),[ttsInfo,setTtsInfo]=useState(''),[voiceLoading,setVoiceLoading]=useState(false),[memorySettings,setMemorySettings]=useState(false)
+  const [deviceVoices,setDeviceVoices]=useState(browserVoices),[memorySettings,setMemorySettings]=useState(false)
   const [status,setStatus]=useState('offline'),[model,setModel]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState('')
   const [input,setInput]=useState(''),[phase,setPhase]=useState('idle'),[elapsed,setElapsed]=useState(0),[saving,setSaving]=useState(false)
   const [behavior,setBehavior]=useState(workOnly?'professional':'companion'),[muted,setMuted]=useState(workOnly),[voiceState,setVoiceState]=useState('standby'),[enhanced,setEnhanced]=useState('')
@@ -84,7 +84,7 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
   const clearPending=()=>{setAppResult(null);setDailyMenu(false);setDraft(null);setProposal(null);setPicker(null);setKindChoice(null);setAnalysis(false);setDailySelection(null)}
   const live=signal=>alive.current&&!signal.aborted
   function append(prompt,answer,speech=answer,emotion='neutral'){
-    const record={id:++sequence.current,prompt,answer,speech,emotion,channel:tabRef.current==='app'?'app':workOnly?'work':'chat'}
+    const record={id:++sequence.current,prompt:redactMemoryText(prompt),answer:redactMemoryText(answer),speech:redactMemoryText(speech),emotion,channel:tabRef.current==='app'?'app':workOnly?'work':'chat'}
     if(modeRef.current==='romantic'){privateHistory.current=[...privateHistory.current,record].slice(-10);return record}
     const arr=[...history.current,record].slice(-36)
     history.current=arr
@@ -106,10 +106,6 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
   },[])
   useEffect(()=>{writePrefs(prefs)},[prefs])
   useEffect(()=>{const synth=globalThis.speechSynthesis;const refresh=()=>setDeviceVoices(browserVoices());synth?.addEventListener?.('voiceschanged',refresh);refresh();return ()=>synth?.removeEventListener?.('voiceschanged',refresh)},[])
-  useEffect(()=>{if(!visible||!settings||status!=='online')return;const controller=new AbortController();setVoiceLoading(true);setTtsInfo('')
-    Promise.allSettled([aiRequest('/tts/voices',{},controller.signal),aiRequest('/tts/usage',{},controller.signal)]).then(([v,u])=>{if(controller.signal.aborted)return;if(v.status==='fulfilled')setGoogleVoices(v.value.voices||[]);else setTtsInfo(v.reason?.message||'Google voice list unavailable.');if(u.status==='fulfilled')setUsage(u.value);else setUsage(null);setVoiceLoading(false)})
-    return ()=>controller.abort()
-  },[visible,settings,status])
   useEffect(()=>{if(thread.current)thread.current.scrollTop=0},[draft?.kind,proposal?.kind,picker?.kind,kindChoice,analysisChoice,dailySelection?.section,tab])
   useEffect(()=>{if(!visible)return;const original=document.body.style.overflow;document.body.style.overflow='hidden';return ()=>{document.body.style.overflow=original}},[visible])
   useEffect(()=>{if(!visible){stop();setVoiceOpen(false);setSettings(false);privateHistory.current=[]}},[visible])
@@ -141,13 +137,11 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
   async function speak(record,signal,test=false){
     const content=speechText(record.speech||record.answer)
     if(!content||!live(signal)||mutedRef.current||workOnly)return
-    const config=modeVoice(prefs,modeRef.current),voice=config.engine==='google'?config.googleVoice:config.engine==='groq'?config.groqVoice:config.browserVoice
-    if(config.engine==='google'&&(!voice||voice.split('-')[0]!==language)){setNotice('Select a Google voice matching the input language in Settings.');voiceLoop.current=false;return}
-    if(config.engine==='groq'&&language!=='en'){setNotice('Orpheus supports English. Select a different engine for this language.');voiceLoop.current=false;return}
+    const config=modeVoice(prefs,record.mode==='professional'||record.emotion==='professional'?'professional':modeRef.current),engine=language==='en'?config.engine:'browser',voice=engine==='groq'?config.groqVoice:config.browserVoice
     const child=new AbortController();speechOperation.current=child
     const cancel=()=>child.abort();signal.addEventListener('abort',cancel,{once:true})
     setPaused(false);setPhase('synthesizing');setVoiceState('loading')
-    try{await playLocal(content,{signal:child.signal,engine:config.engine,voice,rate,language,emotion:record.emotion,onAudio:p=>audio.current=p,onReady:()=>{if(live(signal)){setVoiceState('ready');setPhase('buffering')}},onPlaying:()=>{if(live(signal))setPhase('speaking')}});if(test&&live(signal)){setNotice('Voice preview complete.');if(config.engine==='google')void aiRequest('/tts/usage',{},signal).then(u=>{if(live(signal))setUsage(u)},()=>{if(live(signal))setUsage(null)})}}
+    try{await playLocal(content,{signal:child.signal,engine,voice,localVoice:config.browserVoice,rate,language,emotion:record.emotion,onFallback:()=>setNotice("Groq speech unavailable; using device voice."),onAudio:p=>audio.current=p,onReady:()=>{if(live(signal)){setVoiceState('ready');setPhase('buffering')}},onPlaying:()=>{if(live(signal))setPhase('speaking')}});if(test&&live(signal)){setNotice('Voice preview complete.')}}
     catch(e){if(live(signal)&&!child.signal.aborted){setVoiceState('unavailable');setNotice(speechErrorMessage(e));voiceLoop.current=false}}
     finally{signal.removeEventListener('abort',cancel);if(speechOperation.current===child)speechOperation.current=null}
   }
@@ -155,7 +149,7 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
   function toggleMute(){const next=!mutedRef.current;mutedRef.current=next;setMuted(next);if(next)speechOperation.current?.abort()}
   async function maybeSummarize(){
     if(memoryOperation.current)return
-    const batch=memoryBatch(memoryQueue.current,{keep:recentPairs,batchSize:1})
+    const batch=memoryBatch(memoryQueue.current,{keep:recentPairs,batchSize:4})
     if(!batch)return
     const controller=new AbortController()
     memoryOperation.current=controller
@@ -163,7 +157,7 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
     try{
       const data=await request('memory',JSON.stringify({previous:summary.current,conversation:batch.conversation}),controller.signal)
       if(live(controller.signal)&&typeof data.text==='string'&&data.text.trim()){
-        summary.current=data.text.trim().slice(0,1800)
+        summary.current=redactMemoryText(data.text.trim()).slice(0,1800)
         const completed=new Set(batch.ids)
         memoryQueue.current=memoryQueue.current.filter(m=>!completed.has(m.id));persist();saved=true
       }
@@ -369,7 +363,6 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
   const updatePref=(key,value)=>setPrefs(p=>({...p,[key]:value}))
   const config=modeVoice(prefs,behavior)
   const updateTts=changes=>setPrefs(p=>({...p,tts:{...p.tts,[behavior]:{...modeVoice(p,behavior),...changes}}}))
-  const googleOptions=googleVoices.filter(v=>familyForVoice(v.name)===config.family&&v.name.split('-')[0]===language)
   const localOptions=deviceVoices.filter(v=>v.lang.toLowerCase().split('-')[0]===language)
   const switchMode=value=>{modeChosen.current=true;stop();changeBehavior(value);changeTab('chat')}
   return <section className="jarvis-workspace nova-workspace aira-workspace tricky-page tricky-revamp" hidden={!visible} aria-label={assistantName+" assistant"} data-phase={phase}>
@@ -387,14 +380,13 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
       <div className="tricky-control-grid"><label>Groq model<select disabled={busy} value={modelKey} onChange={e=>updatePref('model',e.target.value)}>{Object.entries(modelChoices).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label></div>
       <h3><Icon name="mic" size={18}/> Voice & TTS</h3>
       <div className="tricky-control-grid">
-      <label>TTS engine<select disabled={busy} value={config.engine} onChange={e=>updateTts({engine:e.target.value})}>{Object.entries(engines).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
-      {config.engine==='google'&&<label>Google voice family<select value={config.family} disabled={busy} onChange={e=>{const family=e.target.value;updateTts({family,googleVoice:language==='en'?defaultVoice[family]:''})}}>{Object.entries(families).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>}
-      <label>Voice pack{config.engine==='google'?<select value={config.googleVoice} disabled={busy} onChange={e=>updateTts({googleVoice:e.target.value})}><option value="">Choose voice</option>{config.googleVoice&&!googleOptions.some(v=>v.name===config.googleVoice)&&<option value={config.googleVoice}>{config.googleVoice} (not verified)</option>}{googleOptions.map(v=><option key={v.name} value={v.name}>{v.name} · {v.gender}</option>)}</select>:config.engine==='groq'?<select disabled={busy} value={config.groqVoice} onChange={e=>updateTts({groqVoice:e.target.value})}>{voicePacks.map(id=><option key={id} value={id}>{id}</option>)}</select>:<select value={config.browserVoice} disabled={busy} onChange={e=>updateTts({browserVoice:e.target.value})}><option value="">Default local voice</option>{localOptions.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}</select>}</label>
+      <label>TTS engine<select disabled={busy||behavior==='professional'} value={config.engine} onChange={e=>updateTts({engine:e.target.value})}>{Object.entries(engines).filter(([id])=>behavior!=='professional'||id==='browser').map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+      <label>Voice pack{config.engine==='groq'&&language==='en'?<select disabled={busy} value={config.groqVoice} onChange={e=>updateTts({groqVoice:e.target.value})}>{voicePacks.map(id=><option key={id} value={id}>{id}</option>)}</select>:<select value={config.browserVoice} disabled={busy} onChange={e=>updateTts({browserVoice:e.target.value})}><option value="">Default local voice</option>{localOptions.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}</select>}</label>
+      {language!=='en'&&<small>Hindi and Marathi use device voices. Groq Orpheus supports English here.</small>}
       <label>Input language<select disabled={busy} value={language} onChange={e=>updatePref('language',e.target.value)}>{Object.entries(languages).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
       <label>Speaking speed · {rate.toFixed(2)}×<input type="range" min=".7" max="1.3" step=".05" value={rate} disabled={busy} onChange={e=>updatePref('rate',Number(e.target.value))}/></label>
-      <button disabled={busy||muted||workOnly||(config.engine!=='browser'&&status!=='online')} onClick={previewVoice}><Icon name="play" size={18}/> Preview voice</button>{busy&&<button onClick={stop}>Stop preview</button>}
+      <button disabled={busy||muted||workOnly||(language==='en'&&config.engine!=='browser'&&status!=='online')} onClick={previewVoice}><Icon name="play" size={18}/> Preview voice</button>{busy&&<button onClick={stop}>Stop preview</button>}
       </div>
-      {config.engine==='google'&&<div className="tricky-quota"><small>{voiceLoading?'Loading Google voices and usage…':ttsInfo||'Voice list from Google Cloud'}</small>{usage?<><strong>Google TTS safety limits · last checked</strong><small>Today: {usage.daily?.toLocaleString()} / {usage.dailyLimit?.toLocaleString()} reserved bytes</small>{Object.entries(usage.limits||{}).map(([k,v])=><label key={k}>{({legacy:'Standard / WaveNet',neural:'Neural2 / Polyglot',chirp:'Chirp 3 HD',studio:'Studio'})[k]} · {(usage.totals?.[k]||0).toLocaleString()} / {v.toLocaleString()}<progress value={usage.totals?.[k]||0} max={v}/></label>)}</>:<small>Usage not yet available. Speech is blocked if the server cannot reserve quota.</small>}</div>}
       <h3><Icon name="archive" size={18}/> Memory</h3>
       <button disabled={busy} onClick={()=>setMemorySettings(v=>!v)}>{memorySettings?'Hide memory settings':'Memory settings'}</button>
       {memorySettings&&<div className="tricky-memory-controls"><small>Recent work and companion conversations are saved on this device. Private conversations stay in this session and are cleared on mode exit. Groq processes spoken requests.</small><button disabled={busy} onClick={disconnect}>Disconnect & clear saved conversation</button></div>}

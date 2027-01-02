@@ -14,7 +14,7 @@ const hash=createHash('sha256')
 hash.update(JSON.stringify(files))
 for(const f of files)hash.update(readFileSync('dist/'+f))
 writeFileSync('dist/sw.js',`
-importScripts('./session-bridge.js','./push-events.js')
+importScripts('./session-bridge.js')
 const root=self.registration.scope
 const prefix='mark07:'+root+':'
 const current=prefix+'${hash.digest('hex').slice(0,16)}'
@@ -31,6 +31,8 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  const old=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==current)
  // Preserve one previous release for open tabs requesting old hashed assets.
  for(const k of old.slice(0,-1))await caches.delete(k)
+ // Retire only the push subscription of this MARK 07 registration.
+ try{const subscription=await self.registration.pushManager?.getSubscription();if(subscription)await subscription.unsubscribe()}catch{}
  await self.clients.claim()
 })()))
 async function navigation(r){

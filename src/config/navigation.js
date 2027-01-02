@@ -22,7 +22,6 @@ export const pages = {
   '/ai-summary': 'AI summary',
   '/notepad': 'Notepad',
   '/plans': 'Plans',
-  '/notification-settings': 'PWA Notifications',
   '/notes': 'Notes & mindset',
   '/time-log': 'Daily Log',
   '/settings': 'Settings',

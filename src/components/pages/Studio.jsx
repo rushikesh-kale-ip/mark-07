@@ -2,15 +2,17 @@ import React,{useEffect,useState} from 'react'
 import {Link} from 'react-router'
 import GlassCard from '../common/GlassCard'
 import Icon from '../common/Icon'
-import {studio,telegramTest} from '../../services/studio'
+import {studio} from '../../services/studio'
 import {v2} from '../../services/mark07Api'
 const labels={plan:'Plans due tomorrow',log:'Missing log blocks',task:'Open P1 tasks',checkin:'Evening reflection',streak:'Streak at risk',reward:'New achievements',rank:'Rank update',near:'Close to a milestone'}
-const channels={off:'Off',inbox:'Inbox',push:'Inbox + PWA',telegram:'Inbox + Telegram',both:'All three'}
+const channels={off:'Off',inbox:'Inbox'}
 function defaults(data){
-  return {enabled:true,coach:false,privateMode:true,firstHour:9,lastHour:21,frequency:3,dailyCap:8,retention:14,
-    channels:{plan:'both',log:'push',reward:'both',rank:'inbox',near:'inbox',task:'inbox',streak:'push',checkin:'inbox'},
+  const saved={enabled:true,coach:false,privateMode:true,firstHour:9,lastHour:21,frequency:3,dailyCap:8,retention:14,
+    channels:{plan:'inbox',log:'inbox',reward:'inbox',rank:'inbox',near:'inbox',task:'inbox',streak:'inbox',checkin:'inbox'},
     goals:[],levelStep:data.step,streakDays:data.streak,ranks:data.ranks.map(t=>t.minXP),mastery:data.mastery.map(t=>t.minXP),badges:[0,40,60,75,90,95,98],
     ...Object.fromEntries(Object.entries(data.settings||{}).filter(([,v])=>v!=null))}
+  saved.channels=Object.fromEntries(Object.entries(labels).map(([key])=>[key,saved.channels[key]==='off'?'off':saved.channels[key]?'inbox':'off']))
+  return saved
 }
 export function Summary({today}){
   const [day,setDay]=useState(()=>new Date(Date.parse(today)-86400000).toISOString().slice(0,10))
@@ -62,29 +64,28 @@ export default function Studio({onChange}){
   const patch=values=>{set({...s,...values});msg('Unsaved changes')}
   function toggle(key,label){return <label><input type="checkbox" checked={s[key]} onChange={e=>patch({[key]:e.target.checked})}/>{label}</label>}
   function number(key,label,min,max){return <label>{label}<input type="number" required min={min} max={max} value={s[key]} onChange={e=>patch({[key]:+e.target.value})}/></label>}
-  async function run(test){
+  async function run(){
     wait(true);msg('')
     try{
-      if(test){await telegramTest();msg('Telegram accepted the test.')}
-      else{const {summary,...delivery}=s.channels;await studio('PUT',null,{...s,coach:false,channels:delivery});msg('Settings saved. New reward rules apply on your next save.');onChange?.()}
+      {const {summary,...delivery}=s.channels;await studio('PUT',null,{...s,coach:false,channels:delivery});msg('Settings saved. New reward rules apply on your next save.');onChange?.()}
     }catch(e){msg(e.message)}finally{wait(false)}
   }
   const goal=(i,values)=>patch({goals:s.goals.map((g,j)=>i===j?{...g,...values}:g)})
-  return <form className="studio" onSubmit={e=>{e.preventDefault();run(false)}}>
+  return <form className="studio" onSubmit={e=>{e.preventDefault();run()}}>
     <fieldset disabled={busy}>
       <GlassCard><h2>Reminders</h2>
         {data.settings?.enabled==null&&<p>Classic reminders are active until you save these settings.</p>}
         <small>AI reviews are generated on demand from the AI Summary page.</small>
-        {toggle('enabled','Enable scheduled notifications')}
-        {toggle('privateMode','Hide details on mobile and Telegram')}
+        {toggle('enabled','Enable scheduled in-app reminders')}
+
         <div className="studio-grid">{number('firstHour','Start hour · IST',9,21)}{number('lastHour','End hour · IST',s.firstHour,21)}
         <label>Log frequency<select value={s.frequency} onChange={e=>patch({frequency:+e.target.value})}>{[3,6,12].map(n=><option key={n} value={n}>Every {n} hours</option>)}</select></label>
         {number('dailyCap','Events per day',1,10)}{number('retention','Keep for days',1,30)}</div>
-        <small>Log reminders use the 9 AM schedule. Each event can reach both channels. Successful plan reminders remove the plan, including inbox-only reminders.</small>
+        <small>Log reminders use the 9 AM schedule. Reminders appear in the notification bell. A recorded plan reminder removes the completed plan.</small>
         {Object.entries(labels).map(([key,title])=><label className="studio-channel" key={key}>{title}
           <select value={s.channels[key]||'off'} onChange={e=>patch({channels:{...s.channels,[key]:e.target.value}})}>{Object.entries(channels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>)}
-        <div className="reading-actions"><Link to="/notification-settings">Device & PWA test</Link><button type="button" onClick={()=>run(true)}>Test Telegram</button></div>
-        <details><summary>Recent delivery attempts</summary>{JSON.parse(data.log||'[]').map(r=><p key={r.key}>{r.day} · {labels[r.kind]} · {r.attempts}×<br/>{r.push&&'PWA '+r.push} {r.telegram&&'Telegram '+r.telegram}{!r.push&&!r.telegram&&'Inbox only'}</p>)}</details>
+
+        <details><summary>Recent in-app reminders</summary>{JSON.parse(data.log||'[]').map(r=><p key={r.key}>{r.day} · {labels[r.kind]}</p>)}</details>
       </GlassCard>
       <GlassCard><h2>Rewards & achievements</h2><p>Set one-time milestones. Earned rewards stay unlocked. Keep the same code to avoid a second award.</p>
         {s.goals.map((g,i)=>{

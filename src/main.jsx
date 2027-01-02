@@ -12,7 +12,7 @@ import DayHistory from './components/day/DayHistory'
 import {DayStateProvider} from './components/day/DayState'
 import Tasks from './components/live/Tasks'
 import { Knowledge, Phases, Profile, Skills } from './components/live/Catalog'
-import {Plans,NotificationSettings} from './components/pages/Notifications'
+import {Plans} from './components/pages/Notifications'
 import Rewards from './components/live/Rewards'
 import Studio,{Summary} from './components/pages/Studio'
 import Backup from './components/live/Backup'
@@ -98,7 +98,7 @@ function AuthenticatedApp({onLogout,theme,onThemeChange}) {
         <Route path="/ai-summary" element={dated(<ConfigurationBack><Summary today={serverDate}/></ConfigurationBack>)} />
         <Route path="/notepad" element={<ConfigurationBack><Notepad scratch={noteDraft}/></ConfigurationBack>} />
         <Route path="/plans" element={dated(<ConfigurationBack><Plans today={serverDate}/></ConfigurationBack>)} />
-        <Route path="/notification-settings" element={<ConfigurationBack><NotificationSettings/></ConfigurationBack>} />
+        <Route path="/notification-settings" element={<Navigate to="/studio" replace/>} />
         <Route path="/profile" element={<Profile dashboard={dashboard.data} onChange={refresh} />} />
         <Route path="/phase" element={<Phases onChange={refresh} />} />
         <Route path="/goals" element={<ConfigurationBack><Goals onChange={refresh}/></ConfigurationBack>}/>

@@ -19,3 +19,13 @@ design-reference/
 .dev.vars
 .dev.vars.*
 .wrangler/
+# Never commit local TLS material or provider service-account downloads.
+certs/
+*service-account*.json
+*service_account*.json
+*firebase-adminsdk*.json
+*.p12
+*.pfx
+*.sfdxurl
+
+/node_modules

@@ -1,5 +1,5 @@
 import {speechText} from './jarvisVoice.js'
-import {aiRequest} from './superintelligence.js'
+import {aiRequest,matchingVoice} from './superintelligence.js'
 import {splitSpeech,voicePacks} from './ttsConfig.js'
 export {voicePacks}
 export const browserVoices=()=>globalThis.speechSynthesis?.getVoices?.().filter(v=>v.localService)||[]
@@ -7,8 +7,8 @@ const abortError=()=>new DOMException('Cancelled','AbortError')
 function browserSpeak(text,{signal,voice,rate,language,onAudio,onReady,onPlaying}){
  const synth=globalThis.speechSynthesis
  if(!synth||!globalThis.SpeechSynthesisUtterance)throw Error('Browser speech is unavailable.')
- const available=browserVoices(),selected=available.find(v=>v.voiceURI===voice&&v.lang.toLowerCase().split('-')[0]===language)||available.find(v=>v.lang.toLowerCase().split('-')[0]===language)
- if(!selected)throw Error('No local browser voice for this language. Install a device voice or choose a cloud engine.')
+ const available=browserVoices(),selected=available.find(v=>v.voiceURI===voice&&v.lang.toLowerCase().split('-')[0]===language)||matchingVoice(available,language)
+ if(!selected)throw Error('No local browser voice for this language. Install a device voice in your phone or computer settings.')
  const utterance=new SpeechSynthesisUtterance(text);utterance.voice=selected;utterance.lang=selected.lang;utterance.rate=rate
  return new Promise((resolve,reject)=>{
   let done=false;const finish=e=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);utterance.onstart=utterance.onend=utterance.onerror=null;onAudio?.(null);e?reject(e):resolve()}
@@ -20,7 +20,7 @@ function browserSpeak(text,{signal,voice,rate,language,onAudio,onReady,onPlaying
  })
 }
 async function playAudio(data,{signal,rate,onAudio,onReady,onPlaying}){
- if(!data?.audio||!['audio/wav','audio/mpeg'].includes(data.mime))throw Error('Invalid speech response')
+ if(!data?.audio||data.mime!=='audio/wav')throw Error('Invalid speech response')
  const bytes=Uint8Array.from(atob(data.audio),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:data.mime}))
  const player=new Audio(url);player.playbackRate=rate
  try{
@@ -40,12 +40,17 @@ export async function playLocal(text,opts={}){
  if(engine==='browser')return browserSpeak(spoken,{...opts,rate,language})
  if(engine==='groq'&&language!=='en')throw Error('Orpheus supports English here. Choose another engine for Hindi or Marathi.')
  if(!voice)throw Error('Select a voice in Settings first.')
- const chunks=engine==='groq'?splitSpeech(spoken,180):[spoken]
+ const chunks=splitSpeech(spoken,200);let started=false
  for(const chunk of chunks){
   if(signal?.aborted)throw abortError()
-  const data=await aiRequest('/tts/speech',{engine,text:chunk,voice,emotion},signal)
-  if(signal?.aborted)throw abortError()
-  await playAudio(data,{...opts,rate})
+  try{
+   const data=await aiRequest('/tts/speech',{engine,text:chunk,voice,emotion},signal)
+   if(signal?.aborted)throw abortError()
+   await playAudio(data,{...opts,rate,onPlaying:()=>{started=true;opts.onPlaying?.()}})
+  }catch(e){
+   if(signal?.aborted||started||engine!=='groq')throw e
+   opts.onFallback?.();return browserSpeak(spoken,{...opts,voice:opts.localVoice,rate,language})
+  }
  }
 }
 export function speechErrorMessage(e){return String(e?.message||'Voice unavailable.').slice(0,240)}

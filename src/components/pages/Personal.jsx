@@ -33,7 +33,6 @@ export const configurationLinks=[
   ['/studio','Reminders & rewards','target','purple'],
   ['/notepad','Notepad','journal','purple'],
   ['/plans','Plans','calendar','career'],
-  ['/notification-settings','PWA Notifications','bell','purple'],
   ['/tasks','Tasks','tasks','execution'],['/goals','Goals & challenges','target','career'],
   ['/notes','Notes & mindset','journal','purple'],['/skills','Skills','skills','green'],
 ]

@@ -8,7 +8,6 @@
 .m07-notification-panel li small,.m07-plan-list small {color:var(--sub)}
 .m07-plan-list {display:grid;gap:8px}
 .m07-plan-list article {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px;border:1px solid var(--surface-edge);border-radius:var(--card-radius);background:var(--surface-field)}
-.m07-notification-settings p {margin-block:8px}
 @media(max-width:420px) {
   .glass-app:not(.entry-screen) .app-sidebar .brand {gap:5px}
   .glass-app:not(.entry-screen) .app-sidebar .brand .wordmark {font-size:12px;letter-spacing:.12em}

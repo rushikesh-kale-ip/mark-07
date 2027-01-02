@@ -38,8 +38,6 @@ test('Tricky: two screens, auto cutoff, cloud playback, staged log, review and p
       window.testCalls.push({path,body:path==='/transcribe'?null:body})
       if(path==='/connect')return {connected:true,model:'Mock Groq'}
       if(path==='/tts/speech'){window.synthCalls.push(body);return wav()}
-      if(path==='/tts/voices')return {voices:[{name:'en-IN-Chirp3-HD-Aoede',gender:'FEMALE'},{name:'en-IN-Neural2-A',gender:'FEMALE'}]}
-      if(path==='/tts/usage')return {daily:0,dailyLimit:30000,totals:{},limits:{chirp:900000}}
       if(path==='/transcribe')return {text:window.transcript}
       if(body.mode==='enhance')return {text:'Enhanced morning work.'}
       if(body.mode==='memory')return {text:'Summary'}
@@ -60,7 +58,7 @@ test('Tricky: two screens, auto cutoff, cloud playback, staged log, review and p
   assert.equal(await page.getByRole('log').count(),0)
   assert.equal(await page.getByLabel('Interaction mode').count(),0)
   await get('Settings').click();await page.getByLabel('TTS engine').waitFor()
-  assert.equal(await page.getByLabel('TTS engine').inputValue(),'google')
+  assert.equal(await page.getByLabel('TTS engine').inputValue(),'groq')
   await page.getByLabel('Interaction mode').selectOption('professional')
   assert.equal(await page.getByLabel('TTS engine').inputValue(),'browser')
   await page.getByLabel('Interaction mode').selectOption('companion');await get('Done').click()

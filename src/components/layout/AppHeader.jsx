@@ -18,12 +18,10 @@ export default function AppHeader({ title, date, displayName, onLogout, theme, o
   useEffect(()=>{
     let last=Date.now()
     const refresh=()=>{if(document.visibilityState!=='hidden'&&Date.now()-last>=60000){last=Date.now();inbox.reload()}}
-    const pushed=event=>{if(event.data?.type==='m07:notification'){last=0;refresh()}}
     window.addEventListener('focus',refresh)
     document.addEventListener('visibilitychange',refresh)
-    navigator.serviceWorker?.addEventListener('message',pushed)
     const timer=setInterval(refresh,300000)
-    return()=>{clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);navigator.serviceWorker?.removeEventListener('message',pushed)}
+    return()=>{clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}
   },[inbox.reload])
   const panel=controlPanelUrl()
   const name = displayName?.trim() || 'Profile'
