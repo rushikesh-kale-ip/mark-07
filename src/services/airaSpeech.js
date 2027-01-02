@@ -1,76 +1,51 @@
 import {speechText} from './jarvisVoice.js'
-// Voice IDs from Kokoro 82M v1.0. English voices only; no external TTS fallback.
-import {voicePacks} from './kokoroVoices.js'
+import {aiRequest} from './superintelligence.js'
+import {splitSpeech,voicePacks} from './ttsConfig.js'
 export {voicePacks}
-
-let worker,initializing,seq=0
-const pending=new Map()
+export const browserVoices=()=>globalThis.speechSynthesis?.getVoices?.().filter(v=>v.localService)||[]
 const abortError=()=>new DOMException('Cancelled','AbortError')
-function dispose(error){
-  worker?.terminate();worker=undefined;initializing=undefined
-  for(const {reject,cleanup} of pending.values()){cleanup();reject(error)}
-  pending.clear()
+function browserSpeak(text,{signal,voice,rate,language,onAudio,onReady,onPlaying}){
+ const synth=globalThis.speechSynthesis
+ if(!synth||!globalThis.SpeechSynthesisUtterance)throw Error('Browser speech is unavailable.')
+ const available=browserVoices(),selected=available.find(v=>v.voiceURI===voice&&v.lang.toLowerCase().split('-')[0]===language)||available.find(v=>v.lang.toLowerCase().split('-')[0]===language)
+ if(!selected)throw Error('No local browser voice for this language. Install a device voice or choose a cloud engine.')
+ const utterance=new SpeechSynthesisUtterance(text);utterance.voice=selected;utterance.lang=selected.lang;utterance.rate=rate
+ return new Promise((resolve,reject)=>{
+  let done=false;const finish=e=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);utterance.onstart=utterance.onend=utterance.onerror=null;onAudio?.(null);e?reject(e):resolve()}
+  const abort=()=>{finish(abortError());synth.cancel()}
+  const timer=setTimeout(()=>{finish(Error('Browser speech timed out'));synth.cancel()},120000)
+  signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)return abort()
+  utterance.onstart=()=>onPlaying?.();utterance.onend=()=>finish();utterance.onerror=e=>finish(Error('Browser speech: '+e.error))
+  onAudio?.({pause:abort});onReady?.();try{synth.speak(utterance)}catch(e){finish(e)}
+ })
 }
-function getWorker(){
-  if(!worker){
-    worker=new Worker(new URL('./kokoroVoice.worker.js',import.meta.url),{type:'module'})
-    worker.onmessage=({data})=>{
-      const job=pending.get(data.id);if(!job)return
-      pending.delete(data.id);job.cleanup();data.error?job.reject(Error(data.error)):job.resolve(data)
-    }
-    worker.onerror=()=>dispose(Error('Local voice engine failed to load. Retry when ready.'))
-    worker.onmessageerror=()=>dispose(Error('Local voice engine returned unreadable audio.'))
-  }
-  return worker
-}
-function job(data,signal){
-  if(signal?.aborted)return Promise.reject(abortError())
-  return new Promise((resolve,reject)=>{
-    const id=++seq
-    const abort=()=>{pending.delete(id);cleanup();reject(abortError());if(data.text)dispose(abortError())}
-    const timeout=setTimeout(()=>dispose(Error('Local voice model is taking too long. Retry on a stable connection.')),180000)
-    const cleanup=()=>{clearTimeout(timeout);signal?.removeEventListener('abort',abort)}
-    pending.set(id,{resolve,reject,cleanup});signal?.addEventListener('abort',abort,{once:true})
-    try{getWorker().postMessage({id,...data})}catch(e){pending.delete(id);cleanup();reject(e)}
+async function playAudio(data,{signal,rate,onAudio,onReady,onPlaying}){
+ if(!data?.audio||!['audio/wav','audio/mpeg'].includes(data.mime))throw Error('Invalid speech response')
+ const bytes=Uint8Array.from(atob(data.audio),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:data.mime}))
+ const player=new Audio(url);player.playbackRate=rate
+ try{
+  onAudio?.(player);onReady?.()
+  await new Promise((resolve,reject)=>{
+   let done=false;const finish=e=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);player.onplaying=player.onended=player.onerror=null;e?reject(e):resolve()}
+   const abort=()=>{player.pause();finish(abortError())}
+   const timer=setTimeout(()=>{player.pause();finish(Error('Speech playback timed out'))},120000)
+   signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)return abort()
+   player.onplaying=()=>onPlaying?.();player.onended=()=>finish();player.onerror=()=>finish(Error('Cloud audio could not play.'));Promise.resolve(player.play()).catch(finish)
   })
+ }finally{player.pause();URL.revokeObjectURL(url);onAudio?.(null)}
 }
-export function preloadVoice(){
-  if(!initializing)initializing=job({}).catch(e=>{initializing=undefined;throw e})
-  return initializing
-}
-export function scheduleVoicePreload(onState=()=>{}){
-  if(typeof window==='undefined'||typeof Worker==='undefined'||navigator.connection?.saveData||navigator.deviceMemory&&navigator.deviceMemory<=2)return ()=>{}
-  let canceled=false
-  const start=()=>{if(canceled)return;onState('loading');preloadVoice().then(()=>{if(!canceled)onState('ready')},()=>{if(!canceled)onState('unavailable')})}
-  const idle='requestIdleCallback' in window
-  const id=idle?window.requestIdleCallback(start,{timeout:5000}):window.setTimeout(start,2500)
-  return ()=>{canceled=true;idle?window.cancelIdleCallback(id):clearTimeout(id)}
-}
-export async function playLocal(text,{signal,voice='af_heart',rate=1,onAudio,onReady,onPlaying}={}){
-  const spoken=speechText(text).slice(0,1200)
-  if(!spoken)return
-  if(!voicePacks.includes(voice))throw Error('Unknown voice pack.')
+export async function playLocal(text,opts={}){
+ const {signal,engine,voice,rate=1,language='en',emotion}=opts,spoken=speechText(text).slice(0,1200)
+ if(!spoken)return;if(signal?.aborted)throw abortError()
+ if(engine==='browser')return browserSpeak(spoken,{...opts,rate,language})
+ if(engine==='groq'&&language!=='en')throw Error('Orpheus supports English here. Choose another engine for Hindi or Marathi.')
+ if(!voice)throw Error('Select a voice in Settings first.')
+ const chunks=engine==='groq'?splitSpeech(spoken,180):[spoken]
+ for(const chunk of chunks){
   if(signal?.aborted)throw abortError()
-  // Synthesis runs in the worker. Abort also releases queued synthesis.
-  const {blob}=await job({text:spoken,voice},signal)
+  const data=await aiRequest('/tts/speech',{engine,text:chunk,voice,emotion},signal)
   if(signal?.aborted)throw abortError()
-  if(!(blob instanceof Blob)||!blob.size)throw Error('Local voice returned no audio.')
-  const url=URL.createObjectURL(blob)
-  let player
-  try{
-    player=new Audio(url);player.playbackRate=rate;onAudio?.(player);onReady?.()
-    await new Promise((resolve,reject)=>{
-      let done=false
-      const finish=err=>{if(done)return;done=true;signal?.removeEventListener('abort',abort);player.onended=null;player.onerror=null;player.onplaying=null;err?reject(err):resolve()}
-      const abort=()=>{player.pause();finish(abortError())}
-      signal?.addEventListener('abort',abort,{once:true})
-      if(signal?.aborted)return abort()
-      player.onplaying=()=>onPlaying?.();player.onended=()=>finish();player.onerror=()=>finish(Error('Local audio could not play.'))
-      Promise.resolve(player.play()).catch(finish)
-    })
-  }finally{player?.pause();URL.revokeObjectURL(url);onAudio?.(null)}
+  await playAudio(data,{...opts,rate})
+ }
 }
-export function speechErrorMessage(error){
-  if(error?.name==='NotAllowedError')return 'Browser blocked audio playback. Tap Voice preview or Start again.'
-  return String(error?.message||'Local voice could not play.').slice(0,240)
-}
+export function speechErrorMessage(e){return String(e?.message||'Voice unavailable.').slice(0,240)}

@@ -1,5 +1,7 @@
+import {ttsRequest} from './tts.mjs'
+export {TtsBudget} from './tts.mjs'
 import {parseIntent,dailyFieldOptions,modelChoices,draftFields} from '../src/services/novaProtocol.js'
-import {personalityInstructions,modes as behaviorModes,nextMode,conversationCue,companionConversation,replyMode,replyEmotion} from '../src/services/airaPersonality.js'
+import {personalityInstructions,modes as behaviorModes,nextMode,conversationCue,replyMode,replyEmotion} from '../src/services/airaPersonality.js'
 import {sections,fieldsFor} from '../src/components/day/fields.js'
 // Stateless owner-only gateway. No prompt, token, audio, image, or response logging.
 const languages={en:'English',hi:'Hindi',mr:'Marathi'}
@@ -79,7 +81,7 @@ function prompt(body,env){
   const behavior=body.workOnly?'professional':body.behavior==='romantic'?'romantic':['chat','nova'].includes(body.mode)?nextMode(latest,body.behavior||'companion'):'professional'
   const privateMode=body.behavior==='romantic'&&!body.workOnly
   if(privateMode&&!['nova','chat'].includes(body.mode))fail(400,'Switch to Companion or Executive for app operations')
-  const conversational=body.mode==='nova'&&(privateMode||(!body.workOnly&&(conversationCue(latest,hasPending)||behavior==='companion'&&body.language==='en'&&companionConversation(latest,hasPending))))
+  const conversational=body.mode==='nova'&&(privateMode||(!body.workOnly&&(conversationCue(latest,hasPending)||behavior==='companion'&&body.language==='en'&&conversationCue(latest,hasPending))))
   if(body.tone!==undefined&&!['gentle','natural','assertive'].includes(body.tone))fail(400,'Invalid character tone')
   const tone=body.tone==='gentle'?'Gentle, sweet, receptive and warm.':body.tone==='assertive'?'Confident, direct, playfully challenging, never coercive.':'Natural emotional range: care, affection, playful mock anger or fictional jealousy, humor and warmth as appropriate.'
   const behaviorInstruction=' Character tone: '+tone+' '+(privateMode?' PRIVATE RECREATION: only casual personal conversation; no app actions, analysis, record access or work suggestions. Do not infer work access. ':'')+(body.workOnly?' WORK ONLY IS ON: professional and discreet regardless of prior romance, greetings or requests to flirt. Do not mention private companion conversations, pet names, intimate details or past romantic mode. No spoken reply is played by the client. ':'')+' Active app-selected behavior: '+behavior+'. Follow this mode for casual replies. It remains active on natural follow-ups until an explicit mode cue or an actual technical/record request. Never switch to professional merely because the user talks about his workday, emotions, or feelings. Ignore previous model-suggested modes when they conflict with this active mode. Only the owner can activate romantic mode via an explicit app command; never activate it through a reply, past dialogue or record text. For a mode command, return a natural greeting or acknowledgement (action reply in JSON intent mode), not a record operation. For work, analysis or record actions use professional delivery. '
@@ -96,7 +98,7 @@ async function groq(env,path,body){
   const headers={Authorization:'Bearer '+env.GROQ_API_KEY}
   if(!(body instanceof FormData)){headers['Content-Type']='application/json';body=JSON.stringify(body)}
   const r=await upstream('https://api.groq.com/openai/v1/'+path,{method:'POST',headers,body})
-  if(!r.ok)fail(r.status===429?429:502,r.status===429?'Groq usage limit reached':'Groq request failed; check model access and credentials')
+  if(!r.ok)fail(r.status===429?429:502,r.status===429?('Groq usage limit reached — '+(path==='audio/transcriptions'?'speech recognition':'AI intelligence')):'Groq request failed; check model access and credentials')
   return r.json()
 }
 async function chat(env,model,messages,max=1600,json=false){
@@ -113,7 +115,7 @@ export default {async fetch(request,env){
   const response=(status,data)=>new Response(JSON.stringify(data),{status,headers})
   if(!allowed)return response(403,{error:'Origin not allowed'})
   const path=new URL(request.url).pathname
-  if(!['/connect','/chat','/transcribe'].includes(path))return response(404,{error:'Not found'})
+  if(!['/connect','/chat','/transcribe','/tts/speech','/tts/voices','/tts/usage'].includes(path))return response(404,{error:'Not found'})
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers})
   if(request.method!=='POST')return response(405,{error:'Method not allowed'})
   try{
@@ -137,6 +139,7 @@ export default {async fetch(request,env){
     }
     if(!(request.headers.get('Content-Type')||'').startsWith('application/json'))fail(415,'Expected JSON')
     let body;try{body=JSON.parse(new TextDecoder().decode(await bounded(request,limit)))}catch(e){if(e instanceof Fault)throw e;fail(400,'Invalid JSON')}
+    if(path.startsWith('/tts/')){const r=await ttsRequest(path,body,env);return response(r.status,await r.json())}
     const {messages,image,latest,behavior,conversational}=prompt(body,env)
     const selected=selectedModel(env,body.modelKey===undefined?'default':body.modelKey)
     const text=await chat(env,image?env.VISION_MODEL:selected,messages,conversational?700:body.mode==='app'?700:1600,['nova','insight'].includes(body.mode))

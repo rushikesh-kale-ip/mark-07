@@ -16,7 +16,7 @@ test('testing workspace renders manual connect; validates community URL and loca
   assert.equal(matchingVoice(voices,'hi'),undefined)
   assert.equal(matchingVoice(voices,'mr'),voices[1])
   const {voicePacks}=await server.ssrLoadModule('/src/services/airaSpeech.js')
-  assert.equal(voicePacks.length,28);assert.ok(voicePacks.includes('af_heart'))
+  assert.equal(voicePacks.length,6);assert.ok(voicePacks.includes('autumn'))
   const {default:Page,DraftReview,TrickyTabs,VoiceGlobe}=await server.ssrLoadModule('/src/components/pages/Superintelligence.jsx')
   const html=renderToString(React.createElement(Page,{today:'2027-01-01'}))
   assert.match(html,/TRICKY/)

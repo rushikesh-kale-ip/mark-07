@@ -1,11 +1,11 @@
-// Browser tests use synthetic microphone, local synthesis stub and mocked Salesforce/Groq only.
+// Browser tests use synthetic microphone, cloud synthesis stub and mocked Salesforce/Groq only.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createServer} from 'vite'
 import {createRequire} from 'node:module'
 import {existsSync} from 'node:fs'
 const {chromium}=createRequire(import.meta.url)('playwright')
-test('Tricky: two screens, auto cutoff, local playback, staged log, review and private isolation', {timeout:60000}, async t=>{
+test('Tricky: two screens, auto cutoff, cloud playback, staged log, review and private isolation', {timeout:60000}, async t=>{
   const server=await createServer({configFile:false,server:{host:'127.0.0.1',port:0,hmr:false},plugins:[{name:'mock-ai-for-tests-only',enforce:'pre',transform(code,id){
     if(id.endsWith('/src/services/superintelligence.js'))return `export const languages={en:'English',hi:'Hindi',mr:'Marathi'};export const matchingVoice=(v,l)=>v.find(x=>x.localService&&x.lang.startsWith(l));export const controlPanelUrl=()=>null;export const aiRequest=(...args)=>window.testRequest(...args)`
     if(id.endsWith('/src/services/mark07Api.js'))return `export const api={};export const v2={daily:async date=>({date,exists:true,revision:9,timeZone:'UTC',inputs:{timeLog:{text:'&&06&&Breakfast&&09&&'}}}),saveSection:async payload=>{window.writes.push(payload);return {date:payload.date,revision:10,inputs:{timeLog:payload.values}}}};`
@@ -18,16 +18,13 @@ test('Tricky: two screens, auto cutoff, local playback, staged log, review and p
   const errors=[];page.on('pageerror',e=>errors.push(e.message))
   await page.addInitScript(()=>{
     window.testCalls=[];window.writes=[];window.synthCalls=[];window.micReleased=0;window.transcript='Hello Tricky';window.privateRequest=false
-    // WAV stub exercises the actual main-thread playback/abort path; no network model download.
-    window.Worker=class{
-      postMessage(data){
-        if(data.text)window.synthCalls.push(data)
-        const n=24000*2,bytes=new Uint8Array(44+n),v=new DataView(bytes.buffer)
-        for(const [i,s] of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']])bytes.set(new TextEncoder().encode(s),i)
-        v.setUint32(4,36+n,true);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);v.setUint32(40,n,true)
-        setTimeout(()=>this.onmessage?.({data:{id:data.id,...(data.text?{blob:new Blob([bytes],{type:'audio/wav'})}:{ready:true})}}),150)
-      }
-      terminate(){}
+    // WAV stub exercises actual playback/abort, without any live API call.
+    function wav(){
+      const n=24000*2,bytes=new Uint8Array(44+n),v=new DataView(bytes.buffer)
+      for(const [i,s] of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']])bytes.set(new TextEncoder().encode(s),i)
+      v.setUint32(4,36+n,true);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);v.setUint32(40,n,true)
+      let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192))
+      return {audio:btoa(binary),mime:'audio/wav'}
     }
     navigator.mediaDevices.getUserMedia=async()=>{
       const ctx=new AudioContext(),dest=ctx.createMediaStreamDestination(),osc=ctx.createOscillator(),gain=ctx.createGain()
@@ -40,6 +37,9 @@ test('Tricky: two screens, auto cutoff, local playback, staged log, review and p
     window.testRequest=async(path,body)=>{
       window.testCalls.push({path,body:path==='/transcribe'?null:body})
       if(path==='/connect')return {connected:true,model:'Mock Groq'}
+      if(path==='/tts/speech'){window.synthCalls.push(body);return wav()}
+      if(path==='/tts/voices')return {voices:[{name:'en-IN-Chirp3-HD-Aoede',gender:'FEMALE'},{name:'en-IN-Neural2-A',gender:'FEMALE'}]}
+      if(path==='/tts/usage')return {daily:0,dailyLimit:30000,totals:{},limits:{chirp:900000}}
       if(path==='/transcribe')return {text:window.transcript}
       if(body.mode==='enhance')return {text:'Enhanced morning work.'}
       if(body.mode==='memory')return {text:'Summary'}
@@ -58,6 +58,15 @@ test('Tricky: two screens, auto cutoff, local playback, staged log, review and p
   await get('Connect Superintelligence').click();await phase('idle')
   for(const width of [1280,390,360]){await page.setViewportSize({width,height:800});const b=await page.locator('.tricky-page').boundingBox();assert.ok(b&&b.x>=-1&&b.x+b.width<=width+1)}
   assert.equal(await page.getByRole('log').count(),0)
+  assert.equal(await page.getByLabel('Interaction mode').count(),0)
+  await get('Settings').click();await page.getByLabel('TTS engine').waitFor()
+  assert.equal(await page.getByLabel('TTS engine').inputValue(),'google')
+  await page.getByLabel('Interaction mode').selectOption('professional')
+  assert.equal(await page.getByLabel('TTS engine').inputValue(),'browser')
+  await page.getByLabel('Interaction mode').selectOption('companion');await get('Done').click()
+  await page.evaluate(()=>document.documentElement.dataset.theme='light')
+  await page.evaluate(()=>document.documentElement.dataset.theme='dark')
+
   await get('Start voice').click();await phase('speaking')
   assert.ok(await page.evaluate(()=>window.synthCalls[0].text.includes('Rushikesh')))
   await get('Interrupt & listen').click();await phase('listening')
@@ -80,14 +89,14 @@ test('Tricky: two screens, auto cutoff, local playback, staged log, review and p
   await get('Confirm & save').click();await page.getByText('Salesforce confirmed the change.').waitFor()
   assert.equal(await page.locator('.tricky-globe').count(),1)
   const payload=await page.evaluate(()=>window.writes[0]);assert.equal(payload.expectedRevision,9);assert.match(payload.values.text,/&&09&&Enhanced morning work\.&&12&&/)
-  await page.getByLabel('Interaction mode').selectOption('romantic')
+  await get('Settings').click();await page.getByLabel('Interaction mode').selectOption('romantic');await get('Done').click()
   await page.evaluate(()=>window.transcript='create a plan')
   await get('Start voice').click();await phase('listening')
   await page.waitForFunction(()=>window.privateRequest)
   await get('Stop').click();await phase('idle')
   assert.equal(await page.locator('.aira-review,.jarvis-confirm').count(),0)
   assert.equal(await page.evaluate(()=>window.writes.length),1)
-  await page.getByLabel('Interaction mode').selectOption('companion')
+  await get('Settings').click();await page.getByLabel('Interaction mode').selectOption('companion');await get('Done').click()
   await page.evaluate(()=>window.transcript='doctor appointment')
   await get('Start voice').click();await phase('listening');await phase('idle')
   await page.getByRole('heading',{name:'New Plan'}).waitFor()

@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {useLocation} from 'react-router'
+import {useLocation,useNavigate} from 'react-router'
+import {createPortal} from 'react-dom'
 import {aiRequest,languages} from '../../services/superintelligence.js'
 import {api,v2} from '../../services/mark07Api.js'
 import {notes} from '../../services/notepad.js'
@@ -9,7 +10,8 @@ import {analysisScopes,modelChoices,draftKinds,draftFields,dailyFieldOptions,val
 import {analysisData,prepareDaily,dailyPayload,verifyDaily,readPrefs,writePrefs} from '../../services/novaActions.js'
 import {assistantName,nextMode,modeCommand,conversationCue,replyEmotion,recentHistory,memoryBatch} from '../../services/airaPersonality.js'
 import {catalogLabels,makeDraft,missing,reviewEntries,optionsFor,findRows,selectRow,commitCatalog,valuesFor} from '../../services/airaCatalog.js'
-import {playLocal,speechErrorMessage,voicePacks,scheduleVoicePreload} from '../../services/airaSpeech.js'
+import {playLocal,speechErrorMessage,browserVoices} from '../../services/airaSpeech.js'
+import {engines,families,voicePacks,modeVoice,familyForVoice,defaultVoice} from '../../services/ttsConfig.js'
 import {voiceStatus} from '../../services/airaVoiceFlow.js'
 import {readMemory,writeMemory,clearMemory,recentPairs} from '../../services/trickyMemory.js'
 import {sections,fieldsFor} from '../day/fields.js'
@@ -54,8 +56,9 @@ export function DraftReview({draft,today,busy,saving,change,cancel,save}){
 }
 // Mounted once inside the authenticated app, not inside individual routes.
 export default function Superintelligence({today,profile,onChange,visible=true,onClose,screen='/'}){
-  const [prefs,setPrefs]=useState(readPrefs),{language,model:modelKey,rate,voiceName,tone}=prefs
+  const [prefs,setPrefs]=useState(readPrefs),{language,model:modelKey,rate,tone}=prefs
   const [settings,setSettings]=useState(false),[workOnly,setWorkOnly]=useState(()=>{try{return localStorage.getItem('mark07:tricky-work-only')==='1'}catch{return false}}),[tab,setTab]=useState('chat'),tabRef=useRef('chat'),[voiceOpen,setVoiceOpen]=useState(false),[appResult,setAppResult]=useState(null),[dailyMenu,setDailyMenu]=useState(false)
+  const [deviceVoices,setDeviceVoices]=useState(browserVoices),[googleVoices,setGoogleVoices]=useState([]),[usage,setUsage]=useState(null),[ttsInfo,setTtsInfo]=useState(''),[voiceLoading,setVoiceLoading]=useState(false),[memorySettings,setMemorySettings]=useState(false)
   const [status,setStatus]=useState('offline'),[model,setModel]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState('')
   const [input,setInput]=useState(''),[phase,setPhase]=useState('idle'),[elapsed,setElapsed]=useState(0),[saving,setSaving]=useState(false)
   const [behavior,setBehavior]=useState(workOnly?'professional':'companion'),[muted,setMuted]=useState(workOnly),[voiceState,setVoiceState]=useState('standby'),[enhanced,setEnhanced]=useState('')
@@ -102,15 +105,20 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
     return()=>{alive.current=false;stop();document.removeEventListener('visibilitychange',hidden)}
   },[])
   useEffect(()=>{writePrefs(prefs)},[prefs])
-  useEffect(()=>{if(today)return scheduleVoicePreload(setVoiceState)},[!!today])
+  useEffect(()=>{const synth=globalThis.speechSynthesis;const refresh=()=>setDeviceVoices(browserVoices());synth?.addEventListener?.('voiceschanged',refresh);refresh();return ()=>synth?.removeEventListener?.('voiceschanged',refresh)},[])
+  useEffect(()=>{if(!visible||!settings||status!=='online')return;const controller=new AbortController();setVoiceLoading(true);setTtsInfo('')
+    Promise.allSettled([aiRequest('/tts/voices',{},controller.signal),aiRequest('/tts/usage',{},controller.signal)]).then(([v,u])=>{if(controller.signal.aborted)return;if(v.status==='fulfilled')setGoogleVoices(v.value.voices||[]);else setTtsInfo(v.reason?.message||'Google voice list unavailable.');if(u.status==='fulfilled')setUsage(u.value);else setUsage(null);setVoiceLoading(false)})
+    return ()=>controller.abort()
+  },[visible,settings,status])
   useEffect(()=>{if(thread.current)thread.current.scrollTop=0},[draft?.kind,proposal?.kind,picker?.kind,kindChoice,analysisChoice,dailySelection?.section,tab])
-  useEffect(()=>{if(!visible){stop();setVoiceOpen(false);privateHistory.current=[]}},[visible])
+  useEffect(()=>{if(!visible)return;const original=document.body.style.overflow;document.body.style.overflow='hidden';return ()=>{document.body.style.overflow=original}},[visible])
+  useEffect(()=>{if(!visible){stop();setVoiceOpen(false);setSettings(false);privateHistory.current=[]}},[visible])
   useEffect(()=>{if(visible&&resumeJarvis()&&status==='offline'&&!operation.current)connect(false)},[visible])
   async function run(fn){
     if(operation.current||saveLock.current)return
     const controller=new AbortController();operation.current=controller;setPhase('working');setError('');setNotice('')
     try{await fn(controller.signal)}
-    catch(e){if(live(controller.signal)){if(e.code==='NO_SPEECH')setNotice('No speech detected. Tap the microphone to try again.');else setError(e.status===429?'AI or speech quota reached. Wait and try again.':e.message||'Request failed.')}}
+    catch(e){if(live(controller.signal)){if(e.code==='NO_SPEECH')setNotice('No speech detected. Tap the microphone to try again.');else setError(e.message||(e.status===429?'AI or speech quota reached. Wait and try again.':'Request failed.'))}}
     finally{if(operation.current===controller){operation.current=null;voiceLoop.current=false;if(alive.current){setPhase('idle');setPaused(false)}}}
   }
   function request(mode,text,signal,extras={}){
@@ -133,15 +141,17 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
   async function speak(record,signal,test=false){
     const content=speechText(record.speech||record.answer)
     if(!content||!live(signal)||mutedRef.current||workOnly)return
-    if(language!=='en'&&!test){setNotice('Select English for spoken replies; dictation also supports Hindi and Marathi.');voiceLoop.current=false;return}
+    const config=modeVoice(prefs,modeRef.current),voice=config.engine==='google'?config.googleVoice:config.engine==='groq'?config.groqVoice:config.browserVoice
+    if(config.engine==='google'&&(!voice||voice.split('-')[0]!==language)){setNotice('Select a Google voice matching the input language in Settings.');voiceLoop.current=false;return}
+    if(config.engine==='groq'&&language!=='en'){setNotice('Orpheus supports English. Select a different engine for this language.');voiceLoop.current=false;return}
     const child=new AbortController();speechOperation.current=child
     const cancel=()=>child.abort();signal.addEventListener('abort',cancel,{once:true})
     setPaused(false);setPhase('synthesizing');setVoiceState('loading')
-    try{await playLocal(content,{signal:child.signal,voice:voiceName,rate,onAudio:p=>audio.current=p,onReady:()=>{if(live(signal)){setVoiceState('ready');setPhase('buffering')}},onPlaying:()=>{if(live(signal))setPhase('speaking')}});if(test&&live(signal))setNotice('Voice preview complete.')}
+    try{await playLocal(content,{signal:child.signal,engine:config.engine,voice,rate,language,emotion:record.emotion,onAudio:p=>audio.current=p,onReady:()=>{if(live(signal)){setVoiceState('ready');setPhase('buffering')}},onPlaying:()=>{if(live(signal))setPhase('speaking')}});if(test&&live(signal)){setNotice('Voice preview complete.');if(config.engine==='google')void aiRequest('/tts/usage',{},signal).then(u=>{if(live(signal))setUsage(u)},()=>{if(live(signal))setUsage(null)})}}
     catch(e){if(live(signal)&&!child.signal.aborted){setVoiceState('unavailable');setNotice(speechErrorMessage(e));voiceLoop.current=false}}
     finally{signal.removeEventListener('abort',cancel);if(speechOperation.current===child)speechOperation.current=null}
   }
-  function previewVoice(){if(!busy&&!mutedRef.current)run(signal=>speak({speech:'Hey Rushikesh. I am Tricky. How do I sound?'},signal,true))}
+  function previewVoice(){if(!busy&&!mutedRef.current)run(signal=>speak({speech:({en:'Hey Rushikesh. I am Tricky. How do I sound?',hi:'नमस्ते ऋषिकेश। मैं ट्रिकी हूँ। मेरी आवाज़ कैसी है?',mr:'नमस्कार ऋषिकेश. मी ट्रिकी आहे. माझा आवाज कसा वाटतो?'})[language]},signal,true))}
   function toggleMute(){const next=!mutedRef.current;mutedRef.current=next;setMuted(next);if(next)speechOperation.current?.abort()}
   async function maybeSummarize(){
     if(memoryOperation.current)return
@@ -316,7 +326,7 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
   }
   function startVoice({greet=true}={}){
     if(busy||status!=='online')return
-    if(language!=='en'&&!mutedRef.current&&!workOnly){setNotice('Select English for speaking, or mute AI to use other input languages.');return}
+
     changeTab('chat');setAppResult(null);setVoiceOpen(true);voiceLoop.current=true
     run(async signal=>{
       if(greet&&!mutedRef.current&&!workOnly){
@@ -357,25 +367,42 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
   const reviewVisible=behavior!=='romantic'&&(hasReview||!!appResult)
   const toggleWorkOnly=()=>{stop();clearPending();changeTab('chat');const next=!workOnly;setWorkOnly(next);mutedRef.current=next;setMuted(next);modeRef.current=next?'professional':'companion';setBehavior(modeRef.current);privateHistory.current=[];stagedText.current='';try{localStorage.setItem('mark07:tricky-work-only',next?'1':'0')}catch{}}
   const updatePref=(key,value)=>setPrefs(p=>({...p,[key]:value}))
+  const config=modeVoice(prefs,behavior)
+  const updateTts=changes=>setPrefs(p=>({...p,tts:{...p.tts,[behavior]:{...modeVoice(p,behavior),...changes}}}))
+  const googleOptions=googleVoices.filter(v=>familyForVoice(v.name)===config.family&&v.name.split('-')[0]===language)
+  const localOptions=deviceVoices.filter(v=>v.lang.toLowerCase().split('-')[0]===language)
   const switchMode=value=>{modeChosen.current=true;stop();changeBehavior(value);changeTab('chat')}
   return <section className="jarvis-workspace nova-workspace aira-workspace tricky-page tricky-revamp" hidden={!visible} aria-label={assistantName+" assistant"} data-phase={phase}>
-    <header className="jarvis-header"><div className="jarvis-brand"><div className="jarvis-logo"><Icon name="sparkle" size={24}/></div><div><h2>TRICKY <span>/ 07</span></h2><small>{status==='online'?'Connected':status==='connecting'?'Connecting':'Offline'}</small></div></div><div className="jarvis-head-actions"><button aria-pressed={workOnly} disabled={saving} onClick={toggleWorkOnly}>{workOnly?'Work only · on':'Work only'}</button><button aria-pressed={muted} disabled={workOnly} onClick={toggleMute}>{muted?'Unmute AI':'Mute AI'}</button></div></header>
-    <TrickyTabs tab={tab==='text'?'text':'chat'} onChange={v=>{stop();changeTab(v)}} busy={saving}/>
-    <div className="tricky-control-grid">
+    <header className="jarvis-header"><div className="jarvis-brand"><div className="jarvis-logo"><Icon name="sparkle" size={24}/></div><div><h2>TRICKY <span>/ 07</span></h2><small>{status==='online'?'Connected':status==='connecting'?'Connecting':'Offline'}</small></div></div><div className="jarvis-head-actions"><button aria-label="Settings" aria-expanded={settings} className="tricky-settings-toggle" disabled={saving||busy&&!settings} onClick={()=>setSettings(v=>!v)}><Icon name={settings?'close':'settings'} size={20}/></button>{onClose&&<button aria-label="Close Tricky" onClick={()=>{stop();onClose()}}><Icon name="back" size={20}/></button>}<button className="tricky-work-control" aria-pressed={workOnly} disabled={saving} onClick={toggleWorkOnly}>{workOnly?'Work only · on':'Work only'}</button><button className="tricky-mute-control" aria-pressed={muted} disabled={workOnly} onClick={toggleMute}>{muted?'Unmute AI':'Mute AI'}</button></div></header>
+    <TrickyTabs tab={tab==='text'?'text':'chat'} onChange={v=>{stop();setSettings(false);changeTab(v)}} busy={saving}/>
+    {settings?<div className="tricky-settings-stage">
+    <div className="tricky-settings-inner">
+      <div className="tricky-settings-heading"><h2>Settings</h2><button onClick={()=>setSettings(false)} className="jarvis-primary">Done</button></div>
+      <h3><Icon name="sparkle" size={18}/> Character</h3>
+      <div className="tricky-control-grid">
       <label>Interaction mode<select disabled={saving||workOnly} value={behavior} onChange={e=>switchMode(e.target.value)}><option value="romantic">Private</option><option value="companion">Companion</option><option value="professional">Executive</option></select></label>
       <label>Character tone<select disabled={busy} value={tone} onChange={e=>updatePref('tone',e.target.value)}><option value="gentle">Gentle</option><option value="natural">Natural</option><option value="assertive">Assertive</option></select></label>
-      <label>Groq model<select disabled={busy} value={modelKey} onChange={e=>updatePref('model',e.target.value)}>{Object.entries(modelChoices).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
-      <label>Voice pack<select disabled={busy} value={voiceName} onChange={e=>updatePref('voiceName',e.target.value)}>{voicePacks.map(id=><option key={id} value={id}>{id}</option>)}</select></label>
+      </div>
+      <h3><Icon name="brain" size={18}/> Intelligence</h3>
+      <div className="tricky-control-grid"><label>Groq model<select disabled={busy} value={modelKey} onChange={e=>updatePref('model',e.target.value)}>{Object.entries(modelChoices).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label></div>
+      <h3><Icon name="mic" size={18}/> Voice & TTS</h3>
+      <div className="tricky-control-grid">
+      <label>TTS engine<select disabled={busy} value={config.engine} onChange={e=>updateTts({engine:e.target.value})}>{Object.entries(engines).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+      {config.engine==='google'&&<label>Google voice family<select value={config.family} disabled={busy} onChange={e=>{const family=e.target.value;updateTts({family,googleVoice:language==='en'?defaultVoice[family]:''})}}>{Object.entries(families).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>}
+      <label>Voice pack{config.engine==='google'?<select value={config.googleVoice} disabled={busy} onChange={e=>updateTts({googleVoice:e.target.value})}><option value="">Choose voice</option>{config.googleVoice&&!googleOptions.some(v=>v.name===config.googleVoice)&&<option value={config.googleVoice}>{config.googleVoice} (not verified)</option>}{googleOptions.map(v=><option key={v.name} value={v.name}>{v.name} · {v.gender}</option>)}</select>:config.engine==='groq'?<select disabled={busy} value={config.groqVoice} onChange={e=>updateTts({groqVoice:e.target.value})}>{voicePacks.map(id=><option key={id} value={id}>{id}</option>)}</select>:<select value={config.browserVoice} disabled={busy} onChange={e=>updateTts({browserVoice:e.target.value})}><option value="">Default local voice</option>{localOptions.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}</select>}</label>
       <label>Input language<select disabled={busy} value={language} onChange={e=>updatePref('language',e.target.value)}>{Object.entries(languages).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
       <label>Speaking speed · {rate.toFixed(2)}×<input type="range" min=".7" max="1.3" step=".05" value={rate} disabled={busy} onChange={e=>updatePref('rate',Number(e.target.value))}/></label>
-      <button disabled={busy||muted||workOnly} onClick={previewVoice}>Preview voice</button>
-      <button disabled={busy} onClick={()=>setSettings(v=>!v)}>{settings?'Hide memory settings':'Memory settings'}</button>
-    </div>
-    {settings&&<div className="tricky-memory-controls"><small>Recent work and companion conversations are saved on this device. Private conversations stay in this session and are cleared on mode exit. Groq processes spoken requests.</small><button disabled={busy} onClick={disconnect}>Disconnect & clear saved conversation</button></div>}
+      <button disabled={busy||muted||workOnly||(config.engine!=='browser'&&status!=='online')} onClick={previewVoice}><Icon name="play" size={18}/> Preview voice</button>{busy&&<button onClick={stop}>Stop preview</button>}
+      </div>
+      {config.engine==='google'&&<div className="tricky-quota"><small>{voiceLoading?'Loading Google voices and usage…':ttsInfo||'Voice list from Google Cloud'}</small>{usage?<><strong>Google TTS safety limits · last checked</strong><small>Today: {usage.daily?.toLocaleString()} / {usage.dailyLimit?.toLocaleString()} reserved bytes</small>{Object.entries(usage.limits||{}).map(([k,v])=><label key={k}>{({legacy:'Standard / WaveNet',neural:'Neural2 / Polyglot',chirp:'Chirp 3 HD',studio:'Studio'})[k]} · {(usage.totals?.[k]||0).toLocaleString()} / {v.toLocaleString()}<progress value={usage.totals?.[k]||0} max={v}/></label>)}</>:<small>Usage not yet available. Speech is blocked if the server cannot reserve quota.</small>}</div>}
+      <h3><Icon name="archive" size={18}/> Memory</h3>
+      <button disabled={busy} onClick={()=>setMemorySettings(v=>!v)}>{memorySettings?'Hide memory settings':'Memory settings'}</button>
+      {memorySettings&&<div className="tricky-memory-controls"><small>Recent work and companion conversations are saved on this device. Private conversations stay in this session and are cleared on mode exit. Groq processes spoken requests.</small><button disabled={busy} onClick={disconnect}>Disconnect & clear saved conversation</button></div>}
+    </div></div>:<>
     {status!=='online'?<div className="tricky-voice-stage"><VoiceGlobe phase={phase} elapsed={elapsed} paused={paused}/><button className="jarvis-primary" disabled={busy} onClick={()=>connect()}>Connect Superintelligence</button>{busy&&<button onClick={stop}>Cancel</button>}</div>:
       tab==='text'?<div className="tricky-text-stage">
         <label>Raw transcription<textarea aria-label="Raw transcription" rows={5} maxLength={16000} value={input} onChange={e=>changeInput(e.target.value)} placeholder="Speak or type your thoughts…" disabled={busy}/></label>
-        <div className="jarvis-row"><button disabled={busy} onClick={dictate}>Dictate</button>{phase==='listening'&&<button onClick={()=>stopRecording.current?.()}>Done speaking</button>}<button disabled={busy||!input.trim()} onClick={enhance}>Enhance</button></div>
+        <div className="jarvis-row"><button disabled={busy} onClick={dictate}><Icon name="mic" size={17}/> Dictate</button><button disabled={busy} onClick={()=>{changeInput('');setEnhanced('')}}><Icon name="trash" size={17}/> Clear</button>{phase==='listening'&&<button onClick={()=>stopRecording.current?.()}>Done speaking</button>}<button disabled={busy||!input.trim()} onClick={enhance}>Enhance</button></div>
         <label>Enhanced text<textarea aria-label="Enhanced text" rows={5} maxLength={16000} value={enhanced} onChange={e=>setEnhanced(e.target.value)} disabled={busy} placeholder="Enhanced text will appear here…"/></label>
         <div className="jarvis-row"><button disabled={!enhanced.trim()} onClick={()=>navigator.clipboard?.writeText(enhanced).catch(()=>setNotice('Copy unavailable.'))}>Copy</button><button className="jarvis-primary" disabled={busy||behavior==='romantic'||!enhanced.trim()} onClick={()=>{if(enhanced.trim().length>8000){setNotice('Keep the text to 8,000 characters before sending.');return}stagedText.current=enhanced.trim();changeTab('chat');setNotice('Text is ready for Tricky. Tell her what to update.')}}>Send to Tricky</button></div>
         {busy&&<div role="status">{voiceView.label} <button onClick={stop}>Stop</button></div>}
@@ -391,7 +418,7 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
         {proposal&&<div className="jarvis-confirm"><h3>Confirm daily update</h3><small>{proposal.kind==='time_log'?proposal.data.date+' · '+proposal.data.label:proposal.date+' · '+proposal.label}</small><label>Existing<div className="jarvis-existing">{String(proposal.kind==='time_log'?proposal.data.previous||'(Empty)':proposal.previous??'(Empty)')}</div></label><label>Proposed{proposal.kind==='time_log'?<textarea maxLength={1000} disabled={busy} value={proposal.data.text} onChange={e=>setProposal({...proposal,data:{...proposal.data,text:e.target.value}})}/>:<div className="jarvis-existing">{String(proposal.value)}</div>}</label><div className="jarvis-row"><button onClick={clearPending} disabled={busy}>Cancel</button><button className="jarvis-primary" disabled={busy} onClick={savePending}>Confirm & save</button></div></div>}
         {appResult&&!hasReview&&<div className="jarvis-confirm tricky-result"><h3>{appResult.title}</h3><RichText text={appResult.text}/><button onClick={()=>setAppResult(null)}>Done</button></div>}
 
-      </div>:<div className="tricky-voice-stage"><VoiceGlobe phase={phase} elapsed={elapsed} paused={paused}/>{behavior==='romantic'&&<small>Private · recreation only</small>}</div>}
+      </div>:<div className="tricky-voice-stage"><small className="tricky-mode-label">{workOnly?'Work only':({romantic:'Private',companion:'Companion',professional:'Executive'})[behavior]} · {tone}</small><VoiceGlobe phase={phase} elapsed={elapsed} paused={paused}/>{behavior==='romantic'&&<small>Private · recreation only</small>}</div>}
       </div>
       <div className="tricky-voice-buttons">
         {!busy&&<button className="jarvis-primary" onClick={()=>startVoice({greet:!voiceOpen&&!reviewVisible})}><Icon name="mic" size={18}/>{reviewVisible?'Speak correction':'Start voice'}</button>}
@@ -401,8 +428,9 @@ export default function Superintelligence({today,profile,onChange,visible=true,o
         {voiceOpen&&<button disabled={saving} onClick={()=>{stop();setVoiceOpen(false);if(behavior==='romantic'){privateHistory.current=[];changeInput('');setEnhanced('')}}}>End</button>}
       </div>
       </>}
+    </>}
     {notice&&<p className="jarvis-notice" role="status">{notice}</p>}{error&&<p className="jarvis-error" role="alert">{error}</p>}
-    <footer className="jarvis-footer"><small>{modelKey==='default'?model||'Groq':modelChoices[modelKey]}</small><small>Local voice · {voiceState}</small></footer>
+    <footer className="jarvis-footer"><small>{modelKey==='default'?model||'Groq':modelChoices[modelKey]}</small><small>{engines[config.engine]} · {voiceState}</small></footer>
   </section>
 }
 export function TrickyTabs({tab,onChange,busy}){return <nav className="tricky-tabs" aria-label="Tricky workspace">{[['chat','Voice intelligence'],['text','Text enhancement']].map(([id,label])=><button key={id} aria-pressed={tab===id} disabled={busy} onClick={()=>onChange(id)}>{label}</button>)}</nav>}
@@ -414,4 +442,4 @@ function DailyEdit({selection,today,profile,busy,changeDate,cancel,review}){
   const choose=k=>{const field=fields.find(x=>x.key===k);setKey(k);setValue(selection.row.inputs?.[selection.section]?.[k]??(field?.type==='multi'?[]:''))}
   return <div className="jarvis-confirm"><h3>{sections.find(s=>s.id===selection.section)?.label}</h3><label>Date<input type="date" value={selection.date} min={today?earliestEdit(today,profile):undefined} max={today||undefined} disabled={busy} onChange={e=>changeDate(e.target.value)}/></label><label>Field<select value={key} disabled={busy} onChange={e=>choose(e.target.value)}><option value="">Choose field</option>{fields.map(f=><option key={f.key} value={f.key}>{f.label}</option>)}</select></label>{f&&<><small>Existing: {String(previous??'Not recorded')}</small><label>New value{f.type==='rating'||f.type==='select'?<select value={String(value)} disabled={busy} onChange={e=>setValue(f.type==='rating'?f.choices.find(([v])=>String(v)===e.target.value)?.[0]??'':e.target.value)}><option value="">Choose value</option>{(f.choices||f.options.map(o=>[o,o])).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>:f.type==='multi'?<div className="tricky-multi">{f.options.map(o=><label key={o}><input type="checkbox" checked={Array.isArray(value)&&value.includes(o)} disabled={busy} onChange={e=>setValue(e.target.checked?[...value,o]:value.filter(v=>v!==o))}/>{o}</label>)}</div>:f.type==='textarea'?<textarea rows={4} value={value} disabled={busy} onChange={e=>setValue(e.target.value)}/>:<input type={f.type==='money'?'number':'time'} step={f.type==='money'?'.01':undefined} value={value} disabled={busy} onChange={e=>setValue(f.type==='money'&&e.target.value!==''?Number(e.target.value):e.target.value)}/>}</label></>}<div className="jarvis-row"><button disabled={busy} onClick={cancel}>Cancel</button><button className="jarvis-primary" disabled={busy||!f||value===''} onClick={()=>review(key,value)}>Review change</button></div></div>
 }
-export function AiraDock(props){const location=useLocation();return <Superintelligence {...props} visible={location.pathname==='/superintelligence'} screen={location.pathname}/>}
+export function AiraDock(props){const location=useLocation(),navigate=useNavigate();const page=<Superintelligence {...props} visible={location.pathname==='/superintelligence'} screen={location.pathname} onClose={()=>navigate('/')}/>;return typeof document==='undefined'?page:createPortal(page,document.body)}

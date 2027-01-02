@@ -6,7 +6,7 @@ test('voice indicators distinguish idle, listening, transcription, local generat
   assert.equal(voiceStatus('idle').motion,'idle')
   assert.match(voiceStatus('listening',{elapsed:3}).label,/3s/)
   for(const phase of ['transcribing','thinking','synthesizing','buffering'])assert.equal(voiceStatus(phase).motion,'waiting')
-  assert.match(voiceStatus('synthesizing').label,/local voice/)
+  assert.match(voiceStatus('synthesizing').label,/Preparing voice/)
   assert.equal(voiceStatus('speaking').motion,'speaking')
   assert.equal(voiceStatus('speaking',{paused:true}).motion,'idle')
   assert.match(voiceStatus('idle',{saving:true}).label,/Saving/)

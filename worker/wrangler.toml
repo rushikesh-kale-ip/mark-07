@@ -14,3 +14,11 @@ namespace_id = "707"
 simple = { limit = 60, period = 60 }
 [observability]
 enabled = false
+
+[[durable_objects.bindings]]
+name = "TTS_BUDGET"
+class_name = "TtsBudget"
+
+[[migrations]]
+tag = "tts-budget-v1"
+new_sqlite_classes = ["TtsBudget"]

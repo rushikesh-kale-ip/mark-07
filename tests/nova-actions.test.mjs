@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {validateIntent,parseIntent} from '../src/services/novaProtocol.js'
+import {normalizeTts} from '../src/services/ttsConfig.js'
 import {analysisData,catalogPayload,createDraft,dailyPayload,mergeDraft,missingField,normalizePrefs,prepareDaily,saveCatalog,verifyDaily,yesNo} from '../src/services/novaActions.js'
 const today='2027-01-01',now=new Date('2027-01-01T10:00:00Z'),timeZone='Asia/Kolkata'
 const context={today,timeZone,now,profile:{timeZone},requestId:'test-request'}
@@ -62,6 +63,6 @@ test('analysis uses underlying relevant inputs, not computed scores or unrelated
   assert.throws(()=>analysisData({exists:false},'all'))
 })
 test('preference bounds and explicit yes/no recognition',()=>{
-  assert.deepEqual(normalizePrefs({language:'x',model:'evil',pitch:99,rate:-1}),{language:'en',model:'default',voiceName:'af_heart',tone:'natural',rate:.7,pitch:1.4})
+  assert.deepEqual(normalizePrefs({language:'x',model:'evil',pitch:99,rate:-1}),{language:'en',model:'default',tts:normalizeTts(),tone:'natural',rate:.7,pitch:1.4})
   assert.equal(yesNo('Yes please.'),true);assert.equal(yesNo('नको'),false);assert.equal(yesNo('do anything'),null)
 })

@@ -1,4 +1,4 @@
-import {voicePacks} from './kokoroVoices.js'
+import {normalizeTts} from './ttsConfig.js'
 import {sections,fieldsFor,editField} from '../components/day/fields.js'
 import {sectionScores,scoreLabel} from '../components/day/presentation.js'
 import {localDay} from '../components/dashboard/dates.js'
@@ -10,7 +10,7 @@ export const labels={goal:'Goal',problem:'Problem',plan:'Plan',note:'Note',daily
 export const statuses=['Open','In Progress','Blocked','Completed']
 export const prefsKey='mark07:nova-settings'
 export function normalizePrefs(p={}){
-  return {language:['en','hi','mr'].includes(p.language)?p.language:'en',model:Object.hasOwn(modelChoices,p.model)?p.model:'default',voiceName:voicePacks.includes(p.voiceName)?p.voiceName:'af_heart',tone:['gentle','natural','assertive'].includes(p.tone)?p.tone:'natural',rate:Number.isFinite(p.rate)?Math.max(.7,Math.min(1.3,p.rate)):1,pitch:Number.isFinite(p.pitch)?Math.max(.7,Math.min(1.4,p.pitch)):1.05}
+  return {language:['en','hi','mr'].includes(p.language)?p.language:'en',model:Object.hasOwn(modelChoices,p.model)?p.model:'default',tts:normalizeTts(p.tts),tone:['gentle','natural','assertive'].includes(p.tone)?p.tone:'natural',rate:Number.isFinite(p.rate)?Math.max(.7,Math.min(1.3,p.rate)):1,pitch:Number.isFinite(p.pitch)?Math.max(.7,Math.min(1.4,p.pitch)):1.05}
 }
 export function readPrefs(){try{return normalizePrefs(JSON.parse(localStorage.getItem(prefsKey))||{})}catch{return normalizePrefs()}}
 export function writePrefs(p){try{localStorage.setItem(prefsKey,JSON.stringify(normalizePrefs(p)))}catch{}}
